@@ -340,6 +340,11 @@ body { font-family: var(--font); background: var(--bg); color: var(--text); min-
   width: 24px; height: 24px; border-radius: 6px; border: none; background: var(--bg);
   cursor: pointer; font-size: 0.85rem; display: flex; align-items: center; justify-content: center;
 }
+.cart-item-right { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; flex-shrink: 0; }
+.cart-item-tier {
+  font-size: 0.75rem; padding: 3px 6px; border: 1px solid rgba(0,0,0,0.1); border-radius: 6px;
+  background: var(--bg-card); font-family: var(--font); color: var(--text); cursor: pointer;
+}
 .cart-item-rm { color: var(--danger); font-size: 0.75rem; cursor: pointer; border: none; background: none; }
 .cart-empty { text-align: center; color: var(--text-ter); padding: 24px 0; font-size: 0.9rem; }
 
@@ -411,6 +416,31 @@ body { font-family: var(--font); background: var(--bg); color: var(--text); min-
 }
 .chip.active { background: var(--text); color: #fff; border-color: var(--text); }
 .chip:hover:not(.active) { background: var(--bg); }
+.health-grid {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 14px; margin-bottom: 20px;
+}
+.health-card {
+  background: var(--bg-card); border-radius: var(--radius); box-shadow: var(--shadow);
+  padding: 16px; border-left: 4px solid var(--danger);
+}
+.health-card.ok { border-left-color: var(--accent); }
+.health-card-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.health-card-label { font-size: 0.9rem; font-weight: 600; }
+.health-card-count { font-size: 1.4rem; font-weight: 700; color: var(--danger); }
+.health-card.ok .health-card-count { color: var(--accent); }
+.health-card-bar {
+  height: 4px; background: rgba(0,0,0,0.06); border-radius: 2px; margin: 8px 0 10px; overflow: hidden;
+}
+.health-card-bar span { display: block; height: 100%; background: var(--danger); border-radius: 2px; }
+.health-card.ok .health-card-bar span { background: var(--accent); }
+.health-chips { display: flex; flex-wrap: wrap; gap: 6px; max-height: 120px; overflow-y: auto; }
+.health-chips .chip { padding: 3px 10px; font-size: 0.75rem; }
+.health-empty { font-size: 0.8rem; color: var(--text-ter); }
+.health-tag {
+  display: inline-block; padding: 2px 8px; border-radius: 100px; margin: 1px 2px;
+  background: rgba(255,59,48,0.1); color: var(--danger); font-size: 0.72rem; white-space: nowrap;
+}
 
 /* ===== Variant Editor ===== */
 .variants-section { margin-top: 16px; border-top: 2px solid var(--bg); padding-top: 16px; }
@@ -638,11 +668,13 @@ body { font-family: var(--font); background: var(--bg); color: var(--text); min-
     </div>
   </div>
   <div class="header-tabs">
-    <button class="header-tab active" onclick="switchTab('manage')">Product Manage</button>
-    <button class="header-tab" onclick="switchTab('quote')">Quotation</button>
+    <button class="header-tab active" data-tab="manage" onclick="switchTab('manage')">Product Manage</button>
+    <button class="header-tab" data-tab="quote" onclick="switchTab('quote')">Quotation</button>
+    <button class="header-tab" data-tab="health" onclick="switchTab('health')">Data Health</button>
   </div>
   <div class="header-right">
     <button class="btn btn-ghost btn-sm" onclick="exportDataJS()">Export data.js</button>
+    <button class="btn btn-primary btn-sm" onclick="exportDataJSWithBump()">Export + Bump version</button>
     <button class="btn btn-primary btn-sm" onclick="showAddModal()">+ Add Product</button>
     <button class="btn btn-ghost btn-sm" onclick="doLogout()">Logout</button>
   </div>
@@ -661,6 +693,8 @@ body { font-family: var(--font); background: var(--bg); color: var(--text); min-
       </div>
       <div class="toolbar-right">
         <button class="btn btn-ghost btn-sm" onclick="refreshCatalog()">Refresh Catalog</button>
+        <button class="btn btn-ghost btn-sm" onclick="copyProductTable()">Copy Table</button>
+        <button class="btn btn-ghost btn-sm" onclick="exportProductCSV()">Export CSV</button>
         <button class="btn btn-ghost btn-sm" onclick="importDataJS()">Import data.js</button>
         <button class="btn btn-ghost btn-sm" onclick="resetToDefault()">Reset Default</button>
         <button class="btn btn-success btn-sm" onclick="setAsDefault()">Set as Default</button>
@@ -682,6 +716,7 @@ body { font-family: var(--font); background: var(--bg); color: var(--text); min-
         <th>Model</th>
             <th>Category</th>
             <th>Type</th>
+            <th>Series</th>
             <th>Bluetooth</th>
             <th>Power</th>
             <th>Ports</th>
@@ -721,7 +756,7 @@ body { font-family: var(--font); background: var(--bg); color: var(--text); min-
           <input type="text" id="custName" placeholder="Customer Name">
           <input type="text" id="custCompany" placeholder="Company Name">
           <input type="email" id="custEmail" placeholder="Email">
-          <input type="text" id="custNote" placeholder="Notes / Terms">
+          <input type="text" id="custNote" placeholder="Notes / Terms (blank = EXW Shenzhen terms)">
         </div>
         <div class="cart-actions">
           <button class="btn btn-primary" onclick="generateQuote()">Generate Quote</button>
@@ -730,6 +765,25 @@ body { font-family: var(--font); background: var(--bg); color: var(--text); min-
         </div>
       </div>
     </div>
+  </div>
+
+  <!-- ===== Data Health Page ===== -->
+  <div class="page" id="page-health">
+    <div class="toolbar" style="margin-bottom:12px">
+      <div class="toolbar-left">
+        <div>
+          <h3 style="font-size:1.1rem;font-weight:600">Data Health</h3>
+          <p style="font-size:0.85rem;color:var(--text-sec)" id="healthSummary">Checking catalog...</p>
+        </div>
+      </div>
+      <div class="toolbar-right">
+        <button class="btn btn-ghost btn-sm" onclick="renderHealth()">Refresh</button>
+        <button class="btn btn-ghost btn-sm" onclick="copyHealthList()">Copy TODO</button>
+        <button class="btn btn-success btn-sm" onclick="exportHealthCSV()">Export TODO CSV</button>
+      </div>
+    </div>
+    <div id="healthCards" class="health-grid"></div>
+    <div id="healthDetail"></div>
   </div>
 
 </div>
@@ -853,7 +907,9 @@ function clearAllImageStorage() {
 // Fields config for form/table
   const FIELDS = [
     { key: 'model', label: 'Model', type: 'text', required: true },
-    { key: 'category', label: 'Category', type: 'select', options: ['Car Charger','Car Bluetooth MP3','Bluetooth Receiver','FM Transmitter','Wireless Charger','CarPlay','Other'] },
+    // Options mirror the catalog page tabs (index.html CATEGORIES) exactly, so every
+    // product saved here can actually be filtered on the storefront.
+    { key: 'category', label: 'Category', type: 'select', options: ['Car Charger','Car Bluetooth MP3','Bluetooth Receiver'] },
     { key: 'type_en', label: 'Product Type (EN)', type: 'text' },
     { key: 'type_cn', label: 'Product Type (CN)', type: 'text' },
     { key: 'bt', label: 'Bluetooth', type: 'text' },
@@ -861,9 +917,12 @@ function clearAllImageStorage() {
     { key: 'power', label: 'Power/Charging', type: 'text' },
     { key: 'ports', label: 'Ports', type: 'text' },
     { key: 'features', label: 'Features', type: 'textarea' },
+    { key: 'screen', label: 'Screen', type: 'text' },
     { key: 'signal', label: 'Signal Distance', type: 'text' },
     { key: 'fm', label: 'FM Frequency', type: 'text' },
     { key: 'input_v', label: 'Input Voltage', type: 'text' },
+    { key: 'battery', label: 'Battery', type: 'text' },
+    { key: 'cable', label: 'Cable Length', type: 'text' },
     { key: 'material', label: 'Material', type: 'text' },
     { key: 'color', label: 'Color', type: 'text' },
     { key: 'cert', label: 'Certifications', type: 'text' },
@@ -873,10 +932,15 @@ function clearAllImageStorage() {
     { key: 'proto', label: 'Protocols', type: 'text' },
     // Dimensions & Weights
     { key: 'dim', label: 'Product Dimensions', type: 'text', placeholder: '74 x 122 x 38mm' },
+    // index.html renders "dim || product_dim"; keep the fallback editable here (3 models rely on it)
+    { key: 'product_dim', label: 'Product Dimensions (alt.)', type: 'text', placeholder: '74 x 122 x 38mm' },
     { key: 'box_dim', label: 'Box Dimensions (mm)', type: 'text', placeholder: '135 x 125 x 45mm' },
     { key: 'carton_dim', label: 'Carton Dimensions (mm)', type: 'text', placeholder: '500 x 400 x 300mm' },
     { key: 'qty_carton', label: 'Qty/Carton', type: 'text', placeholder: '50pcs/carton' },
     { key: 'product_nw', label: 'Product N.W. (g)', type: 'text', placeholder: '193.0' },
+    // Standalone weight spec (35 of 75 products carry it); the catalog page always renders
+    // this row, so products can be filled in here as the data arrives.
+    { key: 'weight', label: 'Weight', type: 'text', placeholder: '193.0 g' },
     { key: 'box_gw', label: 'Box G.W. (g)', type: 'text', placeholder: '250.0' },
     { key: 'carton_gw', label: 'Carton G.W. (kg)', type: 'text', placeholder: '12.5' },
     { key: 'selling', label: 'Selling Points', type: 'textarea' },
@@ -977,6 +1041,7 @@ function initApp() {
   renderQuoteFilterChips();
   renderQuoteProducts();
   renderCart();
+  renderHealth();
 }
 
 function loadData() {
@@ -1068,15 +1133,28 @@ function mergeHubCategory() {
 }
 
 function updateStatus() {
-  document.getElementById('statusText').textContent = 'Products: ' + products.length + ' | Saved: ' + new Date().toLocaleTimeString();
+  document.getElementById('statusText').textContent = 'Products: ' + products.length +
+    ' | Version: ' + CURRENT_VERSION + ' | Saved: ' + new Date().toLocaleTimeString();
 }
 
 // ===== TAB =====
 function switchTab(tab) {
   document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
-  document.querySelectorAll('.header-tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.header-tab').forEach(t => t.classList.toggle('active', t.dataset.tab === tab));
   document.getElementById('page-' + tab).classList.add('active');
-  event.target.classList.add('active');
+  if (tab === 'health') renderHealth();
+  if (tab === 'quote') renderQuoteProducts();
+}
+
+// Jump from a Data Health chip straight to that model in the manage table
+function healthJump(model) {
+  currentFilter = 'all';
+  currentPage = 1;
+  const el = document.getElementById('searchInput');
+  if (el) el.value = model;
+  switchTab('manage');
+  renderFilterChips();
+  filterTable();
 }
 
 // ===== TABLE / MANAGE =====
@@ -1122,7 +1200,9 @@ function getFiltered() {
   }
   if (searchQuery) {
     list = list.filter(p => {
-      const text = (p.model + ' ' + (p.type_en || '') + ' ' + (p.type_cn || '') + ' ' + (p.category || '')).toLowerCase();
+      // Same searchable parameter set as the catalog page (index.html renderProducts)
+      const text = (p.model + ' ' + (p.type_en || '') + ' ' + (p.type_cn || '') + ' ' + (p.category || '') + ' ' +
+        (p.bt || '') + ' ' + (p.power || '') + ' ' + (p.ports || '') + ' ' + (p.features || '')).toLowerCase();
       return text.includes(searchQuery);
     });
   }
@@ -1163,6 +1243,7 @@ function renderTable() {
       '<td class="td-model">' + (p.model || '') + '</td>' +
       '<td class="td-category">' + (p.category || '') + '</td>' +
       '<td>' + (p.type_en || p.type_cn || '') + '</td>' +
+      '<td class="td-series">' + seriesLabel(p) + '</td>' +
       '<td>' + (p.bt || '') + '</td>' +
       '<td>' + (p.power || '') + '</td>' +
       '<td>' + (p.ports || '') + '</td>' +
@@ -1284,9 +1365,10 @@ function renderVariantsList() {
 }
 
 function buildVariantCard(idx, opt) {
+  // Same parameter set the catalog page can render as variant differences
+  // (index.html diffLabels), so nothing shown on the storefront is uneditable here.
   const fields = [
     { key: 'model', label: 'Model' },
-    { key: 'p_5000', label: 'MOQ 5K Price (RMB)' },
     { key: 'bt', label: 'Bluetooth' },
     { key: 'chip', label: 'Chip' },
     { key: 'power', label: 'Power' },
@@ -1295,15 +1377,24 @@ function buildVariantCard(idx, opt) {
     { key: 'signal', label: 'Signal' },
     { key: 'fm', label: 'FM' },
     { key: 'screen', label: 'Screen' },
-    { key: 'dim', label: 'Dimensions' },
     { key: 'proto', label: 'Protocols' },
-    { key: 'color', label: 'Color' },
-    { key: 'material', label: 'Material' },
+    { key: 'audio', label: 'Audio Codecs' },
+    { key: 'rxtx', label: 'RX/TX' },
     { key: 'cert', label: 'Certifications' },
     { key: 'safety', label: 'Safety' },
+    { key: 'input_v', label: 'Input Voltage' },
     { key: 'battery', label: 'Battery' },
     { key: 'cable', label: 'Cable' },
-    { key: 'input_v', label: 'Input Voltage' }
+    { key: 'dim', label: 'Dimensions' },
+    { key: 'weight', label: 'Weight' },
+    { key: 'color', label: 'Color' },
+    { key: 'material', label: 'Material' },
+    { key: 'acc', label: 'Accessories' },
+    { key: 'year', label: 'Year' },
+    { key: 'p_sample', label: 'Sample Price (RMB)' },
+    { key: 'p_500', label: '500pcs Price (RMB)' },
+    { key: 'p_2000', label: '2000pcs Price (RMB)' },
+    { key: 'p_5000', label: 'MOQ 5K Price (RMB)' }
   ];
   
   // Build image section with fallback
@@ -1322,7 +1413,7 @@ function buildVariantCard(idx, opt) {
   let inputsHTML = '';
   fields.forEach(function(f) {
     const val = opt[f.key] || '';
-    const isTextarea = (f.key === 'features' || f.key === 'p_5000');
+    const isTextarea = (f.key === 'features');
     const safeId = 'v_' + f.key + '_' + idx;
     const safeKey = f.key;
     const safeLabel = f.label;
@@ -1636,19 +1727,272 @@ function refreshCatalog() {
 }
 
 // ===== EXPORT / IMPORT =====
-function exportDataJS() {
+// The version carried by the file we are about to export. Bumping it is what tells
+// every browser that already cached data.js to drop its stale copy.
+let CURRENT_VERSION = DATA_VERSION_JS;
+
+function nextVersion(v) {
+  const cur = (typeof v === 'string' && v.trim()) ? v.trim() : 'v1';
+  // 2026-09-13-v38 -> 2026-09-13-v39
+  let m = cur.match(/^(.*?)(v)(\d+)$/i);
+  if (m) return m[1] + m[2] + (parseInt(m[3], 10) + 1);
+  // 2026-09-13-38 -> 2026-09-13-39
+  m = cur.match(/^(.*?[^\d])(\d+)$/);
+  if (m) return m[1] + (parseInt(m[2], 10) + 1);
+  return cur + '-v2';
+}
+
+function buildDataJS(version) {
   // Merge separated images back into products before export
   reattachImages();
-  const json = JSON.stringify(products, null, 2);
-  const version = (typeof DATA_VERSION !== 'undefined') ? DATA_VERSION : 'unknown';
-  const blob = new Blob(['const DATA_VERSION = \'' + version + '\';\nconst PRODUCTS = ' + json + ';'], { type: 'application/javascript' });
-  const url = URL.createObjectURL(blob);
+  return 'const DATA_VERSION = \'' + version + '\';\nconst PRODUCTS = ' + JSON.stringify(products, null, 2) + ';';
+}
+
+function downloadTextFile(name, text, mime) {
+  const url = URL.createObjectURL(new Blob([text], { type: mime || 'text/plain;charset=utf-8;' }));
   const a = document.createElement('a');
   a.href = url;
-  a.download = 'data.js';
+  a.download = name;
   a.click();
   URL.revokeObjectURL(url);
-  showToast('data.js exported! Replace the file to update catalog.', 'success');
+}
+
+function exportDataJS() {
+  downloadTextFile('data.js', buildDataJS(CURRENT_VERSION), 'application/javascript');
+  showToast('data.js exported (' + CURRENT_VERSION + ')! Replace p/data.js to publish.', 'success');
+}
+
+// One click: bump the data version and export the script in a single step, so the
+// published file does not have to be edited by hand afterwards.
+function exportDataJSWithBump() {
+  const next = nextVersion(CURRENT_VERSION);
+  CURRENT_VERSION = next;
+  downloadTextFile('data.js', buildDataJS(next), 'application/javascript');
+  updateStatus();
+  showToast('data.js exported as ' + next + '. Replace p/data.js, then refresh the catalog.', 'success');
+}
+
+// ===== SERIES (auto-classification) =====
+// Exactly the storefront rule (index.html detectSeries), so a product lands in the same
+// series on both sides no matter whether "QC3.0" or "QC 3.0" was typed in.
+const RE_QC3 = /qc\s*3\.0/;
+const RE_QUICK_CHARGE = /quick\s*charge/;
+const RE_FAST_CHARGE = /fast\s*charge/;
+const RE_POWER_DELIVERY = /power\s*delivery/;
+
+const SERIES_LABELS = {
+  'Car Charger': { quick: 'Quick Charge', multi: 'Multi-Port', retractable: 'Retractable', standard: 'Standard' },
+  'Car Bluetooth MP3': { premium: 'Premium', pro: 'Pro', standard: 'Standard', entry: 'Entry' },
+  'Bluetooth Receiver': { all: 'All Receivers' }
+};
+
+function detectSeries(p) {
+  if (p.category === 'Car Charger') {
+    const combined = (p.power + ' ' + p.ports + ' ' + p.features).toLowerCase();
+    const hasRetractable = combined.includes('retractable') || combined.includes('coiled') || combined.includes('spring');
+    const hasQC = RE_QC3.test(combined) || RE_QUICK_CHARGE.test(combined);
+    const hasPD = combined.includes('pd') || RE_POWER_DELIVERY.test(combined);
+    const hasFast = RE_FAST_CHARGE.test(combined) || combined.includes('18w') || combined.includes('30w') || combined.includes('48w');
+    const usbMatch = p.ports ? p.ports.match(/(\d+)x\s*USB/i) : null;
+    const usbCount = usbMatch ? parseInt(usbMatch[1]) : 0;
+    if (hasRetractable) return 'retractable';
+    if (hasQC || hasPD || hasFast) return 'quick';
+    if (usbCount >= 3) return 'multi';
+    return 'standard';
+  }
+  if (p.category === 'Car Bluetooth MP3') {
+    const combined = (p.bt + ' ' + p.power + ' ' + p.features + ' ' + p.ports).toLowerCase();
+    const hasScreen = p.screen;
+    const hasQC = RE_QC3.test(combined);
+    const hasPD = combined.includes('pd');
+    const btVersion = p.bt ? parseFloat(p.bt.replace(/[^0-9.]/g, '')) : 0;
+    if (hasScreen && (hasQC || hasPD)) return 'premium';
+    if (btVersion >= 5.3 && (hasQC || hasPD)) return 'pro';
+    if (btVersion >= 5.3) return 'standard';
+    return 'entry';
+  }
+  return 'all';
+}
+
+function seriesLabel(p) {
+  const key = detectSeries(p);
+  const map = SERIES_LABELS[p.category];
+  return (map && map[key]) || key;
+}
+
+// ===== PRODUCT TABLE EXPORT (copy / CSV) =====
+// Single column schema shared by Copy Table and Export CSV so the two never drift
+// apart again. Keys are the real data fields used inside data.js and rendered on the
+// catalog page; the two placeholder columns (moq / lead) that never held any data were
+// dropped in favour of real storefront parameters.
+const TABLE_COLUMNS = [
+  { key: 'model', label: 'Model' },
+  { key: 'category', label: 'Category' },
+  { key: 'type_en', label: 'Type' },
+  { key: 'series', label: 'Series', derive: p => seriesLabel(p) },
+  { key: 'bt', label: 'Bluetooth' },
+  { key: 'power', label: 'Power' },
+  { key: 'ports', label: 'Ports' },
+  { key: 'screen', label: 'Screen' },
+  { key: 'battery', label: 'Battery' },
+  { key: 'dim', alt: 'product_dim', label: 'Dimensions' },
+  { key: 'weight', label: 'Weight' },
+  { key: 'cable', label: 'Cable Length' },
+  { key: 'p_sample', label: 'Sample' },
+  { key: 'p_500', label: '500pcs' },
+  { key: 'p_2000', label: '2000pcs' },
+  { key: 'p_5000', label: '5000pcs' },
+  { key: 'box_dim', label: 'Box Size' },
+  { key: 'box_gw', label: 'Box G.W.' },
+  { key: 'carton_dim', label: 'Carton Size' },
+  { key: 'carton_gw', label: 'Carton G.W.' },
+  { key: 'desc', label: 'Description' }
+];
+
+function tableExportRows() {
+  const items = products;
+  const rows = [TABLE_COLUMNS.map(c => c.label)];
+  items.forEach(p => {
+    rows.push(TABLE_COLUMNS.map(c => {
+      // Derived columns (the auto series) are computed, not read from the product
+      if (c.derive) return c.derive(p);
+      let v = p[c.key];
+      // Same fallback the catalog page uses for dimensions (dim || product_dim)
+      if ((v === undefined || v === null || v === '') && c.alt) v = p[c.alt];
+      return (v === undefined || v === null) ? '' : String(v).replace(/\s*\n\s*/g, ' ');
+    }));
+  });
+  return rows;
+}
+
+function tableExportTSV() {
+  return tableExportRows().map(r => r.map(cell => cell.replace(/\t/g, ' ')).join('\t')).join('\n');
+}
+
+function tableExportCSV() {
+  const esc = v => '"' + String(v).replace(/"/g, '""') + '"';
+  return '\uFEFF' + tableExportRows().map(r => r.map(esc).join(',')).join('\r\n') + '\r\n';
+}
+
+function copyProductTable() {
+  const tsv = tableExportTSV();
+  const done = () => showToast('Copied ' + products.length + ' products to clipboard', 'success');
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(tsv).then(done).catch(() => {
+      const ta = document.createElement('textarea');
+      ta.value = tsv; document.body.appendChild(ta); ta.select();
+      document.execCommand('copy'); document.body.removeChild(ta); done();
+    });
+  } else {
+    const ta = document.createElement('textarea');
+    ta.value = tsv; document.body.appendChild(ta); ta.select();
+    document.execCommand('copy'); document.body.removeChild(ta); done();
+  }
+}
+
+function exportProductCSV() {
+  downloadTextFile('GXYKIT_Products_' + CURRENT_VERSION + '.csv', tableExportCSV(), 'text/csv;charset=utf-8;');
+  showToast('CSV exported (' + products.length + ' products)', 'success');
+}
+
+// ===== DATA HEALTH (missing information dashboard) =====
+const HEALTH_CHECKS = [
+  { key: 'price', label: 'No price', field: 'Price (500pcs)',
+    value: p => p.p_500 || p.p_2000 || p.p_5000 || p.p_sample || '',
+    test: p => !['p_sample', 'p_500', 'p_2000', 'p_5000'].some(k => parseFloat(p[k]) > 0) },
+  { key: 'image', label: 'No image', field: 'Image',
+    value: p => p.image || '',
+    test: p => !String(p.image || '').trim() },
+  { key: 'desc', label: 'No description', field: 'Description',
+    value: p => String(p.desc || '').slice(0, 80),
+    test: p => String(p.desc || '').trim().length < 20 },
+  { key: 'year', label: 'No year', field: 'Year',
+    value: p => p.year || '',
+    test: p => !String(p.year || '').trim() },
+  { key: 'box_gw', label: 'No box G.W.', field: 'Box G.W.',
+    value: p => p.box_gw || '',
+    test: p => !String(p.box_gw || '').trim() },
+  { key: 'carton_gw', label: 'No carton G.W.', field: 'Carton G.W.',
+    value: p => p.carton_gw || '',
+    test: p => !String(p.carton_gw || '').trim() },
+  { key: 'weight', label: 'No weight', field: 'Weight',
+    value: p => p.weight || '',
+    test: p => !String(p.weight || '').trim() }
+];
+
+function healthRows() {
+  return products.map(p => {
+    const missing = HEALTH_CHECKS.filter(c => c.test(p));
+    return { model: p.model, category: p.category || '', type: p.type_en || p.type_cn || '', missing: missing };
+  }).filter(r => r.missing.length > 0);
+}
+
+function renderHealth() {
+  const cardsEl = document.getElementById('healthCards');
+  const detailEl = document.getElementById('healthDetail');
+  if (!cardsEl || !detailEl) return;
+  const rows = healthRows();
+  const checked = products.length;
+  document.getElementById('healthSummary').textContent =
+    products.length + ' products checked | ' + rows.length + ' need attention | version ' + CURRENT_VERSION;
+
+  cardsEl.innerHTML = HEALTH_CHECKS.map(c => {
+    const count = products.filter(c.test).length;
+    const ok = count === 0;
+    const models = products.filter(c.test).map(p => p.model);
+    return '<div class="health-card' + (ok ? ' ok' : '') + '">' +
+      '<div class="health-card-head"><span class="health-card-label">' + c.label + '</span>' +
+      '<span class="health-card-count">' + count + '</span></div>' +
+      '<div class="health-card-bar"><span style="width:' + (checked ? Math.round(count / checked * 100) : 0) + '%"></span></div>' +
+      '<div class="health-chips">' + (models.length
+        ? models.slice(0, 40).map(m => '<button class="chip" onclick="healthJump(&quot;' + m + '&quot;)">' + m + '</button>').join('')
+        : '<span class="health-empty">All complete</span>') +
+        (models.length > 40 ? '<span class="health-empty">+' + (models.length - 40) + ' more</span>' : '') +
+      '</div></div>';
+  }).join('');
+
+  if (rows.length === 0) {
+    detailEl.innerHTML = '<div class="cart-empty">Nothing missing. The catalog is complete.</div>';
+    return;
+  }
+  let html = '<div class="table-wrap"><table class="data-table"><thead><tr>' +
+    '<th>Model</th><th>Category</th><th>Type</th><th>Missing</th></tr></thead><tbody>';
+  rows.forEach(r => {
+    html += '<tr><td class="td-model">' + r.model + '</td><td>' + r.category + '</td><td>' + r.type + '</td>' +
+      '<td>' + r.missing.map(m => '<span class="health-tag">' + m.label + '</span>').join(' ') + '</td></tr>';
+  });
+  html += '</tbody></table></div>';
+  detailEl.innerHTML = html;
+}
+
+function healthCSV() {
+  const rows = healthRows();
+  const head = ['Model', 'Category', 'Type', 'Missing fields'].concat(HEALTH_CHECKS.map(c => c.field));
+  const esc = v => '"' + String(v).replace(/"/g, '""') + '"';
+  const body = rows.map(r => {
+    const p = products.find(x => x.model === r.model) || {};
+    return [r.model, r.category, r.type, r.missing.map(m => m.label).join('; ')]
+      .concat(HEALTH_CHECKS.map(c => String(c.value(p)).trim()))
+      .map(esc).join(',');
+  });
+  return '\uFEFF' + head.map(esc).join(',') + '\r\n' + body.join('\r\n') + (body.length ? '\r\n' : '');
+}
+
+function exportHealthCSV() {
+  const rows = healthRows();
+  if (rows.length === 0) { showToast('Nothing missing - no TODO list needed', 'success'); return; }
+  downloadTextFile('GXYKIT_DataTodo_' + CURRENT_VERSION + '.csv', healthCSV(), 'text/csv;charset=utf-8;');
+  showToast('TODO list exported (' + rows.length + ' models)', 'success');
+}
+
+function copyHealthList() {
+  const rows = healthRows();
+  if (rows.length === 0) { showToast('Nothing missing - nothing to copy', 'success'); return; }
+  const tsv = ['Model\tMissing'].concat(rows.map(r => r.model + '\t' + r.missing.map(m => m.label).join('; '))).join('\n');
+  const done = () => showToast('TODO list copied (' + rows.length + ' models)', 'success');
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(tsv).then(done).catch(() => done());
+  } else { done(); }
 }
 
 function importDataJS() {
@@ -1819,7 +2163,9 @@ function getQuoteFiltered() {
   }
   if (quoteSearch) {
     list = list.filter(p => {
-      const text = (p.model + ' ' + (p.type_en || '') + ' ' + (p.type_cn || '')).toLowerCase();
+      // Kept in step with the catalog page search scope
+      const text = (p.model + ' ' + (p.type_en || '') + ' ' + (p.type_cn || '') + ' ' + (p.category || '') + ' ' +
+        (p.bt || '') + ' ' + (p.power || '') + ' ' + (p.ports || '') + ' ' + (p.features || '')).toLowerCase();
       return text.includes(quoteSearch);
     });
   }
@@ -1891,13 +2237,35 @@ function renderVariantSubgrid(parentCard, parentIdx) {
   });
   parentCard.appendChild(sub);
 }
+// Quote tiers, in the same order/quantity convention the catalog page uses
+const ADMIN_TIERS = [
+  { key: 'p_500', label: '500 pcs', qty: 500 },
+  { key: 'p_2000', label: '2000 pcs', qty: 2000 },
+  { key: 'p_5000', label: '5000 pcs', qty: 5000 },
+  { key: 'p_sample', label: 'Sample', qty: 1 }
+];
+function adminTierQty(tier) {
+  const t = ADMIN_TIERS.find(x => x.key === tier);
+  return t ? t.qty : 500;
+}
+// cheapest tier that actually has a price, so quantity and tier price always agree
+function adminFirstPricedTier(item) {
+  for (let i = 0; i < ADMIN_TIERS.length; i++) {
+    if (parseFloat(item[ADMIN_TIERS[i].key]) > 0) return ADMIN_TIERS[i].key;
+  }
+  return 'p_500';
+}
+
 function toggleCart(idx, variantIdx) {
   const key = idx + '-' + (variantIdx !== null && variantIdx !== undefined ? variantIdx : 'P');
   const existing = cart.find(c => cartKey(c) === key);
   if (existing) {
     cart = cart.filter(c => cartKey(c) !== key);
   } else {
-    cart.push({ idx: idx, variantIdx: variantIdx !== undefined ? variantIdx : null, qty: 100, priceTier: 'p_500' });
+    const vIdx = variantIdx !== undefined ? variantIdx : null;
+    const item = getCartItem({ idx: idx, variantIdx: vIdx });
+    const tier = adminFirstPricedTier(item);
+    cart.push({ idx: idx, variantIdx: vIdx, qty: adminTierQty(tier), priceTier: tier });
   }
   renderQuoteProducts();
   renderCart();
@@ -1926,10 +2294,17 @@ function renderCart() {
       '<div class="cart-item-type">' + (item.type_en || item.category) + '</div>' +
       '<div class="cart-item-params">' + params.join(' | ') + '</div>' +
       '</div>' +
+      '<div class="cart-item-right">' +
       '<div class="cart-item-qty">' +
       '<button onclick="changeQty(' + i + ', -1)">-</button>' +
       '<input type="number" value="' + c.qty + '" min="1" onchange="setQty(' + i + ', this.value)">' +
       '<button onclick="changeQty(' + i + ', 1)">+</button>' +
+      '</div>' +
+      '<select class="cart-item-tier" onchange="changeCartTier(' + i + ', this.value)">' +
+      ADMIN_TIERS.map(t => '<option value="' + t.key + '"' +
+        (t.key === c.priceTier ? ' selected' : '') +
+        (parseFloat(item[t.key]) > 0 ? '' : ' disabled') + '>' + t.label + '</option>').join('') +
+      '</select>' +
       '</div>' +
       '<button class="cart-item-rm" onclick="removeCart(' + i + ')">Remove</button>' +
       '</div>';
@@ -1937,7 +2312,10 @@ function renderCart() {
   container.innerHTML = html;
 }
 function changeCartTier(i, tier) {
+  if (!cart[i]) return;
   cart[i].priceTier = tier;
+  // switching tier moves the quantity onto that tier's quantity so the two agree
+  cart[i].qty = adminTierQty(tier);
   renderCart();
 }
 
@@ -1964,6 +2342,11 @@ function clearCart() {
 }
 
 // ===== GENERATE QUOTE =====
+// One source of the commercial terms for both the on-screen quote and the Excel export.
+// Wording matches the catalog page note exactly (RMB prices, EXW Shenzhen) so a quote
+// printed from the back office never contradicts the storefront.
+const DEFAULT_QUOTE_TERMS = 'Prices are in RMB, EXW Shenzhen. Valid for 30 days from quotation date. MOQ and lead time subject to confirmation.';
+
 function generateQuote() {
   if (cart.length === 0) {
     showToast('Please select at least one product', 'warn');
@@ -1972,7 +2355,7 @@ function generateQuote() {
   const custName = document.getElementById('custName').value || 'Customer';
   const custCompany = document.getElementById('custCompany').value || '';
   const custEmail = document.getElementById('custEmail').value || '';
-  const custNote = document.getElementById('custNote').value || 'Prices are valid for 30 days. MOQ applies. Payment: T/T in advance. Delivery: FOB Shenzhen.';
+  const custNote = document.getElementById('custNote').value || DEFAULT_QUOTE_TERMS;
 
   let total = 0;
   let rows = '';
@@ -1993,8 +2376,8 @@ function generateQuote() {
       '<td class="q-qty">' + c.qty + '</td>' +
       '<td class="q-price">' + (price ? price.toFixed(2) : '-') + '</td>' +
       '<td class="q-total">' + (lineTotal ? lineTotal.toFixed(2) : '-') + '</td>' +
-      '<td style="font-size:0.75rem;color:var(--text-sec)">' + (item.box_dim || '-') + '<br>' + (item.box_weight || '-') + 'g</td>' +
-      '<td style="font-size:0.75rem;color:var(--text-sec)">' + (item.carton_dim || '-') + '<br>' + (item.carton_weight || '-') + 'kg</td>' +
+      '<td style="font-size:0.75rem;color:var(--text-sec)">' + (item.box_dim || '-') + '<br>' + (item.box_gw || '-') + '</td>' +
+      '<td style="font-size:0.75rem;color:var(--text-sec)">' + (item.carton_dim || '-') + '<br>' + (item.carton_gw || '-') + '</td>' +
       '</tr>';
   });
   const dateStr = new Date().toLocaleDateString();
@@ -2057,7 +2440,7 @@ function exportQuoteExcel() {
   const custName = document.getElementById('custName').value || 'Customer';
   const custCompany = document.getElementById('custCompany').value || '';
   const custEmail = document.getElementById('custEmail').value || '';
-  const custNote = document.getElementById('custNote').value || '';
+  const custNote = document.getElementById('custNote').value || DEFAULT_QUOTE_TERMS;
   const dateStr = new Date().toLocaleDateString();
 
   // Build workbook
@@ -2073,7 +2456,7 @@ function exportQuoteExcel() {
     ['To:', custName + (custCompany ? ' - ' + custCompany : '')],
     ['Email:', custEmail || '-'],
     [''],
-    ['Model', 'Description', 'Product Description', 'Qty', 'Unit Price (RMB)', 'Total (RMB)', 'Box Size (mm)', 'Box Weight (g)', 'Carton Size (mm)', 'Carton Weight (kg)'],
+    ['Model', 'Description', 'Product Description', 'Qty', 'Unit Price (RMB)', 'Total (RMB)', 'Box Size', 'Box G.W.', 'Carton Size', 'Carton G.W.'],
   ];
 
   let total = 0;
@@ -2091,9 +2474,9 @@ function exportQuoteExcel() {
       price || '-',
       lineTotal || '-',
       item.box_dim || '-',
-      item.box_weight || '-',
+      item.box_gw || '-',
       item.carton_dim || '-',
-      item.carton_weight || '-'
+      item.carton_gw || '-'
     ]);
   });
   wsData.push(['', '', '', '', '', '', '', '', '', '']);

@@ -4,7 +4,11 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>GXYKIT Product Catalog</title>
-  <script src="data.js?v=2026-09-13-v38"></script>
+  <!-- data.js is requested with a cache-busting stamp: a data.js freshly exported
+       from admin.html (version bumped) is picked up without editing this file -->
+  <script>
+    document.write('<script src="data.js?v=' + Date.now() + '"><\/script>');
+  </script>
 <style>
 /* ===== Reset & Base ===== */
 *, *::before, *::after { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
@@ -178,12 +182,17 @@ body {
   color: var(--text-primary);
 }
 
+/* ===== Sticky Header Stack (search bar + category tabs + series share one sticky
+   container, so the tabs can never be covered when the search bar grows taller) ===== */
+.sticky-stack {
+  position: sticky;
+  top: 56px;
+  z-index: 91;
+}
+
 /* ===== Search Bar ===== */
 .search-bar {
   padding: 8px 20px 4px;
-  position: sticky;
-  top: 52px;
-  z-index: 91;
   background: rgba(245,245,247,0.92);
   backdrop-filter: var(--blur);
   -webkit-backdrop-filter: var(--blur);
@@ -276,19 +285,17 @@ body {
   color: var(--text-tertiary);
   white-space: nowrap;
   font-weight: 500;
+  flex-shrink: 0;
 }
 
 /* ===== Category Tabs ===== */
 .cat-tabs {
   display: flex;
   gap: 8px;
-  padding: 108px 20px 12px;
+  padding: 4px 20px 12px;
   overflow-x: auto;
   -webkit-overflow-scrolling: touch;
   scrollbar-width: none;
-  position: sticky;
-  top: 0;
-  z-index: 90;
   background: rgba(245,245,247,0.92);
   backdrop-filter: var(--blur);
   -webkit-backdrop-filter: var(--blur);
@@ -324,6 +331,9 @@ body {
   padding: 8px 16px 12px;
   max-width: 1400px;
   margin: 0 auto;
+  background: rgba(245,245,247,0.92);
+  backdrop-filter: var(--blur);
+  -webkit-backdrop-filter: var(--blur);
   overflow-x: auto;
   scrollbar-width: none;
   -ms-overflow-style: none;
@@ -1059,11 +1069,12 @@ body {
   .nav-bar { padding: 6px 16px; height: 48px; }
   .nav-title { font-size: 1rem; }
   .nav-back { font-size: 0.9rem; padding: 4px 8px; }
-  .search-bar { padding: 3px 12px 1px; top: 56px; }
+  .sticky-stack { top: 48px; }
+  .search-bar { padding: 3px 12px 1px; flex-wrap: nowrap; }
   .search-wrap { height: 36px; padding: 0 10px; }
   .search-input { font-size: 0.85rem; }
   .search-count { font-size: 0.7rem; }
-  .cat-tabs { position: sticky; top: 98px; padding: 6px 12px 6px; z-index: 89; }
+  .cat-tabs { padding: 6px 12px 6px; }
   .card-gallery { flex-direction: column; }
   .card-thumb-strip {
     flex-direction: row;
@@ -1445,10 +1456,22 @@ body {
 .quote-item-meta {
   display: flex; align-items: center; gap: 8px; margin-top: 2px;
 }
-.quote-tier-label {
-  font-size: 0.68rem; color: var(--text-tertiary);
-  background: var(--bg-tertiary); padding: 1px 6px; border-radius: 4px;
+.quote-tier-select {
+  height: 24px;
+  max-width: 116px;
+  padding: 0 4px;
+  border: 1.5px solid var(--bg-tertiary);
+  border-radius: 6px;
+  background: var(--bg-secondary);
+  color: var(--text-secondary);
+  font-size: 0.7rem;
+  font-weight: 600;
+  font-family: var(--font);
+  cursor: pointer;
+  outline: none;
+  transition: border-color 0.2s;
 }
+.quote-tier-select:focus { border-color: var(--accent-blue); }
 .quote-qty-wrap {
   font-size: 0.7rem; color: var(--text-tertiary);
   display: flex; align-items: center; gap: 4px;
@@ -1477,6 +1500,7 @@ body {
   .quote-item-line-total { font-size: 0.7rem; margin-top: 2px; }
   .quote-item-meta { gap: 6px; }
   .quote-item-qty-inline { width: 44px; height: 22px; font-size: 0.7rem; }
+  .quote-tier-select { max-width: 96px; height: 22px; font-size: 0.66rem; }
 }
 .quote-panel-subtotal {
   padding: 12px 24px;
@@ -1529,6 +1553,58 @@ body {
 .quote-field input:focus {
   border-color: var(--accent-blue);
   box-shadow: 0 0 0 3px rgba(0,113,227,0.1);
+}
+
+/* Locked Exchange Rate Box */
+.quote-rate-box {
+  padding: 12px 24px 14px;
+  border-top: 1px solid var(--bg-tertiary);
+  flex-shrink: 0;
+}
+.quote-rate-box .quote-customer-title { margin-bottom: 8px; }
+.quote-rate-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.quote-rate-row input {
+  flex: 1;
+  min-width: 0;
+  height: 40px;
+  border: 1.5px solid var(--bg-tertiary);
+  border-radius: var(--radius-sm);
+  background: var(--bg-secondary);
+  padding: 0 12px;
+  font-size: 0.9rem;
+  color: var(--text-primary);
+  outline: none;
+  font-family: var(--font);
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+.quote-rate-row input:focus {
+  border-color: var(--accent-blue);
+  box-shadow: 0 0 0 3px rgba(0,113,227,0.1);
+}
+.quote-rate-refresh {
+  height: 40px;
+  padding: 0 12px;
+  border-radius: var(--radius-sm);
+  border: 1.5px solid var(--border);
+  background: var(--bg-tertiary);
+  color: var(--text-secondary);
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+  font-family: var(--font);
+  white-space: nowrap;
+  transition: all 0.2s;
+}
+.quote-rate-refresh:hover { border-color: var(--accent); color: var(--accent); }
+.quote-rate-meta {
+  font-size: 0.72rem;
+  color: var(--text-tertiary);
+  margin-top: 6px;
+  line-height: 1.45;
 }
 
 /* Panel Footer Actions */
@@ -1729,6 +1805,31 @@ body {
   border-left: 3px solid var(--accent-blue);
 }
 
+/* Printing / Save as PDF: only the quotation itself reaches the page */
+@media print {
+  html, body { background: #fff !important; height: auto !important; overflow: visible !important; }
+  body > * { display: none !important; }
+  body > .quote-preview-overlay {
+    display: block !important; position: static !important; inset: auto !important;
+    background: none !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important;
+    padding: 0 !important; opacity: 1 !important;
+  }
+  .quote-preview-overlay .quote-preview-modal {
+    position: static !important; width: 100% !important; max-width: 100% !important;
+    max-height: none !important; height: auto !important; overflow: visible !important;
+    box-shadow: none !important; border-radius: 0 !important; transform: none !important;
+    background: #fff !important; margin: 0 !important;
+  }
+  .quote-preview-body { flex: none !important; max-height: none !important; overflow: visible !important; padding: 0 !important; }
+  .quote-preview-header, .quote-preview-actions { display: none !important; }
+  .quote-preview-table { width: 100% !important; }
+  .quote-preview-table th, .quote-preview-table td { font-size: 9pt !important; padding: 4px 6px !important; }
+  .quote-preview-table tr { page-break-inside: avoid; break-inside: avoid; }
+  .quote-preview-company-name { font-size: 15pt !important; }
+  .quote-preview-total, .quote-preview-note, .quote-preview-info { page-break-inside: avoid; }
+  @page { margin: 12mm; }
+}
+
 .quote-preview-actions {
   padding: 12px 24px 20px;
   border-top: 1px solid var(--bg-tertiary);
@@ -1853,6 +1954,10 @@ body {
     </div>
   </div>
 
+  <!-- Sticky header: search bar + category tabs + series bar share ONE sticky
+       container, so a taller search bar can never overlap the category tabs -->
+  <div class="sticky-stack" id="stickyStack">
+
   <!-- Search Bar -->
   <div class="search-bar" id="searchBar">
     <div class="search-wrap">
@@ -1867,7 +1972,6 @@ body {
       <select class="sort-select" id="sortSelect" onchange="handleSort(this.value)">
         <option value="default">Default</option>
         <option value="name">Name A-Z</option>
-        <option value="year">Year (Newest)</option>
       </select>
     </div>
     <div class="search-count" id="searchCount"></div>
@@ -1875,6 +1979,8 @@ body {
 
   <div class="cat-tabs" id="catTabs"></div>
   <div class="series-bar" id="seriesTabs" style="display:none"></div>
+
+  </div><!-- /sticky-stack -->
 
   <div class="cat-hero" id="catHero" style="display:none">
     <div class="cat-hero-icon" id="heroIcon"></div>
@@ -1986,6 +2092,31 @@ let currentModalProduct = null;
 let currentLightboxIdx = 0;
 let currentLightboxImages = [];
 
+// "Year (Newest)" only means something when products actually carry a release year.
+// The option is offered only when the data supports it, so the control can never
+// silently degrade into sorting by model name.
+function hasYearData() {
+  return PRODUCTS.some(function(p) { return (parseInt(p.year) || 0) > 0; });
+}
+
+function syncYearSortOption() {
+  const sel = document.getElementById('sortSelect');
+  if (!sel) return;
+  const opt = sel.querySelector('option[value="year"]');
+  if (hasYearData()) {
+    if (!opt) {
+      const o = document.createElement('option');
+      o.value = 'year';
+      o.textContent = 'Year (Newest)';
+      sel.appendChild(o);
+    }
+  } else {
+    if (opt) opt.remove();
+    if (currentSort === 'year') currentSort = 'default';
+  }
+  sel.value = currentSort;
+}
+
 // Init
 function init() {
   document.getElementById('stat-products').textContent = PRODUCTS.length;
@@ -1997,6 +2128,7 @@ function init() {
   });
   document.getElementById('stat-series').textContent = seriesCount;
   renderTabs();
+  syncYearSortOption();
 }
 
 function showCover() {
@@ -2102,13 +2234,20 @@ function renderSeriesTabs() {
   });
 }
 
+// Spec text is free-form (typed by hand in admin.html), so the fast-charge tokens are
+// matched with optional whitespace: "QC 3.0" and "QC3.0" then land in the same series.
+const RE_QC3 = /qc\s*3\.0/;
+const RE_QUICK_CHARGE = /quick\s*charge/;
+const RE_FAST_CHARGE = /fast\s*charge/;
+const RE_POWER_DELIVERY = /power\s*delivery/;
+
 function detectSeries(product, category) {
   if (category === 'Car Charger') {
     const combined = (product.power + ' ' + product.ports + ' ' + product.features).toLowerCase();
     const hasRetractable = combined.includes('retractable') || combined.includes('coiled') || combined.includes('spring');
-    const hasQC = combined.includes('qc3.0') || combined.includes('quick charge');
-    const hasPD = combined.includes('pd') || combined.includes('power delivery');
-    const hasFast = combined.includes('fast charge') || combined.includes('18w') || combined.includes('30w') || combined.includes('48w');
+    const hasQC = RE_QC3.test(combined) || RE_QUICK_CHARGE.test(combined);
+    const hasPD = combined.includes('pd') || RE_POWER_DELIVERY.test(combined);
+    const hasFast = RE_FAST_CHARGE.test(combined) || combined.includes('18w') || combined.includes('30w') || combined.includes('48w');
     const usbMatch = product.ports ? product.ports.match(/(\d+)x\s*USB/i) : null;
     const usbCount = usbMatch ? parseInt(usbMatch[1]) : 0;
     
@@ -2120,7 +2259,7 @@ function detectSeries(product, category) {
   if (category === 'Car Bluetooth MP3') {
     const combined = (product.bt + ' ' + product.power + ' ' + product.features + ' ' + product.ports).toLowerCase();
     const hasScreen = product.screen;
-    const hasQC = combined.includes('qc3.0');
+    const hasQC = RE_QC3.test(combined);
     const hasPD = combined.includes('pd');
     const btVersion = product.bt ? parseFloat(product.bt.replace(/[^0-9.]/g, '')) : 0;
     
@@ -2140,6 +2279,8 @@ function handleSearch(query) {
 }
 
 function handleSort(sortValue) {
+  // guard: without release years "year" would only reproduce a model-name sort
+  if (sortValue === 'year' && !hasYearData()) sortValue = 'default';
   currentSort = sortValue;
   renderProducts(currentCategory, currentSeries);
 }
@@ -2337,7 +2478,7 @@ function extractSellingPoints(p) {
   
   // 2. Fast Charge / Power
   const powerCombined = (p.power + ' ' + p.ports + ' ' + p.features).toLowerCase();
-  if (powerCombined.includes('qc3.0')) {
+  if (RE_QC3.test(powerCombined)) {
     points.push({ type: 'power', icon: '', text: 'QC3.0' });
   } else if (powerCombined.includes('pd')) {
     points.push({ type: 'power', icon: '', text: 'PD Fast Charge' });
@@ -2463,6 +2604,7 @@ function openCompareModal() {
     { key: 'screen', label: 'Screen' },
     { key: 'signal', label: 'Signal' },
     { key: 'dim', label: 'Dimensions' },
+    { key: 'weight', label: 'Weight' },
     { key: 'fm', label: 'FM Freq' },
     { key: 'year', label: 'Year' },
   ];
@@ -2531,17 +2673,20 @@ function openModal(p) {
       ['Accessories', p.acc],
     ]},
     { title: 'Physical', items: [
-      ['Dimensions', p.dim || p.product_dim], ['Product N.W.', p.product_nw], ['Box G.W.', p.box_gw], ['Carton G.W.', p.carton_gw],
+      ['Dimensions', p.dim || p.product_dim], ['Product N.W.', p.product_nw], ['Weight', p.weight, true],
+      ['Box G.W.', p.box_gw], ['Carton G.W.', p.carton_gw], ['Qty/Carton', p.qty_carton],
       ['Cable Length', p.cable], ['Material', p.material], ['Color', p.color],
     ]},
   ];
 
   paramGroups.forEach(group => {
-    const validItems = group.items.filter(item => item[1]);
+    // item[2] === true keeps a row visible before its data is filled in (Weight is filled later)
+    const validItems = group.items.filter(item => item[2] === true || item[1]);
     if (validItems.length === 0) return;
     paramsHTML += '<div class="modal-section"><div class="modal-section-title">' + group.title + '</div><div class="param-grid">';
     validItems.forEach(item => {
-      paramsHTML += `<div class="param-item"><div class="param-label">${item[0]}</div><div class="param-value">${item[1]}</div></div>`;
+      const val = (item[1] === undefined || item[1] === null || item[1] === '') ? '\u2014' : item[1];
+      paramsHTML += `<div class="param-item"><div class="param-label">${item[0]}</div><div class="param-value">${val}</div></div>`;
     });
     paramsHTML += '</div></div>';
   });
@@ -2734,12 +2879,22 @@ document.addEventListener('keydown', e => {
 
 // ===== QUOTE SYSTEM =====
 let quoteCart = [];
-let quoteCustomer = { name: '', company: '', email: '', date: '' };
+let quoteCustomer = { name: '', company: '', email: '', phone: '', contract: '', date: '' };
 const QUOTE_STORAGE_KEY = 'gxykit_quote';
 const QUOTE_CUSTOMER_KEY = 'gxykit_quote_customer';
 const RATE_STORAGE_KEY = 'gxykit_rate';
+const RATE_FROZEN_KEY = 'gxykit_rate_frozen_at';
+// GLOBAL_RATE is the rate LOCKED to the current quotation: it is frozen when the first
+// product is added and only changes on manual edit or explicit re-lock, so a saved
+// quotation keeps the same amounts even after the live market rate moves.
 let GLOBAL_RATE = 6.707;
 let RATE_SOURCE = 'default';
+// MARKET_RATE keeps the latest fetched market rate (reference / re-lock only).
+let MARKET_RATE = 0;
+let RATE_FROZEN_AT = '';
+// true when the current page session locked the rate itself (used to upgrade a lock that
+// was taken before the first market-rate fetch finished)
+let RATE_FROZEN_SESSION = false;
 let GLOBAL_CURRENCY = 'RMB';
 
 function migrateQuoteData() {
@@ -2763,14 +2918,60 @@ async function fetchExchangeRate() {
     if (data && data.usd && data.usd.cny) {
       const rate = parseFloat(data.usd.cny);
       if (!isNaN(rate) && rate > 0) {
-        GLOBAL_RATE = rate;
-        RATE_SOURCE = 'auto';
-        localStorage.setItem(RATE_STORAGE_KEY, JSON.stringify({ rate: rate, source: 'auto', date: new Date().toISOString().slice(0, 10) }));
+        MARKET_RATE = rate;
+        // A quotation without items adopts the market rate directly; a quotation that locked
+        // the placeholder default before this fetch finished is upgraded once, here. Any
+        // other existing quotation keeps the rate it was created with.
+        const placeholderLock = (RATE_SOURCE === 'default' && RATE_FROZEN_SESSION);
+        if (RATE_SOURCE !== 'manual' && (quoteCart.length === 0 || placeholderLock)) {
+          GLOBAL_RATE = rate;
+          RATE_SOURCE = 'auto';
+          persistRateInfo();
+          // items already in the quotation were converted with the placeholder rate, so
+          // their USD side has to follow the rate this quotation now locked
+          if (RATE_FROZEN_SESSION && quoteCart.length > 0) resyncQuoteItemPrices();
+        }
         return rate;
       }
     }
   } catch (e) { console.warn('Rate fetch failed:', e); }
   return GLOBAL_RATE;
+}
+
+function persistRateInfo() {
+  try {
+    localStorage.setItem(RATE_STORAGE_KEY, JSON.stringify({ rate: GLOBAL_RATE, source: RATE_SOURCE, date: new Date().toISOString().slice(0, 10) }));
+    if (RATE_FROZEN_AT) localStorage.setItem(RATE_FROZEN_KEY, RATE_FROZEN_AT);
+    else localStorage.removeItem(RATE_FROZEN_KEY);
+  } catch(e) {}
+}
+
+// Lock the exchange rate used by the current quotation (called when the first product is
+// added, and before a quotation is generated or exported).
+function freezeQuoteRate(force) {
+  if (!force && RATE_FROZEN_AT) return;
+  RATE_FROZEN_AT = new Date().toISOString();
+  RATE_FROZEN_SESSION = true;
+  const prevRate = GLOBAL_RATE;
+  if (MARKET_RATE > 0 && RATE_SOURCE !== 'manual') { GLOBAL_RATE = MARKET_RATE; RATE_SOURCE = 'auto'; }
+  persistRateInfo();
+  if (GLOBAL_RATE !== prevRate && quoteCart.length > 0) resyncQuoteItemPrices();
+}
+
+function resetQuoteRate() {
+  RATE_FROZEN_AT = '';
+  RATE_SOURCE = 'default';
+  if (MARKET_RATE > 0) { GLOBAL_RATE = MARKET_RATE; RATE_SOURCE = 'auto'; }
+  try { localStorage.removeItem(RATE_FROZEN_KEY); } catch(e) {}
+  persistRateInfo();
+}
+
+function rateStamp() {
+  return RATE_FROZEN_AT ? RATE_FROZEN_AT.slice(0, 10) : new Date().toISOString().slice(0, 10);
+}
+
+function rateSourceLabel() {
+  return RATE_SOURCE === 'manual' ? 'manual override' : (RATE_SOURCE === 'auto' ? 'market reference' : 'default');
 }
 
 function convertCurrency(amount, from, to, rate) {
@@ -2791,26 +2992,32 @@ function saveQuoteToStorage() {
   try {
     localStorage.setItem(QUOTE_STORAGE_KEY, JSON.stringify(quoteCart));
     localStorage.setItem(QUOTE_CUSTOMER_KEY, JSON.stringify(quoteCustomer));
+    persistRateInfo();
   } catch(e) {}
 }
 
 function loadQuoteFromStorage() {
+  let savedCart = null, savedCustomer = null, rateData = null, savedFrozen = null, savedCurrency = null;
   try {
-    const savedCart = localStorage.getItem(QUOTE_STORAGE_KEY);
-    const savedCustomer = localStorage.getItem(QUOTE_CUSTOMER_KEY);
+    savedCart = localStorage.getItem(QUOTE_STORAGE_KEY);
+    savedCustomer = localStorage.getItem(QUOTE_CUSTOMER_KEY);
     const savedRate = localStorage.getItem(RATE_STORAGE_KEY);
-    if (savedRate) {
-      const rateData = JSON.parse(savedRate);
-      if (rateData && rateData.rate > 0) { GLOBAL_RATE = rateData.rate; RATE_SOURCE = rateData.source || 'default'; }
-    }
-    const savedCurrency = localStorage.getItem('gxykit_quote_currency');
+    if (savedRate) { try { rateData = JSON.parse(savedRate); } catch(e2) {} }
+    savedFrozen = localStorage.getItem(RATE_FROZEN_KEY);
+    savedCurrency = localStorage.getItem('gxykit_quote_currency');
+  } catch(e) {}
+  try {
+    if (rateData && rateData.rate > 0) { GLOBAL_RATE = rateData.rate; RATE_SOURCE = rateData.source || 'default'; }
+    if (savedFrozen) RATE_FROZEN_AT = savedFrozen;
     if (savedCurrency === 'RMB' || savedCurrency === 'USD') GLOBAL_CURRENCY = savedCurrency;
     if (savedCart) quoteCart = JSON.parse(savedCart);
-    if (savedCustomer) quoteCustomer = JSON.parse(savedCustomer);
+    if (savedCustomer) quoteCustomer = Object.assign({ name: '', company: '', email: '', phone: '', contract: '', date: '' }, JSON.parse(savedCustomer));
+    // A quotation restored from storage keeps the rate it was locked with.
+    if (quoteCart.length > 0 && !RATE_FROZEN_AT && rateData && rateData.date) RATE_FROZEN_AT = rateData.date + 'T00:00:00.000Z';
     migrateQuoteData();
   } catch(e) {
     quoteCart = [];
-    quoteCustomer = { name: '', company: '', email: '', date: '' };
+    quoteCustomer = { name: '', company: '', email: '', phone: '', contract: '', date: '' };
   }
 }
 
@@ -2821,10 +3028,14 @@ function isInQuote(model) {
 function addToQuote(model) {
   if (isInQuote(model)) return;
   const p = PRODUCTS.find(x => x.model === model);
-  const defaultTier = '500';
+  // start every line on the cheapest tier that actually has a price, and make
+  // the default quantity that tier's quantity so qty and tier price agree
+  const defaultTier = firstPricedTier(model);
   const defaultPrice = p ? (parseFloat(p['p_' + defaultTier]) || null) : null;
   const initPrice = defaultPrice !== null ? String(defaultPrice) : null;
-  let item = { model: model, qty: 100, priceTier: defaultTier, currency: GLOBAL_CURRENCY, priceRMB: initPrice, priceUSD: null, manualRate: null, customPrice: initPrice };
+  // the first product added locks the exchange rate for this quotation
+  if (quoteCart.length === 0) freezeQuoteRate(true);
+  let item = { model: model, qty: TIER_QTY[defaultTier] || 500, priceTier: defaultTier, currency: GLOBAL_CURRENCY, priceRMB: initPrice, priceUSD: null, manualRate: null, customPrice: initPrice };
   if (initPrice && GLOBAL_RATE > 0) {
     const rmb = parseFloat(initPrice);
     if (!isNaN(rmb) && rmb > 0) item.priceUSD = (rmb / GLOBAL_RATE).toFixed(3);
@@ -2921,14 +3132,82 @@ function populateCustomerFields() {
   document.getElementById('qcName').value = quoteCustomer.name || '';
   document.getElementById('qcCompany').value = quoteCustomer.company || '';
   document.getElementById('qcEmail').value = quoteCustomer.email || '';
+  document.getElementById('qcPhone').value = quoteCustomer.phone || '';
+  document.getElementById('qcContract').value = quoteCustomer.contract || '';
   const today = new Date().toISOString().slice(0, 10);
-  document.getElementById('qcDate').value = today;
+  document.getElementById('qcDate').value = quoteCustomer.date || today;
+  populateRateField();
+}
+
+function populateRateField() {
+  const input = document.getElementById('qcRate');
+  if (input) input.value = GLOBAL_RATE > 0 ? GLOBAL_RATE.toFixed(4) : '';
+  updateRateMeta();
+}
+
+function updateRateMeta() {
+  const meta = document.getElementById('quoteRateMeta');
+  if (!meta) return;
+  const locked = RATE_FROZEN_AT
+    ? ('locked ' + RATE_FROZEN_AT.slice(0, 10) + ' ' + RATE_FROZEN_AT.slice(11, 16) + ' UTC')
+    : 'not locked yet';
+  const market = MARKET_RATE > 0 ? ('market ' + MARKET_RATE.toFixed(4)) : 'market n/a';
+  meta.textContent = '1 USD = ' + GLOBAL_RATE.toFixed(4) + ' CNY (' + rateSourceLabel() + ') \u00b7 ' + locked + ' \u00b7 ' + market;
+}
+
+// Keep each item's RMB/USD pair consistent with the locked rate.
+function resyncQuoteItemPrices() {
+  quoteCart.forEach(function(item) {
+    if (item.priceRMB !== null && item.priceRMB !== undefined && String(item.priceRMB).trim() !== '' && GLOBAL_RATE > 0) {
+      const rmb = parseFloat(item.priceRMB);
+      if (!isNaN(rmb) && rmb > 0) item.priceUSD = (rmb / GLOBAL_RATE).toFixed(3);
+    }
+  });
+  saveQuoteToStorage();
+}
+
+function onQuoteRateChange(el) {
+  const val = parseFloat(el.value);
+  if (isNaN(val) || val <= 0) {
+    showToast('Exchange rate must be a number greater than 0', 'warn');
+    populateRateField();
+    return;
+  }
+  GLOBAL_RATE = val;
+  RATE_SOURCE = 'manual';
+  RATE_FROZEN_AT = RATE_FROZEN_AT || new Date().toISOString();
+  persistRateInfo();
+  resyncQuoteItemPrices();
+  syncQuoteRate();
+  showToast('Exchange rate set to ' + val.toFixed(4) + ' CNY/USD', 'success');
+}
+
+function refreshQuoteRateToMarket() {
+  if (!(MARKET_RATE > 0)) { showToast('Market rate unavailable, enter it manually', 'warn'); return; }
+  GLOBAL_RATE = MARKET_RATE;
+  RATE_SOURCE = 'auto';
+  RATE_FROZEN_AT = new Date().toISOString();
+  persistRateInfo();
+  resyncQuoteItemPrices();
+  syncQuoteRate();
+  showToast('Re-locked to market rate ' + MARKET_RATE.toFixed(4), 'success');
+}
+
+function syncQuoteRate() {
+  populateRateField();
+  renderQuotePanel();
+  const ov = document.getElementById('quotePreviewOverlay');
+  if (ov && ov.classList.contains('show')) {
+    document.getElementById('quotePreviewBody').innerHTML = generateQuoteHTML();
+  }
 }
 
 function updateQuoteCustomer() {
   quoteCustomer.name = document.getElementById('qcName').value.trim();
   quoteCustomer.company = document.getElementById('qcCompany').value.trim();
   quoteCustomer.email = document.getElementById('qcEmail').value.trim();
+  quoteCustomer.phone = document.getElementById('qcPhone').value.trim();
+  quoteCustomer.contract = document.getElementById('qcContract').value.trim();
   quoteCustomer.date = document.getElementById('qcDate').value;
   saveQuoteToStorage();
 }
@@ -2975,7 +3254,27 @@ function onQuoteQtyChange(el) {
   const model = el.dataset.model;
   const item = quoteCart.find(x => x.model === model);
   if (!item) return;
-  item.qty = Math.max(1, parseInt(el.value) || 1);
+  const qty = Math.max(1, parseInt(el.value) || 1);
+  const tier = tierForQty(qty);
+  const tierChanged = item.priceTier !== tier;
+  item.qty = qty;
+  item.priceTier = tier;
+  // a quantity that moves into another price bracket uses that bracket's price
+  if (tierChanged) applyTierPrice(item);
+  saveQuoteToStorage();
+  renderQuotePanel();
+}
+
+function onQuoteTierChange(el) {
+  const model = el.dataset.model;
+  const item = quoteCart.find(x => x.model === model);
+  if (!item) return;
+  const tier = ['sample', '500', '2000', '5000'].indexOf(el.value) >= 0 ? el.value : '500';
+  const tierChanged = item.priceTier !== tier;
+  item.priceTier = tier;
+  // switching tier moves the quantity onto that tier's quantity so the two agree
+  item.qty = TIER_QTY[tier] || item.qty;
+  if (tierChanged) applyTierPrice(item);
   saveQuoteToStorage();
   renderQuotePanel();
 }
@@ -2997,7 +3296,6 @@ function renderQuotePanel() {
     total += subtotal;
     const priceDisplay = currency === 'RMB' ? (item.priceRMB || '') : (item.priceUSD || '');
     const placeholder = currency === 'RMB' ? (getTierPriceRMB(item) > 0 ? getTierPriceRMB(item).toFixed(2) : '-') : (getTierPriceUSD(item) > 0 ? getTierPriceUSD(item).toFixed(2) : '-');
-    const tierLabel = item.priceTier === 'sample' ? 'Sample' : item.priceTier + 'pcs';
     html += '<div class="quote-item">' +
       '<img class="quote-item-thumb" src="' + (p.image || '') + '" alt="' + item.model + '" onerror="this.style.display=\'none\'">' +
       '<div class="quote-item-info">' +
@@ -3006,7 +3304,7 @@ function renderQuotePanel() {
           '<div class="quote-item-type">' + (p.type_en || p.type_cn || p.category) + '</div>' +
         '</div>' +
         '<div class="quote-item-meta">' +
-          '<span class="quote-tier-label">' + tierLabel + '</span>' +
+          '<select class="quote-tier-select" data-model="' + item.model + '" aria-label="Price tier for ' + item.model + '" onchange="onQuoteTierChange(this)">' + tierOptionsHTML(item) + '</select>' +
           '<span class="quote-qty-wrap">Qty <input type="number" class="quote-item-qty-inline" data-model="' + item.model + '" value="' + item.qty + '" min="1" onchange="onQuoteQtyChange(this)"></span>' +
         '</div>' +
         '<div class="quote-item-currency-row">' +
@@ -3024,8 +3322,9 @@ function renderQuotePanel() {
   });
   body.innerHTML = html;
   subtotalEl.style.display = 'block';
-  const rateNote = (RATE_SOURCE === 'auto') ? ('Rate ' + GLOBAL_RATE.toFixed(3) + ' (auto)') : ('Rate ' + GLOBAL_RATE.toFixed(3));
+  const rateNote = 'Rate ' + GLOBAL_RATE.toFixed(3) + ' (' + rateSourceLabel() + (RATE_FROZEN_AT ? ', locked ' + rateStamp() : '') + ')';
   totalAmountEl.innerHTML = currency + ' ' + total.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2}) + ' <span class="quote-rate-note">' + rateNote + '</span>';
+  updateRateMeta();
 }
 
 function getTierPriceRMB(item) {
@@ -3036,6 +3335,59 @@ function getTierPriceUSD(item) {
   const rmb = getTierPriceRMB(item);
   if (rmb > 0 && GLOBAL_RATE > 0) return rmb / GLOBAL_RATE;
   return 0;
+}
+
+// ---- price tier / quantity linking --------------------------------
+// quantity and tier stay in sync: a quantity always maps back to the tier
+// whose bracket it falls into, so a quoted line can never show a quantity
+// that does not match the tier price used for it.
+const TIER_QTY = { sample: 1, '500': 500, '2000': 2000, '5000': 5000 };
+const TIER_LABELS = { sample: 'Sample', '500': '500 pcs', '2000': '2000 pcs', '5000': '5000 pcs' };
+const TIER_ORDER = ['sample', '500', '2000', '5000'];
+
+function tierForQty(qty) {
+  if (qty >= 5000) return '5000';
+  if (qty >= 2000) return '2000';
+  if (qty >= 500) return '500';
+  return 'sample';
+}
+
+function tierHasPrice(model, tier) {
+  const p = PRODUCTS.find(x => x.model === model);
+  return !!(p && (parseFloat(p['p_' + tier]) || 0) > 0);
+}
+
+// default tier for a newly quoted line: the cheapest tier that has a price
+function firstPricedTier(model) {
+  const order = ['500', '2000', '5000', 'sample'];
+  for (let i = 0; i < order.length; i++) {
+    if (tierHasPrice(model, order[i])) return order[i];
+  }
+  return '500';
+}
+
+function tierOptionsHTML(item) {
+  return TIER_ORDER.map(function(t) {
+    const ok = tierHasPrice(item.model, t);
+    const sel = item.priceTier === t ? ' selected' : '';
+    const dis = (ok || item.priceTier === t) ? '' : ' disabled';
+    return '<option value="' + t + '"' + sel + dis + '>' + TIER_LABELS[t] + (ok ? '' : ' n/a') + '</option>';
+  }).join('');
+}
+
+// pull the list price of the item's current tier into the stored price fields
+function applyTierPrice(item) {
+  const p = PRODUCTS.find(x => x.model === item.model);
+  const tp = p ? (parseFloat(p['p_' + item.priceTier]) || null) : null;
+  if (tp === null) {
+    item.customPrice = null;
+    item.priceRMB = null;
+    item.priceUSD = null;
+    return;
+  }
+  item.customPrice = String(tp);
+  item.priceRMB = String(tp);
+  item.priceUSD = GLOBAL_RATE > 0 ? (tp / GLOBAL_RATE).toFixed(3) : null;
 }
 
 function updateQuoteItem(model, qty, priceTier, customPrice) {
@@ -3072,9 +3424,11 @@ function removeQuoteItem(model) { removeFromQuote(model); }
 
 function clearQuote() {
   quoteCart = [];
+  resetQuoteRate();
   saveQuoteToStorage();
   updateQuoteBadge();
   renderQuotePanel();
+  populateRateField();
   document.querySelectorAll('.quote-btn.added').forEach(btn => { btn.classList.remove('added'); btn.textContent = '+'; });
   const modalBtn = document.getElementById('modalQuoteBtn');
   if (modalBtn) { modalBtn.classList.remove('added'); modalBtn.textContent = '\u52a0\u5165\u62a5\u4ef7\u5355'; }
@@ -3083,6 +3437,8 @@ function clearQuote() {
 function openQuotePreview() {
   if (quoteCart.length === 0) { showToast('Please add at least one product', 'warn'); return; }
   updateQuoteCustomer();
+  freezeQuoteRate(false);
+  updateRateMeta();
   document.getElementById('quotePreviewBody').innerHTML = generateQuoteHTML();
   document.getElementById('quotePreviewOverlay').classList.add('show');
   document.body.style.overflow = 'hidden';
@@ -3091,6 +3447,34 @@ function openQuotePreview() {
 function closeQuotePreview() {
   document.getElementById('quotePreviewOverlay').classList.remove('show');
   document.body.style.overflow = '';
+}
+
+// File name stem shared by the PDF / CSV exports: date + contract + customer
+function quoteFileStem() {
+  const d = quoteCustomer.date || new Date().toISOString().slice(0, 10);
+  let stem = 'GXYKIT_Quotation_' + d;
+  const contract = (quoteCustomer.contract || '').replace(/[^\w\-]+/g, '');
+  const name = (quoteCustomer.name || '').replace(/[^\w]+/g, '_').replace(/^_+|_+$/g, '');
+  if (contract) stem += '_' + contract;
+  if (name) stem += '_' + name;
+  return stem;
+}
+
+// Save the quotation as a PDF through the browser's print dialog
+function printQuotePDF() {
+  if (quoteCart.length === 0) { showToast('Please add at least one product', 'warn'); return; }
+  updateQuoteCustomer();
+  freezeQuoteRate(false);
+  updateRateMeta();
+  document.getElementById('quotePreviewBody').innerHTML = generateQuoteHTML();
+  // the print dialog takes its default file name from the document title
+  const prevTitle = document.title;
+  document.title = quoteFileStem();
+  showToast('Pick "Save as PDF" in the print dialog', 'info');
+  setTimeout(function() {
+    window.print();
+    setTimeout(function() { document.title = prevTitle; }, 1000);
+  }, 150);
 }
 
 function generateQuoteHTML() {
@@ -3109,18 +3493,15 @@ function generateQuoteHTML() {
     const currencyLabel = currency;
     rows += '<tr><td>' + (idx + 1) + '</td><td>' + imgCell + '</td><td>' + item.model + '</td><td>' + descFull + '</td><td>' + item.qty + '</td><td>' + currencyLabel + ' ' + (unitPrice > 0 ? unitPrice.toFixed(2) : '-') + '</td><td>' + currencyLabel + ' ' + (subtotal > 0 ? subtotal.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2}) : '-') + '</td></tr>';
   });
-  let rateInfo = '';
-  if (RATE_SOURCE === 'auto') {
-    rateInfo = '<div style="font-size:0.75rem;color:var(--text-secondary);margin-top:8px">Exchange Rate: 1 USD = ' + GLOBAL_RATE.toFixed(4) + ' CNY (market reference, ' + new Date().toISOString().slice(0, 10) + ')</div>';
-  } else {
-    rateInfo = '<div style="font-size:0.75rem;color:var(--text-secondary);margin-top:8px">Exchange Rate: 1 USD = ' + GLOBAL_RATE.toFixed(4) + ' CNY (manual/default)</div>';
-  }
+  const rateInfo = '<div style="font-size:0.75rem;color:var(--text-secondary);margin-top:8px">Exchange Rate: 1 USD = ' + GLOBAL_RATE.toFixed(4) + ' CNY (' + rateSourceLabel() + ', locked ' + rateStamp() + ')</div>';
   const totalText = currency + ' ' + total.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2});
   return '<div class="quote-preview-company"><div class="quote-preview-company-name">Shenzhen GXY Electronic Co., Ltd.</div><div class="quote-preview-company-sub">GXYKIT Product Quotation</div></div>' +
     '<div class="quote-preview-info"><div class="quote-preview-info-item"><span class="quote-preview-info-label">Customer</span><span class="quote-preview-info-value">' + (quoteCustomer.name || '-') + '</span></div>' +
     '<div class="quote-preview-info-item"><span class="quote-preview-info-label">Company</span><span class="quote-preview-info-value">' + (quoteCustomer.company || '-') + '</span></div>' +
     '<div class="quote-preview-info-item"><span class="quote-preview-info-label">Email</span><span class="quote-preview-info-value">' + (quoteCustomer.email || '-') + '</span></div>' +
-    '<div class="quote-preview-info-item"><span class="quote-preview-info-label">Date</span><span class="quote-preview-info-value">' + date + '</span></div></div>' +
+    '<div class="quote-preview-info-item"><span class="quote-preview-info-label">Phone</span><span class="quote-preview-info-value">' + (quoteCustomer.phone || '-') + '</span></div>' +
+    '<div class="quote-preview-info-item"><span class="quote-preview-info-label">Date</span><span class="quote-preview-info-value">' + date + '</span></div>' +
+    '<div class="quote-preview-info-item"><span class="quote-preview-info-label">Contract No.</span><span class="quote-preview-info-value">' + (quoteCustomer.contract || '-') + '</span></div></div>' +
     '<table class="quote-preview-table"><thead><tr><th>#</th><th>Image</th><th>Model</th><th>Description</th><th>Qty</th><th>Unit Price</th><th>Subtotal</th></tr></thead><tbody>' + rows + '</tbody></table>' +
     '<div class="quote-preview-total">Total: <span>' + (totalText || '-') + '</span></div>' +
     rateInfo +
@@ -3149,7 +3530,7 @@ function toggleQuoteDesc(btn) {
 function copyQuoteText() {
   const date = quoteCustomer.date || new Date().toISOString().slice(0, 10);
   let text = 'GXYKIT Quotation\nShenzhen GXY Electronic Co., Ltd.\n\n';
-  text += 'Customer: ' + (quoteCustomer.name || '-') + '\nCompany: ' + (quoteCustomer.company || '-') + '\nEmail: ' + (quoteCustomer.email || '-') + '\nDate: ' + date + '\n\n';
+  text += 'Customer: ' + (quoteCustomer.name || '-') + '\nCompany: ' + (quoteCustomer.company || '-') + '\nEmail: ' + (quoteCustomer.email || '-') + '\nPhone: ' + (quoteCustomer.phone || '-') + '\nDate: ' + date + '\nContract No.: ' + (quoteCustomer.contract || '-') + '\n\n';
   text += '#\tModel\tImage\tDescription\tQty\tUnit Price\tSubtotal\n';
   let total = 0;
   const currency = GLOBAL_CURRENCY;
@@ -3165,11 +3546,7 @@ function copyQuoteText() {
   });
   text += '\nTotal ' + currency + ': ' + total.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2}) + '\n';
   text += '\nNote: Prices are in ' + currency + ', EXW Shenzhen. Valid for 30 days from quotation date. MOQ and lead time subject to confirmation.';
-  if (RATE_SOURCE === 'auto') {
-    text += '\nExchange Rate: 1 USD = ' + GLOBAL_RATE.toFixed(4) + ' CNY (market reference, ' + new Date().toISOString().slice(0, 10) + ')';
-  } else {
-    text += '\nExchange Rate: 1 USD = ' + GLOBAL_RATE.toFixed(4) + ' CNY (manual/default)';
-  }
+  text += '\nExchange Rate: 1 USD = ' + GLOBAL_RATE.toFixed(4) + ' CNY (' + rateSourceLabel() + ', locked ' + rateStamp() + ')';
   navigator.clipboard.writeText(text).then(() => showToast('Quotation copied to clipboard', 'success')).catch(() => {
     const ta = document.createElement('textarea'); ta.value = text; document.body.appendChild(ta); ta.select();
     document.execCommand('copy'); document.body.removeChild(ta); showToast('Quotation copied to clipboard', 'success');
@@ -3191,16 +3568,12 @@ function exportQuoteCSV() {
     csv += (idx + 1) + ',"' + item.model + '","' + imgUrl + '","' + desc + '",' + item.qty + ',"' + (unitPrice > 0 ? currency + ' ' + unitPrice.toFixed(2) : '-') + '","' + (subtotal > 0 ? currency + ' ' + subtotal.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2}) : '-') + '"\n';
   });
   csv += '"","","","","","Total ' + currency + ':","' + currency + ' ' + total.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2}) + '"\n';
-  if (RATE_SOURCE === 'auto') {
-    csv += '"","","","","","Exchange Rate:","1 USD = ' + GLOBAL_RATE.toFixed(4) + ' CNY (market reference, ' + new Date().toISOString().slice(0, 10) + ')"\n';
-  } else {
-    csv += '"","","","","","Exchange Rate:","1 USD = ' + GLOBAL_RATE.toFixed(4) + ' CNY (manual/default)"\n';
-  }
-  csv += '"","","","","","","Note: Prices are in ' + currency + ', EXW Shenzhen. Valid for 30 days."\n';
+  csv += '"","","","","","Exchange Rate:","1 USD = ' + GLOBAL_RATE.toFixed(4) + ' CNY (' + rateSourceLabel() + ', locked ' + rateStamp() + ')"\n';
+  csv += '"","","","","","","Note: Prices are in ' + currency + ', EXW Shenzhen. Valid for 30 days from quotation date. MOQ and lead time subject to confirmation."\n';
   const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
   const link = document.createElement('a');
   link.href = URL.createObjectURL(blob);
-  link.download = 'GXYKIT_Quotation_' + new Date().toISOString().slice(0,10) + '.csv';
+  link.download = quoteFileStem() + '.csv';
   link.click();
   showToast('CSV exported', 'success');
 }
@@ -3238,6 +3611,14 @@ init();
     </div>
   </div>
   <div class="quote-panel-subtotal" id="quotePanelSubtotal" style="display:none">Total: <span id="quoteTotalAmount">$0.00</span></div>
+  <div class="quote-rate-box" id="quoteRateBox">
+    <div class="quote-customer-title">Exchange Rate</div>
+    <div class="quote-rate-row">
+      <input type="number" id="qcRate" step="0.0001" min="0.0001" inputmode="decimal" aria-label="Exchange rate CNY per 1 USD" placeholder="6.7070" onchange="onQuoteRateChange(this)">
+      <button class="quote-rate-refresh" onclick="refreshQuoteRateToMarket()">Use market rate</button>
+    </div>
+    <div class="quote-rate-meta" id="quoteRateMeta"></div>
+  </div>
   <div class="quote-customer" id="quoteCustomerSection">
     <div class="quote-customer-title">Customer Info</div>
     <div class="quote-field">
@@ -3255,6 +3636,14 @@ init();
     <div class="quote-field">
       <label for="qcDate">Date</label>
       <input type="date" id="qcDate" onchange="updateQuoteCustomer()" onblur="updateQuoteCustomer()">
+    </div>
+    <div class="quote-field">
+      <label for="qcContract">Contract No.</label>
+      <input type="text" id="qcContract" placeholder="e.g. GXY-2026-001" onchange="updateQuoteCustomer()" onblur="updateQuoteCustomer()">
+    </div>
+    <div class="quote-field">
+      <label for="qcPhone">Phone / WhatsApp</label>
+      <input type="tel" id="qcPhone" placeholder="+86 ..." onchange="updateQuoteCustomer()" onblur="updateQuoteCustomer()">
     </div>
   </div>
   <div class="quote-panel-footer">
@@ -3279,6 +3668,10 @@ init();
       <button class="quote-btn-export" onclick="exportQuoteCSV()">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
         Export Excel
+      </button>
+      <button class="quote-btn-export" onclick="printQuotePDF()">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+        Save PDF
       </button>
     </div>
   </div>
