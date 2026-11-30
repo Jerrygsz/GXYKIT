@@ -1872,6 +1872,39 @@ body {
   transform: translateY(-1px);
 }
 
+/* --- Quote drawer layout (v32): the selected-product list owns the viewport --- */
+@media (min-width: 481px) { .quote-panel { width: 460px; } }
+.quote-panel-count { font-size: 0.72rem; font-weight: 600; color: var(--text-tertiary); margin-left: 4px; }
+.quote-panel-body { flex: 1 1 auto; min-height: 0; overscroll-behavior: contain; }
+.quote-panel-body::-webkit-scrollbar { width: 6px; }
+.quote-panel-body::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+.quote-item { padding: 10px; gap: 10px; margin-bottom: 8px; }
+.quote-item-thumb { width: 48px; height: 48px; }
+.quote-item-type { margin-bottom: 6px; }
+.quote-item-currency-row { margin-top: 6px; }
+.quote-item-line-total { margin-top: 2px; }
+.quote-panel-subtotal { padding: 10px 20px; font-size: 0.95rem; }
+.quote-rate-box { padding: 8px 20px 10px; }
+.quote-rate-row { display: flex; align-items: center; gap: 8px; }
+.quote-rate-side { font-size: 0.72rem; font-weight: 600; color: var(--text-secondary); white-space: nowrap; }
+.quote-rate-row input { height: 34px; }
+.quote-rate-refresh { height: 34px; }
+.quote-rate-meta { margin-top: 4px; font-size: 0.67rem; line-height: 1.35; }
+details.quote-customer { display: block; padding: 0; }
+.quote-customer-summary { display: flex; align-items: center; gap: 8px; padding: 11px 20px; cursor: pointer; list-style: none; user-select: none; }
+.quote-customer-summary::-webkit-details-marker { display: none; }
+.quote-customer-summary .quote-customer-title { margin: 0; font-size: 0.78rem; }
+.quote-customer-hint { flex: 1; min-width: 0; font-size: 0.7rem; color: var(--text-tertiary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.quote-customer-chevron { font-size: 0.7rem; color: var(--text-tertiary); transition: transform 0.2s var(--ease); }
+.quote-customer[open] .quote-customer-chevron { transform: rotate(180deg); }
+.quote-customer-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 12px; padding: 0 20px 14px; max-height: 42vh; overflow-y: auto; }
+.quote-customer-fields .quote-field { margin-bottom: 0; }
+.quote-customer-fields .quote-field input { height: 36px; }
+@media (max-width: 480px) {
+  .quote-customer-summary { padding: 10px 16px; }
+  .quote-customer-fields { gap: 8px; padding: 0 16px 12px; max-height: 46vh; }
+}
+
 /* Mobile compact quote panel (v31) - 放在默认样式之后，确保覆盖生效 */
 @media (max-width: 480px) {
   .quote-panel-header { padding: 12px 16px 10px; }
@@ -3283,6 +3316,8 @@ function renderQuotePanel() {
   const body = document.getElementById('quotePanelBody');
   const subtotalEl = document.getElementById('quotePanelSubtotal');
   const totalAmountEl = document.getElementById('quoteTotalAmount');
+  const countEl = document.getElementById('quotePanelCount');
+  if (countEl) countEl.textContent = quoteCart.length ? quoteCart.length + (quoteCart.length > 1 ? ' items' : ' item') : '';
   if (quoteCart.length === 0) {
     body.innerHTML = '<div class="quote-empty"><div class="quote-empty-icon">&#128196;</div><div class="quote-empty-text">No products selected. Tap "+" on cards to add.</div></div>';
     subtotalEl.style.display = 'none'; return;
@@ -3436,6 +3471,9 @@ function clearQuote() {
 
 function openQuotePreview() {
   if (quoteCart.length === 0) { showToast('Please add at least one product', 'warn'); return; }
+  const custSec = document.getElementById('quoteCustomerSection');
+  const custEmpty = !(quoteCustomer.name || quoteCustomer.company || quoteCustomer.email || quoteCustomer.phone || quoteCustomer.contract);
+  if (custSec && !custSec.open && custEmpty) { custSec.open = true; }
   updateQuoteCustomer();
   freezeQuoteRate(false);
   updateRateMeta();
@@ -3598,7 +3636,7 @@ init();
 <div class="quote-panel-overlay" id="quotePanelOverlay" onclick="closeQuotePanel()"></div>
 <div class="quote-panel" id="quotePanel">
   <div class="quote-panel-header">
-    <div class="quote-panel-title">Quotation List</div>
+    <div class="quote-panel-title">Quotation List <span class="quote-panel-count" id="quotePanelCount"></span></div>
     <div class="quote-panel-header-right">
       <button class="quote-currency-toggle" id="globalCurrencyBtn" onclick="toggleGlobalCurrency()">RMB</button>
       <button class="quote-panel-close" onclick="closeQuotePanel()">&times;</button>
@@ -3612,40 +3650,47 @@ init();
   </div>
   <div class="quote-panel-subtotal" id="quotePanelSubtotal" style="display:none">Total: <span id="quoteTotalAmount">$0.00</span></div>
   <div class="quote-rate-box" id="quoteRateBox">
-    <div class="quote-customer-title">Exchange Rate</div>
     <div class="quote-rate-row">
+      <span class="quote-rate-side">1 USD =</span>
       <input type="number" id="qcRate" step="0.0001" min="0.0001" inputmode="decimal" aria-label="Exchange rate CNY per 1 USD" placeholder="6.7070" onchange="onQuoteRateChange(this)">
-      <button class="quote-rate-refresh" onclick="refreshQuoteRateToMarket()">Use market rate</button>
+      <span class="quote-rate-side">CNY</span>
+      <button class="quote-rate-refresh" onclick="refreshQuoteRateToMarket()" title="Pull the market reference rate">Use market rate</button>
     </div>
     <div class="quote-rate-meta" id="quoteRateMeta"></div>
   </div>
-  <div class="quote-customer" id="quoteCustomerSection">
-    <div class="quote-customer-title">Customer Info</div>
-    <div class="quote-field">
-      <label for="qcName">Name</label>
-      <input type="text" id="qcName" placeholder="Your name" onchange="updateQuoteCustomer()" onblur="updateQuoteCustomer()">
+  <details class="quote-customer" id="quoteCustomerSection">
+    <summary class="quote-customer-summary">
+      <span class="quote-customer-title">Customer Info</span>
+      <span class="quote-customer-hint" id="quoteCustomerHint">optional &middot; printed on the PDF quotation</span>
+      <span class="quote-customer-chevron" aria-hidden="true">&#9662;</span>
+    </summary>
+    <div class="quote-customer-fields">
+      <div class="quote-field">
+        <label for="qcName">Name</label>
+        <input type="text" id="qcName" placeholder="Your name" onchange="updateQuoteCustomer()" onblur="updateQuoteCustomer()">
+      </div>
+      <div class="quote-field">
+        <label for="qcCompany">Company</label>
+        <input type="text" id="qcCompany" placeholder="Company name" onchange="updateQuoteCustomer()" onblur="updateQuoteCustomer()">
+      </div>
+      <div class="quote-field">
+        <label for="qcEmail">Email</label>
+        <input type="email" id="qcEmail" placeholder="email@example.com" onchange="updateQuoteCustomer()" onblur="updateQuoteCustomer()">
+      </div>
+      <div class="quote-field">
+        <label for="qcDate">Date</label>
+        <input type="date" id="qcDate" onchange="updateQuoteCustomer()" onblur="updateQuoteCustomer()">
+      </div>
+      <div class="quote-field">
+        <label for="qcContract">Contract No.</label>
+        <input type="text" id="qcContract" placeholder="e.g. GXY-2026-001" onchange="updateQuoteCustomer()" onblur="updateQuoteCustomer()">
+      </div>
+      <div class="quote-field">
+        <label for="qcPhone">Phone / WhatsApp</label>
+        <input type="tel" id="qcPhone" placeholder="+86 ..." onchange="updateQuoteCustomer()" onblur="updateQuoteCustomer()">
+      </div>
     </div>
-    <div class="quote-field">
-      <label for="qcCompany">Company</label>
-      <input type="text" id="qcCompany" placeholder="Company name" onchange="updateQuoteCustomer()" onblur="updateQuoteCustomer()">
-    </div>
-    <div class="quote-field">
-      <label for="qcEmail">Email</label>
-      <input type="email" id="qcEmail" placeholder="email@example.com" onchange="updateQuoteCustomer()" onblur="updateQuoteCustomer()">
-    </div>
-    <div class="quote-field">
-      <label for="qcDate">Date</label>
-      <input type="date" id="qcDate" onchange="updateQuoteCustomer()" onblur="updateQuoteCustomer()">
-    </div>
-    <div class="quote-field">
-      <label for="qcContract">Contract No.</label>
-      <input type="text" id="qcContract" placeholder="e.g. GXY-2026-001" onchange="updateQuoteCustomer()" onblur="updateQuoteCustomer()">
-    </div>
-    <div class="quote-field">
-      <label for="qcPhone">Phone / WhatsApp</label>
-      <input type="tel" id="qcPhone" placeholder="+86 ..." onchange="updateQuoteCustomer()" onblur="updateQuoteCustomer()">
-    </div>
-  </div>
+  </details>
   <div class="quote-panel-footer">
     <button class="quote-btn-clear" onclick="clearQuote()">Clear</button>
     <button class="quote-btn-generate" onclick="openQuotePreview()">Generate Quotation</button>
