@@ -2349,11 +2349,14 @@ function clearSearch() {
 }
 
 // Prefer the optimised WebP sibling of a product image; the original URL stays available as a fallback.
-function webpSrc(url, thumb) {
+function webpSrc(url, kind) {
   if (!url) return '';
   var m = String(url).match(/^images\/(.+)\.(jpe?g|png)$/i);
   if (!m) return url;
-  return 'images/webp/' + m[1] + (thumb ? '-thumb' : '') + '.webp';
+  var suffix = '';
+  if (kind === true || kind === 'thumb') suffix = '-thumb';
+  else if (kind === 'mid') suffix = '-mid';
+  return 'images/webp/' + m[1] + suffix + '.webp';
 }
 
 function renderProducts(cat, series) {
@@ -2493,7 +2496,7 @@ function createCard(p) {
       ${imgCount > 1 ? thumbsHTML : ''}
       <div class="card-img-wrap">
         ${badges}
-        <img class="card-main-img" src="${thumbImg}" data-orig="${mainImg}" alt="${p.model}" loading="lazy" onerror="if(this.dataset.fb){this.style.display='none';}else{this.dataset.fb='1';this.src=this.dataset.orig;}">
+        <img class="card-main-img" src="${thumbImg}" srcset="${thumbImg} 480w, ${webpSrc(mainImg, 'mid')} 720w, ${webpSrc(mainImg, false)} 1200w" sizes="(max-width: 480px) 46vw, (max-width: 1024px) 32vw, (max-width: 1600px) 24vw, 17vw" data-orig="${mainImg}" alt="${p.model}" loading="lazy" onerror="if(this.dataset.fb){this.style.display='none';}else{this.dataset.fb='1';this.src=this.dataset.orig;}">
       </div>
     </div>
     <div class="card-body">

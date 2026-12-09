@@ -1210,6 +1210,15 @@ function getFiltered() {
 }
 
 // ===== IMAGE FALLBACK: share base-model image for variants =====
+// Product photos live only as WebP now; map images/x.jpg|png to images/webp/<name>[-thumb|-mid].webp
+function webpSrc(url, kind) {
+  if (!url) return '';
+  var m = String(url).match(/^images\/(.+)\.(jpe?g|png)$/i);
+  if (!m) return url;
+  var suffix = (kind === true || kind === 'thumb') ? '-thumb' : (kind === 'mid' ? '-mid' : '');
+  return 'images/webp/' + m[1] + suffix + '.webp';
+}
+
 function getFallbackImage(model) {
   if (!model || model.indexOf('-') === -1) return '';
   const base = model.split('-')[0];
@@ -1236,7 +1245,7 @@ function renderTable() {
       imgSrc = getFallbackImage(p.model);
     }
     const thumbHtml = imgSrc ?
-      '<img src="' + imgSrc + '" class="table-thumb" onclick="openVariantLightbox(\'' + imgSrc + '\')" alt="">' :
+      '<img src="' + webpSrc(imgSrc, true) + '" class="table-thumb" onclick="openVariantLightbox(\'' + imgSrc + '\')" alt="">' :
       '<div class="table-thumb-placeholder">--</div>';
     tr.innerHTML = '<td><input type="checkbox" class="row-check" data-idx="' + realIdx + '" onchange="updateBatchInfo()"></td>' +
       '<td>' + thumbHtml + '</td>' +
@@ -1405,7 +1414,7 @@ function buildVariantCard(idx, opt) {
   const hasImage = variantImage.trim() !== '';
   let imageSection = '';
   if (hasImage) {
-    imageSection = '<img src="' + escapeHtml(variantImage) + '" class="variant-thumb" onclick="openVariantLightbox(\'' + escapeHtml(variantImage) + '\')" title="Click to enlarge">';
+    imageSection = '<img src="' + webpSrc(variantImage, true) + '" class="variant-thumb" onclick="openVariantLightbox(\'' + escapeHtml(variantImage) + '\')" title="Click to enlarge">';
   } else {
     imageSection = '<div class="variant-thumb-placeholder">No Image</div>';
   }
@@ -1494,7 +1503,7 @@ function openVariantLightbox(imgSrc) {
   const lightbox = document.createElement('div');
   lightbox.id = 'variantLightbox';
   lightbox.className = 'lightbox-bg';
-  lightbox.innerHTML = '<img src="' + imgSrc + '" class="lightbox-img" onclick="event.stopPropagation()">' +
+  lightbox.innerHTML = '<img src="' + webpSrc(imgSrc, false) + '" class="lightbox-img" onclick="event.stopPropagation()">' +
     '<button class="lightbox-close" onclick="closeVariantLightbox()">&times;</button>';
   lightbox.onclick = closeVariantLightbox;
   document.body.appendChild(lightbox);
@@ -2185,7 +2194,7 @@ function renderQuoteProducts() {
     const price = p.p_sample || p.p_500 || '-';
     card.innerHTML =
       '<div class="check">' + (parentInCart ? '&#10003;' : '') + '</div>' +
-      '<img src="' + (p.image || '') + '" alt="' + p.model + '" onerror="this.style.display=\'none\'">' +
+      '<img src="' + webpSrc(p.image || '', true) + '" alt="' + p.model + '" onerror="this.style.display=\'none\'">' +
       '<div class="sc-model">' + p.model + '</div>' +
       '<div class="sc-type">' + (p.type_en || p.category) + '</div>' +
       '<div class="sc-price">' + (price !== '-' ? 'Sample: ' + price + ' RMB' : 'Price on request') + '</div>';
@@ -2229,7 +2238,7 @@ function renderVariantSubgrid(parentCard, parentIdx) {
     const vPrice = v.p_sample || v.p_500 || p.p_sample || p.p_500 || '-';
     vCard.innerHTML =
       '<div class="vcheck">' + (inCart ? '&#10003;' : '') + '</div>' +
-      '<img src="' + (v.image || p.image || '') + '" alt="' + v.model + '" onerror="this.style.display=\'none\'">' +
+      '<img src="' + webpSrc(v.image || p.image || '', true) + '" alt="' + v.model + '" onerror="this.style.display=\'none\'">' +
       '<div class="v-model">' + v.model + '</div>' +
       '<div class="v-diff">' + (diff.length ? diff.join(' | ') : 'Standard') + '<br>' +
       (vPrice !== '-' ? vPrice + ' RMB' : 'Price on request') + '</div>';
@@ -2288,7 +2297,7 @@ function renderCart() {
     if (item.dim) params.push('Dim: ' + item.dim);
     const price = parseFloat(item[c.priceTier] || item.p_sample || item.p_500 || 0) || 0;
     html += '<div class="cart-item">' +
-      '<img class="cart-item-img" src="' + (item.image || '') + '" onerror="this.style.display=\'none\'">' +
+      '<img class="cart-item-img" src="' + webpSrc(item.image || '', true) + '" onerror="this.style.display=\'none\'">' +
       '<div class="cart-item-info">' +
       '<div class="cart-item-model">' + item.model + (isVariant ? ' <span style="color:var(--accent);font-size:0.75rem">(Variant)</span>' : '') + '</div>' +
       '<div class="cart-item-type">' + (item.type_en || item.category) + '</div>' +
