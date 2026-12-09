@@ -1936,6 +1936,28 @@ details.quote-customer { display: block; padding: 0; }
   .quote-btn-generate { height: 40px; font-size: 0.85rem; }
   .quote-btn-clear { height: 40px; font-size: 0.85rem; }
 }
+/* --- v33: easier browsing on phones (Mate 60 Pro class) and large desktops --- */
+@media (min-width: 1600px) {
+  .product-grid { max-width: 1680px; }
+}
+@supports (height: 100dvh) {
+  body, .slide, #slide-cover { min-height: 100dvh; }
+  .modal { max-height: 90dvh; }
+}
+@media (max-width: 480px) {
+  .card-badge { font-size: 12px; }
+  .sell-point { font-size: 12px; }
+  .quote-btn { width: 44px; height: 44px; font-size: 20px; }
+  .compare-check { width: 34px; height: 34px; }
+  .compare-check::after { content: ''; position: absolute; inset: -5px; border-radius: 12px; }
+  .quote-panel-close, .modal-close { width: 44px; height: 44px; font-size: 20px; }
+  .quote-currency-toggle { height: 36px; font-size: 13px; }
+  .quote-item-tier, .quote-tier-select { height: 34px; font-size: 12px; }
+  .quote-item-qty-inline { width: 56px; height: 34px; font-size: 12px; }
+  .quote-item-remove { width: 32px; height: 32px; }
+  .quote-item-price { height: 34px; font-size: 12px; }
+  .search-input { height: 44px; }
+}
 </style>
 </head>
 <body>
@@ -2066,7 +2088,7 @@ details.quote-customer { display: block; padding: 0; }
 <div class="lightbox" id="lightbox" onclick="closeLightbox()">
   <button class="lightbox-close" onclick="event.stopPropagation();closeLightbox()">&times;</button>
   <button class="lightbox-nav lightbox-prev" id="lbPrev" onclick="event.stopPropagation();nextLightboxImg(-1)">&#8249;</button>
-  <img id="lightboxImg" src="" alt="Product Image" onclick="event.stopPropagation()">
+  <img id="lightboxImg" src="data:," alt="Product Image" onclick="event.stopPropagation()">
   <button class="lightbox-nav lightbox-next" id="lbNext" onclick="event.stopPropagation();nextLightboxImg(1)">&#8250;</button>
   <div class="lightbox-counter" id="lbCounter"></div>
 </div>
@@ -2326,6 +2348,14 @@ function clearSearch() {
   }
 }
 
+// Prefer the optimised WebP sibling of a product image; the original URL stays available as a fallback.
+function webpSrc(url, thumb) {
+  if (!url) return '';
+  var m = String(url).match(/^images\/(.+)\.(jpe?g|png)$/i);
+  if (!m) return url;
+  return 'images/webp/' + m[1] + (thumb ? '-thumb' : '') + '.webp';
+}
+
 function renderProducts(cat, series) {
   const grid = document.getElementById('productGrid');
   const hero = document.getElementById('catHero');
@@ -2455,6 +2485,7 @@ function createCard(p) {
   ).join('');
 
   const mainImg = p.image || '';
+  const thumbImg = webpSrc(mainImg, true);
   const imgCount = imgs.length;
   card.innerHTML = `
     ${compareHTML}
@@ -2462,7 +2493,7 @@ function createCard(p) {
       ${imgCount > 1 ? thumbsHTML : ''}
       <div class="card-img-wrap">
         ${badges}
-        <img class="card-main-img" src="${mainImg}" alt="${p.model}" loading="lazy" onerror="this.style.display='none'">
+        <img class="card-main-img" src="${thumbImg}" data-orig="${mainImg}" alt="${p.model}" loading="lazy" onerror="if(this.dataset.fb){this.style.display='none';}else{this.dataset.fb='1';this.src=this.dataset.orig;}">
       </div>
     </div>
     <div class="card-body">
@@ -2479,7 +2510,7 @@ function createCard(p) {
     thumbs.forEach((thumb, idx) => {
       thumb.addEventListener('click', function(e) {
         e.stopPropagation();
-        if (mainImgEl) mainImgEl.src = imgs[idx];
+        if (mainImgEl) { mainImgEl.dataset.fb = ''; mainImgEl.src = webpSrc(imgs[idx], false); }
         thumbs.forEach(t => t.classList.remove('active'));
         thumb.classList.add('active');
       });
@@ -2591,7 +2622,7 @@ function updateCompareBar() {
   selected.innerHTML = compareList.map(m => {
     const p = PRODUCTS.find(x => x.model === m);
     return `<div class="compare-chip">
-      ${p ? '<img src="' + (p.image || '') + '" style="width:24px;height:24px;object-fit:contain;border-radius:4px;" onerror="this.style.display=\'none\'">' : ''}
+      ${p ? '<img src="' + webpSrc(p.image, true) + '" style="width:24px;height:24px;object-fit:contain;border-radius:4px;" onerror="this.style.display=\'none\'">' : ''}
       <span>${m}</span>
       <button class="compare-chip-close" onclick="event.stopPropagation();removeCompare('${m}')">&times;</button>
     </div>`;
@@ -2645,7 +2676,7 @@ function openCompareModal() {
   let html = '<thead><tr><th>Spec</th>';
   products.forEach(p => {
     html += '<th class="compare-product-header">' +
-      '<img class="compare-product-img" src="' + (p.image || '') + '" onerror="this.style.display=\'none\'">' +
+      '<img class="compare-product-img" src="' + webpSrc(p.image, true) + '" onerror="this.style.display=\'none\'">' +
       '<div>' + p.model + '</div></th>';
   });
   html += '</tr></thead><tbody>';
@@ -2780,7 +2811,7 @@ function openModal(p) {
     <div class="modal-header">
       <div class="modal-gallery">
         ${thumbsHTML}
-        <div class="modal-img"><img id="modalMainImg" src="${p.image}" alt="${p.model}" onclick="openLightbox(0)" onerror="this.style.display='none'" title="Click to enlarge"></div>
+        <div class="modal-img"><img id="modalMainImg" src="${webpSrc(p.image, false)}" data-orig="${p.image}" alt="${p.model}" onclick="openLightbox(0)" onerror="if(this.dataset.fb){this.style.display='none';}else{this.dataset.fb='1';this.src=this.dataset.orig;}" title="Click to enlarge"></div>
       </div>
       <div class="modal-model">${p.model}</div>
       <div class="modal-type">${p.type_en || p.type_cn || p.category}</div>
@@ -2816,7 +2847,7 @@ function switchModalImg(idx) {
   if (idx < 0 || idx >= imgs.length) return;
   var mainImg = document.getElementById('modalMainImg');
   if (mainImg) {
-    mainImg.src = imgs[idx];
+    mainImg.dataset.fb = ''; mainImg.src = webpSrc(imgs[idx], false);
     mainImg.onclick = function() { openLightbox(idx); };
   }
   document.querySelectorAll('.modal-thumb').forEach(function(t, i) { t.classList.toggle('active', i === idx); });
@@ -3332,7 +3363,7 @@ function renderQuotePanel() {
     const priceDisplay = currency === 'RMB' ? (item.priceRMB || '') : (item.priceUSD || '');
     const placeholder = currency === 'RMB' ? (getTierPriceRMB(item) > 0 ? getTierPriceRMB(item).toFixed(2) : '-') : (getTierPriceUSD(item) > 0 ? getTierPriceUSD(item).toFixed(2) : '-');
     html += '<div class="quote-item">' +
-      '<img class="quote-item-thumb" src="' + (p.image || '') + '" alt="' + item.model + '" onerror="this.style.display=\'none\'">' +
+      '<img class="quote-item-thumb" src="' + webpSrc(p.image, true) + '" alt="' + item.model + '" onerror="this.style.display=\'none\'">' +
       '<div class="quote-item-info">' +
         '<div class="quote-item-header">' +
           '<div class="quote-item-model">' + item.model + '</div>' +
@@ -3527,7 +3558,7 @@ function generateQuoteHTML() {
     const subtotal = unitPrice * item.qty;
     total += subtotal;
     const descFull = (p.desc || '').replace(/\n/g, '<br>');
-    const imgCell = '<img src="' + (p.image || '') + '" alt="' + item.model + '" style="width:48px;height:48px;object-fit:contain;border-radius:6px;background:var(--bg-secondary)">';
+    const imgCell = '<img src="' + webpSrc(p.image, true) + '" alt="' + item.model + '" style="width:48px;height:48px;object-fit:contain;border-radius:6px;background:var(--bg-secondary)">';
     const currencyLabel = currency;
     rows += '<tr><td>' + (idx + 1) + '</td><td>' + imgCell + '</td><td>' + item.model + '</td><td>' + descFull + '</td><td>' + item.qty + '</td><td>' + currencyLabel + ' ' + (unitPrice > 0 ? unitPrice.toFixed(2) : '-') + '</td><td>' + currencyLabel + ' ' + (subtotal > 0 ? subtotal.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2}) : '-') + '</td></tr>';
   });
