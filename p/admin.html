@@ -685,6 +685,7 @@ body { font-family: var(--font); background: var(--bg); color: var(--text); min-
   <div class="header-right">
     <button class="btn btn-ghost btn-sm" onclick="exportDataJS()">Export data.js</button>
     <button class="btn btn-primary btn-sm" onclick="exportDataJSWithBump()">Export + Bump version</button>
+    <button class="btn btn-success btn-sm" id="publishBtn" onclick="publishToSite(event)" title="Commit p/data.js to GitHub and go live (Shift+click to clear the saved token)">Publish to site</button>
     <button class="btn btn-primary btn-sm" onclick="showAddModal()">+ Add Product</button>
     <button class="btn btn-ghost btn-sm" onclick="doLogout()">Logout</button>
   </div>
@@ -1797,6 +1798,74 @@ function exportDataJSWithBump() {
   clearDirty();
   updateStatus();
   showToast('data.js exported as ' + next + '. Replace p/data.js, then refresh the catalog.', 'success');
+}
+
+// ===== ONE-CLICK PUBLISH (GitHub Contents API) =====
+const GH_REPO = { owner: 'Jerrygsz', repo: 'GXYKIT', path: 'p/data.js', branch: 'main' };
+const GH_TOKEN_KEY = 'gxykit_gh_token';
+
+function b64EncodeUnicode(str) {
+  return btoa(unescape(encodeURIComponent(str)));
+}
+
+function clearGhToken() {
+  localStorage.removeItem(GH_TOKEN_KEY);
+  showToast('Saved GitHub token cleared from this browser', 'success');
+}
+
+async function publishToSite(ev) {
+  if (ev && ev.shiftKey) { clearGhToken(); return; }
+  if (!requireAuth('publish')) return;
+  let token = localStorage.getItem(GH_TOKEN_KEY) || '';
+  if (!token) {
+    token = prompt('GitHub token needed (fine-grained, Contents: Read and write, this repo only).\nCreate one at github.com/settings/personal-access-tokens');
+    if (!token || !token.trim()) { showToast('Publish cancelled - no token', 'warn'); return; }
+    token = token.trim();
+    localStorage.setItem(GH_TOKEN_KEY, token);
+  }
+  const btn = document.getElementById('publishBtn');
+  const next = nextVersion(CURRENT_VERSION);
+  const api = 'https://api.github.com/repos/' + GH_REPO.owner + '/' + GH_REPO.repo + '/contents/' + GH_REPO.path;
+  const headers = {
+    'Authorization': 'Bearer ' + token,
+    'Accept': 'application/vnd.github+json',
+    'X-GitHub-Api-Version': '2022-11-28'
+  };
+  if (btn) { btn.disabled = true; btn.textContent = 'Publishing...'; }
+  try {
+    const cur = await fetch(api + '?ref=' + GH_REPO.branch, { headers });
+    if (cur.status === 401) throw new Error('token rejected (401) - Shift+click Publish to clear it and paste a new one');
+    if (cur.status === 403) throw new Error('token lacks permission (403) - needs Contents: Read and write');
+    if (cur.status === 404) throw new Error('file not found (404) - check token repo access');
+    if (!cur.ok) throw new Error('read remote failed (HTTP ' + cur.status + ')');
+    const meta = await cur.json();
+    const put = await fetch(api, {
+      method: 'PUT',
+      headers: Object.assign({}, headers, { 'Content-Type': 'application/json' }),
+      body: JSON.stringify({
+        message: 'publish: product data ' + next,
+        content: b64EncodeUnicode(buildDataJS(next)),
+        sha: meta.sha,
+        branch: GH_REPO.branch
+      })
+    });
+    if (!put.ok) {
+      let msg = '';
+      try { const j = await put.json(); msg = j && j.message ? ': ' + j.message : ''; } catch (e) {}
+      if (put.status === 401 || put.status === 403) throw new Error('token rejected on commit (' + put.status + ')' + msg);
+      if (put.status === 409) throw new Error('conflict (409) - file changed meanwhile, reload and retry');
+      throw new Error('commit failed (HTTP ' + put.status + ')' + msg);
+    }
+    const res = await put.json();
+    CURRENT_VERSION = next;
+    clearDirty();
+    updateStatus();
+    showToast('Published ' + next + ' (commit ' + String(res && res.commit ? res.commit.sha : '').slice(0, 7) + ') - live in about 20s', 'success');
+  } catch (e) {
+    showToast('Publish failed: ' + e.message, 'danger');
+  } finally {
+    if (btn) { btn.disabled = false; btn.textContent = 'Publish to site'; }
+  }
 }
 
 // ===== SERIES (auto-classification) =====
