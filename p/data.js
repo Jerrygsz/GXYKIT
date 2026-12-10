@@ -1,4 +1,4 @@
-const DATA_VERSION = '2026-09-13-v38';
+const DATA_VERSION = '2026-09-13-v39';
 const PRODUCTS = [
   {
     "model": "G13",
@@ -21,7 +21,28 @@ const PRODUCTS = [
     "box_dim": "",
     "carton_dim": "",
     "qty_carton": "",
-    "year": ""
+    "year": "2020",
+    "chip": "",
+    "screen": "",
+    "input_v": "",
+    "battery": "",
+    "cable": "",
+    "material": "",
+    "color": "",
+    "cert": "",
+    "safety": "",
+    "audio": "",
+    "rxtx": "",
+    "product_nw": "",
+    "weight": "",
+    "box_gw": "",
+    "p_sample": "18",
+    "p_500": "16",
+    "p_2000": "15.5",
+    "p_5000": "15",
+    "image2": "",
+    "image3": "",
+    "acc": ""
   },
   {
     "model": "G15",
@@ -807,9 +828,9 @@ const PRODUCTS = [
   },
   {
     "model": "GC21-Z",
-    "category": "Car Charger",
-    "type_cn": "车充表情款",
-    "type_en": "Car Charger",
+    "category": "Car Bluetooth MP3",
+    "type_cn": "车充蓝牙播放器",
+    "type_en": "Car Bluetooth MP3",
     "image": "images/GC21-Z.png",
     "power": "Total 83W",
     "ports": "Retractable Cable",
@@ -833,7 +854,21 @@ const PRODUCTS = [
     "p_500": "53.0",
     "p_2000": "52.0",
     "p_5000": "52.0",
-    "year": ""
+    "year": "",
+    "chip": "",
+    "screen": "",
+    "signal": "10m",
+    "battery": "",
+    "color": "",
+    "audio": "",
+    "rxtx": "",
+    "proto": "",
+    "product_nw": "",
+    "weight": "",
+    "box_gw": "",
+    "image2": "",
+    "image3": "",
+    "acc": ""
   },
   {
     "model": "GC24",
@@ -2099,4 +2134,4 @@ const PRODUCTS = [
     "p_5000": "52.0",
     "year": ""
   }
-  ];
+];
