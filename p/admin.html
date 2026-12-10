@@ -1813,14 +1813,28 @@ function clearGhToken() {
   showToast('Saved GitHub token cleared from this browser', 'success');
 }
 
+function looksLikeGhToken(t) {
+  return /^(ghp_|github_pat_|gho_|ghu_|ghs_|ghr_)[A-Za-z0-9_-]{20,}$/.test(String(t || ''));
+}
+
 async function publishToSite(ev) {
   if (ev && ev.shiftKey) { clearGhToken(); return; }
   if (!requireAuth('publish')) return;
   let token = localStorage.getItem(GH_TOKEN_KEY) || '';
+  if (token && !looksLikeGhToken(token)) {
+    localStorage.removeItem(GH_TOKEN_KEY);
+    token = '';
+    showToast('Saved value was not a GitHub token - cleared. Paste a real one (ghp_... / github_pat_...).', 'warn');
+  }
   if (!token) {
-    token = prompt('GitHub token needed (fine-grained, Contents: Read and write, this repo only).\nCreate one at github.com/settings/personal-access-tokens');
+    token = prompt('Paste a GitHub personal access token here (NOT a password, version number or phone).\n\nCorrect format starts with ghp_ or github_pat_.\nCreate one: github.com/settings/personal-access-tokens\nPermission: Contents -> Read and write, repo: GXYKIT only');
     if (!token || !token.trim()) { showToast('Publish cancelled - no token', 'warn'); return; }
     token = token.trim();
+    if (!looksLikeGhToken(token)) {
+      localStorage.removeItem(GH_TOKEN_KEY);
+      showToast('Not a GitHub token (must start with ghp_ or github_pat_). Nothing saved, no request sent.', 'warn');
+      return;
+    }
     localStorage.setItem(GH_TOKEN_KEY, token);
   }
   const btn = document.getElementById('publishBtn');
