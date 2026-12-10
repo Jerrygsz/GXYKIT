@@ -1767,15 +1767,27 @@ function refreshCatalog() {
 // every browser that already cached data.js to drop its stale copy.
 let CURRENT_VERSION = DATA_VERSION_JS;
 
+// Version scheme: <date>-<HHMM> of the moment we publish, e.g. 2026-12-10-1809.
+// The version itself answers "which day, at what time was this change made".
+// If the stored version is already at (or after) the current minute, the new one
+// moves one minute forward, so two publishes never share a version and every
+// browser still drops its cached data.js.
+function fmtStamp(d) {
+  const p = n => String(n).padStart(2, '0');
+  return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) + '-' + p(d.getHours()) + p(d.getMinutes());
+}
+
 function nextVersion(v) {
-  const cur = (typeof v === 'string' && v.trim()) ? v.trim() : 'v1';
-  // 2026-09-13-v38 -> 2026-09-13-v39
-  let m = cur.match(/^(.*?)(v)(\d+)$/i);
-  if (m) return m[1] + m[2] + (parseInt(m[3], 10) + 1);
-  // 2026-09-13-38 -> 2026-09-13-39
-  m = cur.match(/^(.*?[^\d])(\d+)$/);
-  if (m) return m[1] + (parseInt(m[2], 10) + 1);
-  return cur + '-v2';
+  const cur = (typeof v === 'string' && v.trim()) ? v.trim() : '';
+  let when = new Date();
+  const m = cur.match(/^(\d{4})-(\d{2})-(\d{2})-(\d{2})(\d{2})$/);
+  if (m) {
+    const prev = new Date(+m[1], +m[2] - 1, +m[3], +m[4], +m[5], 0, 0);
+    const bumped = new Date(prev.getTime() + 60000);
+    if (bumped > when) when = bumped;
+  }
+  // Old schemes (2026-09-13-v39, -a/-b letters, anything else) fall back to "now".
+  return fmtStamp(when);
 }
 
 function buildDataJS(version) {
