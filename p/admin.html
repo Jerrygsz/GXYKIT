@@ -1896,12 +1896,12 @@ async function publishToSite(ev) {
     showToast('Saved value was not a GitHub token - cleared. Paste a real one (ghp_... / github_pat_...).', 'warn');
   }
   if (!token) {
-    token = prompt('Paste a GitHub personal access token here (NOT a password, version number or phone).\n\nCorrect format starts with ghp_ or github_pat_.\nCreate one: github.com/settings/personal-access-tokens\nPermission: Contents -> Read and write, repo: GXYKIT only');
+    token = prompt('Paste the GitHub token VALUE (not the token name, not a password).\n\nIt starts with ghp_ or github_pat_ and is very long (80+ characters).\nGitHub shows a fine-grained token value ONLY ONCE - right after creating or regenerating it. If the token page does not show a value, click "Regenerate token" and copy the new value immediately.\n\nPage: github.com/settings/personal-access-tokens\nSettings: Repository access = Only select repositories > GXYKIT; Permissions > Contents = Read and write');
     if (!token || !token.trim()) { showToast('Publish cancelled - no token', 'warn'); return; }
     token = token.trim();
     if (!looksLikeGhToken(token)) {
       localStorage.removeItem(GH_TOKEN_KEY);
-      showToast('Not a GitHub token (must start with ghp_ or github_pat_). Nothing saved, no request sent.', 'warn');
+      showToast('Not a token value (needs ghp_ / github_pat_ + 80+ chars). GitHub shows the value only once - click "Regenerate token" and copy it right away. Nothing saved.', 'warn');
       return;
     }
     localStorage.setItem(GH_TOKEN_KEY, token);
