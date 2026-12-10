@@ -1864,10 +1864,16 @@ async function testGhToken() {
     } else if (!r1.ok) {
       msg = 'Repo read failed (HTTP ' + r1.status + ').';
     } else {
-      const r2 = await fetch(api + '/contents/' + GH_REPO.path + '?ref=' + GH_REPO.branch, { headers });
-      if (r2.ok) { ok = true; msg = 'OK - token can read p/data.js. Write access is only proven by a real publish.'; }
-      else if (r2.status === 403) { msg = 'File read forbidden (403) - give Contents: Read and write.'; }
-      else { msg = 'File read failed (HTTP ' + r2.status + ').'; }
+      const info = await r1.json();
+      const canPush = !!(info && info.permissions && info.permissions.push);
+      if (!canPush) {
+        msg = 'Token is READ-ONLY for this repo. On GitHub: edit the token -> Repository access = Only select repositories > GXYKIT, then Permissions > Contents = Read and write, then Update (no regenerate needed).';
+      } else {
+        const r2 = await fetch(api + '/contents/' + GH_REPO.path + '?ref=' + GH_REPO.branch, { headers });
+        if (r2.ok) { ok = true; msg = 'OK - token has write access and can read p/data.js.'; }
+        else if (r2.status === 403) { msg = 'File read forbidden (403) - give Contents: Read and write.'; }
+        else { msg = 'File read failed (HTTP ' + r2.status + ').'; }
+      }
     }
   } catch (e) {
     msg = 'Network error: ' + e.message;
@@ -1912,7 +1918,7 @@ async function publishToSite(ev) {
   try {
     const cur = await fetch(api + '?ref=' + GH_REPO.branch, { headers });
     if (cur.status === 401) throw new Error('token rejected (401) - Shift+click Publish to clear it and paste a new one');
-    if (cur.status === 403) throw new Error('token lacks permission (403) - needs Contents: Read and write');
+    if (cur.status === 403) throw new Error('read denied (403) - set Contents: Read and write for GXYKIT');
     if (cur.status === 404) throw new Error('file not found (404) - check token repo access');
     if (!cur.ok) throw new Error('read remote failed (HTTP ' + cur.status + ')');
     const meta = await cur.json();
@@ -1929,7 +1935,8 @@ async function publishToSite(ev) {
     if (!put.ok) {
       let msg = '';
       try { const j = await put.json(); msg = j && j.message ? ': ' + j.message : ''; } catch (e) {}
-      if (put.status === 401 || put.status === 403) throw new Error('token rejected on commit (' + put.status + ')' + msg);
+      if (put.status === 401) throw new Error('token rejected on commit (401)' + msg + ' - copy the token again');
+      if (put.status === 403) throw new Error('write denied (403)' + msg + '. Token is read-only: Repository access must be "Only select repositories" (GXYKIT) with Contents: Read and write');
       if (put.status === 409) throw new Error('conflict (409) - file changed meanwhile, reload and retry');
       throw new Error('commit failed (HTTP ' + put.status + ')' + msg);
     }
