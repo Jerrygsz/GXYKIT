@@ -173,6 +173,16 @@ body { font-family: var(--font); background: var(--bg); color: var(--text); min-
   font-size: 0.85rem; font-family: var(--font); background: #fff;
 }
 .data-table .td-edit textarea { min-height: 60px; resize: vertical; }
+/* inline-editable cells (frequent edits: prices) */
+.data-table .cell-input {
+  width: 100%; min-width: 74px; padding: 5px 7px;
+  border: 1px solid transparent; border-radius: 6px;
+  background: transparent; font-family: var(--font); font-size: 0.85rem;
+  color: var(--accent); font-weight: 600; text-align: right;
+}
+.data-table .cell-input:hover { border-color: rgba(0,0,0,0.12); background: #fff; }
+.data-table .cell-input:focus { outline: none; border-color: var(--accent); background: #fff; box-shadow: 0 0 0 3px rgba(0,113,227,0.12); }
+.data-table .cell-input.changed { background: rgba(255,149,0,0.14); border-color: rgba(255,149,0,0.55); }
 
 /* ===== Action Buttons ===== */
 .actions { display: flex; gap: 4px; }
@@ -705,6 +715,8 @@ body { font-family: var(--font); background: var(--bg); color: var(--text); min-
       <span class="batch-info" id="batchInfo">0 selected</span>
       <select id="batchCategory" class="batch-select"></select>
       <button class="btn btn-primary btn-sm" onclick="batchChangeCategory()">Apply</button>
+      <input id="batchPriceAdj" class="batch-select" style="width:118px" placeholder="+2% or -0.5" title="Adjust the four price tiers of the selected rows: +2% or -0.5">
+      <button class="btn btn-primary btn-sm" onclick="batchAdjustPrices()">Adjust Prices</button>
       <button class="btn btn-ghost btn-sm" onclick="clearSelection()">Clear</button>
     </div>
     <div class="table-wrap">
@@ -1133,8 +1145,12 @@ function mergeHubCategory() {
 }
 
 function updateStatus() {
-  document.getElementById('statusText').textContent = 'Products: ' + products.length +
-    ' | Version: ' + CURRENT_VERSION + ' | Saved: ' + new Date().toLocaleTimeString();
+  const dirty = (typeof dirtyCount === 'function') ? dirtyCount() : 0;
+  const el = document.getElementById('statusText');
+  el.textContent = 'Products: ' + products.length +
+    ' | Version: ' + CURRENT_VERSION + ' | Saved: ' + new Date().toLocaleTimeString() +
+    (dirty > 0 ? ' | Unpublished edits: ' + dirty : '');
+  el.style.color = dirty > 0 ? '#ff9500' : '';
 }
 
 // ===== TAB =====
@@ -1257,10 +1273,10 @@ function renderTable() {
       '<td>' + (p.power || '') + '</td>' +
       '<td>' + (p.ports || '') + '</td>' +
       '<td class="td-dim">' + (p.dim || p.product_dim || '') + '</td>' +
-      '<td class="td-price">' + (p.p_sample || '-') + '</td>' +
-      '<td class="td-price">' + (p.p_500 || '-') + '</td>' +
-      '<td class="td-price">' + (p.p_2000 || '-') + '</td>' +
-      '<td class="td-price">' + (p.p_5000 || '-') + '</td>' +
+      '<td class="td-price">' + priceCell(realIdx, 'p_sample', p.p_sample) + '</td>' +
+      '<td class="td-price">' + priceCell(realIdx, 'p_500', p.p_500) + '</td>' +
+      '<td class="td-price">' + priceCell(realIdx, 'p_2000', p.p_2000) + '</td>' +
+      '<td class="td-price">' + priceCell(realIdx, 'p_5000', p.p_5000) + '</td>' +
       '<td><div class="actions">' +
       '<button class="action-btn edit" onclick="editProduct(' + realIdx + ')">Edit</button>' +
       '<button class="action-btn delete" onclick="deleteProduct(' + realIdx + ')">Del</button>' +
@@ -1768,6 +1784,7 @@ function downloadTextFile(name, text, mime) {
 
 function exportDataJS() {
   downloadTextFile('data.js', buildDataJS(CURRENT_VERSION), 'application/javascript');
+  clearDirty();
   showToast('data.js exported (' + CURRENT_VERSION + ')! Replace p/data.js to publish.', 'success');
 }
 
@@ -1777,6 +1794,7 @@ function exportDataJSWithBump() {
   const next = nextVersion(CURRENT_VERSION);
   CURRENT_VERSION = next;
   downloadTextFile('data.js', buildDataJS(next), 'application/javascript');
+  clearDirty();
   updateStatus();
   showToast('data.js exported as ' + next + '. Replace p/data.js, then refresh the catalog.', 'success');
 }
@@ -2133,6 +2151,79 @@ function batchChangeCategory() {
   renderFilterChips();
   populateBatchCategories();
   showToast(count + ' products moved to ' + newCat, 'success');
+}
+
+// ===== INLINE PRICE EDIT + BATCH PRICE ADJUST =====
+const DIRTY_KEY = 'gxykit_admin_dirty';
+
+function priceCell(idx, key, val) {
+  const v = (val === undefined || val === null) ? '' : String(val);
+  return '<input class="cell-input price-input" data-idx="' + idx + '" data-key="' + key +
+    '" value="' + v.replace(/"/g, '&quot;') + '" placeholder="-" onchange="inlineSetPrice(this)">';
+}
+
+function inlineSetPrice(el) {
+  if (!requireAuth('edit price')) { el.blur(); return; }
+  const idx = parseInt(el.dataset.idx, 10);
+  const key = el.dataset.key;
+  const p = products[idx];
+  if (!p) return;
+  const raw = el.value.trim();
+  if (raw !== '' && isNaN(parseFloat(raw))) {
+    showToast('Price must be a number', 'warn');
+    el.value = p[key] || '';
+    return;
+  }
+  p[key] = raw;
+  if (!saveData()) return;
+  el.classList.add('changed');
+  markDirty(1);
+}
+
+function markDirty(n) {
+  const cur = parseInt(localStorage.getItem(DIRTY_KEY) || '0', 10);
+  localStorage.setItem(DIRTY_KEY, String(cur + (n || 1)));
+  updateStatus();
+}
+
+function dirtyCount() {
+  return parseInt(localStorage.getItem(DIRTY_KEY) || '0', 10);
+}
+
+function clearDirty() {
+  localStorage.removeItem(DIRTY_KEY);
+  updateStatus();
+}
+
+function batchAdjustPrices() {
+  if (!requireAuth('batch price edit')) return;
+  const raw = (document.getElementById('batchPriceAdj').value || '').trim();
+  const checked = document.querySelectorAll('.row-check:checked');
+  if (!raw) { showToast('Enter an adjustment, e.g. +2% or -0.5', 'warn'); return; }
+  if (checked.length === 0) { showToast('Select products first (or tick the header box)', 'warn'); return; }
+  const isPct = raw.slice(-1) === '%';
+  const num = parseFloat(raw.replace('%', ''));
+  if (isNaN(num)) { showToast('Adjustment must be a number', 'warn'); return; }
+  const label = (num > 0 ? '+' : '') + num + (isPct ? '%' : '');
+  if (!confirm('Adjust all four price tiers of ' + checked.length + ' product(s) by ' + label + '?')) return;
+  let cells = 0;
+  checked.forEach(function(cb) {
+    const p = products[parseInt(cb.dataset.idx, 10)];
+    if (!p) return;
+    ['p_sample', 'p_500', 'p_2000', 'p_5000'].forEach(function(k) {
+      const v = parseFloat(p[k]);
+      if (!isFinite(v) || v <= 0) return;
+      const nv = isPct ? v * (1 + num / 100) : v + num;
+      if (nv <= 0) return;
+      p[k] = String(Math.round(nv * 100) / 100);
+      cells++;
+    });
+  });
+  if (!cells) { showToast('Selected products have no valid prices', 'warn'); return; }
+  if (!saveData()) return;
+  markDirty(cells);
+  renderTable();
+  showToast(cells + ' price cells adjusted by ' + label, 'success');
 }
 
 // ===== QUOTE PAGE =====
