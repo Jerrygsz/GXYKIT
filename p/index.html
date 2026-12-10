@@ -184,15 +184,18 @@ body {
 
 /* ===== Sticky Header Stack (search bar + category tabs + series share one sticky
    container, so the tabs can never be covered when the search bar grows taller) ===== */
+#slide-catalog {
+  padding-top: var(--nav-h, 56px);
+}
 .sticky-stack {
   position: sticky;
-  top: 56px;
+  top: var(--nav-h, 56px);
   z-index: 91;
 }
 
 /* ===== Search Bar ===== */
 .search-bar {
-  padding: 8px 20px 4px;
+  padding: 12px 20px 4px;
   background: rgba(245,245,247,0.92);
   backdrop-filter: var(--blur);
   -webkit-backdrop-filter: var(--blur);
@@ -567,7 +570,7 @@ body {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
   gap: 20px;
-  padding: 12px 20px 120px;
+  padding: 20px 20px 120px;
   max-width: 1400px;
   margin: 0 auto;
 }
@@ -1044,7 +1047,7 @@ body {
 
 /* ===== Responsive ===== */
 @media (max-width: 1024px) {
-  .product-grid { grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; padding: 10px 16px 100px; }
+  .product-grid { grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; padding: 18px 16px 100px; }
   .modal-body { padding: 20px 24px 120px; }
 }
 @media (max-width: 768px) {
@@ -1052,12 +1055,12 @@ body {
   .cover-subtitle { font-size: 1rem; }
   .cover-stats { gap: 24px; }
   .cover-stat-num { font-size: 1.6rem; }
-  .product-grid { grid-template-columns: repeat(2, 1fr); gap: 12px; padding: 8px 12px 100px; }
+  .product-grid { grid-template-columns: repeat(2, 1fr); gap: 12px; padding: 16px 12px 100px; }
   .param-grid { grid-template-columns: 1fr; }
   .price-table { grid-template-columns: repeat(2, 1fr); }
   .modal-model { font-size: 1.4rem; }
   .cat-hero-title { font-size: 1.5rem; }
-  .search-bar { padding: 6px 16px 4px; gap: 6px; }
+  .search-bar { padding: 10px 16px 4px; gap: 6px; }
   .search-wrap { height: 38px; flex: 1 1 auto; min-width: 0; }
   .sort-wrap { flex-shrink: 0; }
   .sort-select { height: 38px; padding: 0 8px; font-size: 0.85rem; min-width: 90px; }
@@ -1065,12 +1068,11 @@ body {
   .quote-btn { width: 38px; height: 38px; font-size: 18px; }
 }
 @media (max-width: 480px) {
-  .product-grid { grid-template-columns: repeat(2, 1fr); gap: 8px; padding: 6px 8px 100px; }
+  .product-grid { grid-template-columns: repeat(2, 1fr); gap: 8px; padding: 14px 8px 100px; }
   .nav-bar { padding: 6px 16px; height: 48px; }
   .nav-title { font-size: 1rem; }
   .nav-back { font-size: 0.9rem; padding: 4px 8px; }
-  .sticky-stack { top: 48px; }
-  .search-bar { padding: 3px 12px 1px; flex-wrap: nowrap; }
+  .search-bar { padding: 7px 12px 1px; flex-wrap: nowrap; }
   .search-wrap { height: 36px; padding: 0 10px; }
   .search-input { font-size: 0.85rem; }
   .search-count { font-size: 0.7rem; }
@@ -2193,12 +2195,20 @@ function showCover() {
   cover.style.display = '';
 }
 
+function syncNavOffset() {
+  var nav = document.getElementById('navBar');
+  var h = nav ? Math.round(nav.getBoundingClientRect().height) : 0;
+  if (h > 0) document.documentElement.style.setProperty('--nav-h', h + 'px');
+}
+window.addEventListener('resize', syncNavOffset);
+
 function showCatalog() {
   var cover = document.getElementById('slide-cover');
   cover.classList.remove('active');
   // Force hide cover to prevent it from remaining visible
   cover.style.display = 'none';
   document.getElementById('slide-catalog').classList.add('active');
+  syncNavOffset();
   if (!productsRendered) {
     showLoading();
     requestAnimationFrame(() => {
