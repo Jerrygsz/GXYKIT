@@ -183,6 +183,13 @@ body { font-family: var(--font); background: var(--bg); color: var(--text); min-
 .data-table .cell-input:hover { border-color: rgba(0,0,0,0.12); background: #fff; }
 .data-table .cell-input:focus { outline: none; border-color: var(--accent); background: #fff; box-shadow: 0 0 0 3px rgba(0,113,227,0.12); }
 .data-table .cell-input.changed { background: rgba(255,149,0,0.14); border-color: rgba(255,149,0,0.55); }
+/* persistent publish status in the header */
+.publish-status {
+  font-size: 0.74rem; font-weight: 600; max-width: 340px;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.publish-status.ok { color: #1a7f37; }
+.publish-status.fail { color: #d1242f; }
 
 /* ===== Action Buttons ===== */
 .actions { display: flex; gap: 4px; }
@@ -686,6 +693,8 @@ body { font-family: var(--font); background: var(--bg); color: var(--text); min-
     <button class="btn btn-ghost btn-sm" onclick="exportDataJS()">Export data.js</button>
     <button class="btn btn-primary btn-sm" onclick="exportDataJSWithBump()">Export + Bump version</button>
     <button class="btn btn-success btn-sm" id="publishBtn" onclick="publishToSite(event)" title="Commit p/data.js to GitHub and go live (Shift+click to clear the saved token)">Publish to site</button>
+    <button class="btn btn-ghost btn-sm" onclick="testGhToken()" title="Check the saved token without changing any file">Test token</button>
+    <span id="publishStatus" class="publish-status"></span>
     <button class="btn btn-primary btn-sm" onclick="showAddModal()">+ Add Product</button>
     <button class="btn btn-ghost btn-sm" onclick="doLogout()">Logout</button>
   </div>
@@ -1048,6 +1057,7 @@ function initApp() {
   loadData();
   mergeHubCategory();
   updateStatus();
+  renderPublishStatus();
   renderFilterChips();
   populateBatchCategories();
   renderTable();
@@ -1813,6 +1823,59 @@ function clearGhToken() {
   showToast('Saved GitHub token cleared from this browser', 'success');
 }
 
+const GH_LAST_KEY = 'gxykit_gh_last';
+
+function renderPublishStatus() {
+  const el = document.getElementById('publishStatus');
+  if (!el) return;
+  let st = null;
+  try { st = JSON.parse(localStorage.getItem(GH_LAST_KEY) || 'null'); } catch (e) { st = null; }
+  if (!st) { el.textContent = ''; el.className = 'publish-status'; el.title = ''; return; }
+  const d = new Date(st.ts || Date.now());
+  const hhmm = String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+  el.textContent = (st.ok ? '✔ ' : '✘ ') + hhmm + ' ' + st.text;
+  el.className = 'publish-status ' + (st.ok ? 'ok' : 'fail');
+  el.title = st.text;
+}
+
+function setPublishStatus(ok, text) {
+  try {
+    localStorage.setItem(GH_LAST_KEY, JSON.stringify({ ok: !!ok, text: String(text || ''), ts: Date.now() }));
+  } catch (e) {}
+  renderPublishStatus();
+}
+
+async function testGhToken() {
+  const token = (localStorage.getItem(GH_TOKEN_KEY) || '').trim();
+  if (!token) { alert('No token saved yet. Click Publish to site once and paste a token first.'); return; }
+  const api = 'https://api.github.com/repos/' + GH_REPO.owner + '/' + GH_REPO.repo;
+  const headers = {
+    'Authorization': 'Bearer ' + token,
+    'Accept': 'application/vnd.github+json',
+    'X-GitHub-Api-Version': '2022-11-28'
+  };
+  let ok = false, msg = '';
+  try {
+    const r1 = await fetch(api, { headers });
+    if (r1.status === 401) {
+      msg = 'Token invalid (401) - copy the whole token again.';
+    } else if (r1.status === 404) {
+      msg = 'Repo not visible to this token (404) - set Repository access to GXYKIT.';
+    } else if (!r1.ok) {
+      msg = 'Repo read failed (HTTP ' + r1.status + ').';
+    } else {
+      const r2 = await fetch(api + '/contents/' + GH_REPO.path + '?ref=' + GH_REPO.branch, { headers });
+      if (r2.ok) { ok = true; msg = 'OK - token can read p/data.js. Write access is only proven by a real publish.'; }
+      else if (r2.status === 403) { msg = 'File read forbidden (403) - give Contents: Read and write.'; }
+      else { msg = 'File read failed (HTTP ' + r2.status + ').'; }
+    }
+  } catch (e) {
+    msg = 'Network error: ' + e.message;
+  }
+  setPublishStatus(ok, msg);
+  alert(msg);
+}
+
 function looksLikeGhToken(t) {
   return /^(ghp_|github_pat_|gho_|ghu_|ghs_|ghr_)[A-Za-z0-9_-]{20,}$/.test(String(t || ''));
 }
@@ -1874,9 +1937,13 @@ async function publishToSite(ev) {
     CURRENT_VERSION = next;
     clearDirty();
     updateStatus();
-    showToast('Published ' + next + ' (commit ' + String(res && res.commit ? res.commit.sha : '').slice(0, 7) + ') - live in about 20s', 'success');
+    const sha7 = String(res && res.commit ? res.commit.sha : '').slice(0, 7);
+    setPublishStatus(true, next + ' · ' + sha7);
+    showToast('Published ' + next + ' (commit ' + sha7 + ') - live in about 20s', 'success');
   } catch (e) {
+    setPublishStatus(false, e.message);
     showToast('Publish failed: ' + e.message, 'danger');
+    alert('Publish failed:\n\n' + e.message + '\n\nTip: click "Test token" to check the saved token without changing files.');
   } finally {
     if (btn) { btn.disabled = false; btn.textContent = 'Publish to site'; }
   }
