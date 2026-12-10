@@ -548,13 +548,13 @@ body {
 .card-selling {
   display: flex;
   flex-wrap: wrap;
-  gap: 4px;
-  padding: 8px 12px 12px;
+  gap: 3px;
+  padding: 6px 10px 8px;
 }
 .sell-point {
-  padding: 4px 10px;
+  padding: 3px 8px;
   border-radius: 100px;
-  font-size: 0.72rem;
+  font-size: 0.68rem;
   font-weight: 600;
   line-height: 1.4;
   white-space: nowrap;
@@ -568,10 +568,10 @@ body {
 /* ===== Product Grid ===== */
 .product-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-  gap: 20px;
-  padding: 20px 20px 120px;
-  max-width: 1400px;
+  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  gap: 16px;
+  padding: 18px 20px 110px;
+  max-width: 1680px;
   margin: 0 auto;
 }
 .product-card {
@@ -584,7 +584,7 @@ body {
   border: 1px solid rgba(0,0,0,0.04);
   position: relative;
   content-visibility: auto;
-  contain-intrinsic-size: 320px 420px;
+  contain-intrinsic-size: 268px 352px;
 }
 .product-card:hover {
   transform: translateY(-6px);
@@ -596,7 +596,7 @@ body {
 .card-img-wrap {
   flex: 1;
   min-width: 0;
-  aspect-ratio: 1/1;
+  aspect-ratio: 4/3;
   background: #fff;
   display: flex; align-items: center; justify-content: center;
   overflow: hidden;
@@ -670,15 +670,15 @@ body {
   object-fit: cover;
 }
 
-.card-body { padding: 16px 20px 20px; }
+.card-body { padding: 10px 12px 12px; }
 .card-model {
-  font-size: 1.3rem; font-weight: 700;
+  font-size: 1.12rem; font-weight: 700;
   letter-spacing: -0.01em;
-  margin-bottom: 2px;
+  margin-bottom: 0;
 }
 .card-type {
-  font-size: 0.85rem; color: var(--text-secondary);
-  margin-bottom: 12px;
+  font-size: 0.76rem; color: var(--text-secondary);
+  margin-bottom: 6px;
 }
 .card-year {
   font-size: 0.75rem; color: var(--text-tertiary);
@@ -1047,7 +1047,7 @@ body {
 
 /* ===== Responsive ===== */
 @media (max-width: 1024px) {
-  .product-grid { grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; padding: 18px 16px 100px; }
+  .product-grid { grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 14px; padding: 16px 16px 100px; }
   .modal-body { padding: 20px 24px 120px; }
 }
 @media (max-width: 768px) {
@@ -1055,7 +1055,7 @@ body {
   .cover-subtitle { font-size: 1rem; }
   .cover-stats { gap: 24px; }
   .cover-stat-num { font-size: 1.6rem; }
-  .product-grid { grid-template-columns: repeat(2, 1fr); gap: 12px; padding: 16px 12px 100px; }
+  .product-grid { grid-template-columns: repeat(2, 1fr); gap: 10px; padding: 14px 12px 100px; }
   .param-grid { grid-template-columns: 1fr; }
   .price-table { grid-template-columns: repeat(2, 1fr); }
   .modal-model { font-size: 1.4rem; }
@@ -1073,6 +1073,10 @@ body {
   .nav-title { font-size: 1rem; }
   .nav-back { font-size: 0.9rem; padding: 4px 8px; }
   .search-bar { padding: 7px 12px 1px; flex-wrap: nowrap; }
+  .card-body { padding: 8px 10px 10px; }
+  .card-model { font-size: 1rem; }
+  .card-type { font-size: 0.72rem; margin-bottom: 4px; }
+  .sell-point { font-size: 0.64rem; padding: 2px 7px; }
   .search-wrap { height: 36px; padding: 0 10px; }
   .search-input { font-size: 0.85rem; }
   .search-count { font-size: 0.7rem; }
@@ -1203,9 +1207,9 @@ body {
 /* --- Quote Button on Card --- */
 .quote-btn {
   position: absolute;
-  bottom: 12px;
-  right: 12px;
-  width: 40px; height: 40px;
+  bottom: 10px;
+  right: 10px;
+  width: 34px; height: 34px;
   border-radius: 50%;
   background: var(--accent-blue);
   color: #fff;
