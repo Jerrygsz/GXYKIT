@@ -3215,6 +3215,10 @@ let RATE_SOURCE = 'default';
 // MARKET_RATE keeps the latest fetched market rate (reference / re-lock only).
 let MARKET_RATE = 0;
 let RATE_FROZEN_AT = '';
+// Provenance of the live rate: the API's own data date (e.g. 2026-12-10) and the moment
+// this page fetched it. Both are shown in the rate chip's tooltip.
+let RATE_DATA_DATE = '';
+let RATE_FETCHED_AT = '';
 // true when the current page session locked the rate itself (used to upgrade a lock that
 // was taken before the first market-rate fetch finished)
 let RATE_FROZEN_SESSION = false;
@@ -3242,6 +3246,8 @@ async function fetchExchangeRate() {
       const rate = parseFloat(data.usd.cny);
       if (!isNaN(rate) && rate > 0) {
         MARKET_RATE = rate;
+        RATE_DATA_DATE = (typeof data.date === 'string' && data.date) ? data.date : '';
+        RATE_FETCHED_AT = new Date().toISOString();
         // A quotation without items adopts the market rate directly; a quotation that locked
         // the placeholder default before this fetch finished is upgraded once, here. Any
         // other existing quotation keeps the rate it was created with.
@@ -3263,7 +3269,7 @@ async function fetchExchangeRate() {
 
 function persistRateInfo() {
   try {
-    localStorage.setItem(RATE_STORAGE_KEY, JSON.stringify({ rate: GLOBAL_RATE, source: RATE_SOURCE, date: new Date().toISOString().slice(0, 10) }));
+    localStorage.setItem(RATE_STORAGE_KEY, JSON.stringify({ rate: GLOBAL_RATE, source: RATE_SOURCE, date: new Date().toISOString().slice(0, 10), dataDate: RATE_DATA_DATE, fetchedAt: RATE_FETCHED_AT }));
 if (RATE_FROZEN_AT) localStorage.setItem(RATE_FROZEN_KEY, RATE_FROZEN_AT);
     else localStorage.removeItem(RATE_FROZEN_KEY);
   } catch(e) {}
@@ -3298,6 +3304,14 @@ function rateSourceLabel() {
   return RATE_SOURCE === 'manual' ? 'manual override' : (RATE_SOURCE === 'auto' ? 'market reference' : 'default');
 }
 
+function fmtClock(iso) {
+  if (!iso) return '';
+  const d = new Date(iso);
+  if (isNaN(d.getTime())) return '';
+  const p = function (n) { return (n < 10 ? '0' : '') + n; };
+  return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) + ' ' + p(d.getHours()) + ':' + p(d.getMinutes());
+}
+
 // Shows the rate the catalog prices are converted with (GLOBAL_RATE), not the raw market
 // value, so the number on screen always matches the USD figures on the cards.
 function renderRateChip() {
@@ -3311,11 +3325,21 @@ function renderRateChip() {
   const short = el.querySelector('.r-short');
   if (full) full.textContent = 'USD/CNY ' + txt;
   if (short) short.textContent = txt;
-  let tip = '1 USD = ' + rate.toFixed(4) + ' RMB (' + rateSourceLabel() + ')';
-  if (RATE_FROZEN_AT) tip += ' \u00b7 locked ' + RATE_FROZEN_AT.slice(0, 10);
+  let tip = '1 USD = ' + rate.toFixed(4) + ' RMB';
+  if (RATE_SOURCE === 'manual') {
+    const setAt = fmtClock(RATE_FROZEN_AT);
+    tip += ' \u00b7 manual override' + (setAt ? ', set ' + setAt : '');
+  } else if (RATE_SOURCE === 'auto') {
+    tip += ' \u00b7 live from currency-api (jsDelivr CDN)';
+    if (RATE_DATA_DATE) tip += ' \u00b7 data ' + RATE_DATA_DATE;
+    if (RATE_FETCHED_AT) tip += ' \u00b7 fetched ' + fmtClock(RATE_FETCHED_AT);
+  } else {
+    tip += ' \u00b7 built-in default, live rate not loaded';
+  }
+  if (RATE_FROZEN_AT && RATE_SOURCE !== 'manual') tip += ' \u00b7 locked ' + RATE_FROZEN_AT.slice(0, 10);
   el.title = tip;
   const btn = document.getElementById('curToggle');
-  if (btn) btn.title = 'Switch display currency \u00b7 1 USD = ' + rate.toFixed(4) + ' RMB';
+  if (btn) btn.title = 'Switch display currency \u00b7 ' + tip;
 }
 
 function convertCurrency(amount, from, to, rate) {
@@ -3352,6 +3376,8 @@ function loadQuoteFromStorage() {
   } catch(e) {}
   try {
     if (rateData && rateData.rate > 0) { GLOBAL_RATE = rateData.rate; RATE_SOURCE = rateData.source || 'default'; }
+    if (rateData && rateData.dataDate) RATE_DATA_DATE = rateData.dataDate;
+    if (rateData && rateData.fetchedAt) RATE_FETCHED_AT = rateData.fetchedAt;
     if (savedFrozen) RATE_FROZEN_AT = savedFrozen;
     if (savedCurrency === 'RMB' || savedCurrency === 'USD') GLOBAL_CURRENCY = savedCurrency;
     if (savedCart) quoteCart = JSON.parse(savedCart);
