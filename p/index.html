@@ -212,6 +212,28 @@ body {
   -webkit-user-select: text; user-select: text;
 }
 .rate-chip .r-short { display: none; }
+/* Tap-to-open bubble for the rate chip. The source/date/fetch details live in the chip's
+   title attribute, which a touch screen never shows - tapping the chip opens the same text,
+   clamped inside the viewport, and any tap elsewhere / scroll / resize closes it. */
+.rate-chip { cursor: pointer; }
+.rate-tip {
+  position: fixed;
+  z-index: 200;
+  display: none;
+  max-width: min(92vw, 340px);
+  padding: 8px 10px;
+  border-radius: 10px;
+  border: 1px solid rgba(0,0,0,0.08);
+  background: #fff;
+  color: var(--text-primary);
+  box-shadow: 0 8px 24px rgba(0,0,0,0.14);
+  font-size: 12px; line-height: 1.45;
+  letter-spacing: 0;
+  white-space: normal;
+  text-align: left;
+  -webkit-user-select: text; user-select: text;
+}
+.rate-tip.show { display: block; }
 /* Chips sit in one flex row on the right of the nav; phones tighten the gap between them. */
 .nav-chip-group { display: flex; align-items: center; gap: 10px; }
 @media (max-width: 560px) {
@@ -2135,7 +2157,7 @@ details.quote-customer { display: block; padding: 0; }
 <span class="data-ver" id="dataVer" title="Data version">
         <span class="ver-full"></span><span class="ver-short"></span>
       </span>
-      <span class="rate-chip" id="rateChip" title="Exchange rate">
+<span class="rate-chip" id="rateChip" title="Exchange rate" onclick="toggleRateTip(event)">
         <span class="r-full"></span><span class="r-short"></span>
       </span>
       <div class="quote-badge-wrap" onclick="openQuotePanel()" title="Quotation">
@@ -3349,10 +3371,54 @@ function renderRateChip() {
     tip += ' \u00b7 built-in default, live rate not loaded';
   }
   if (RATE_FROZEN_AT && RATE_SOURCE !== 'manual') tip += ' \u00b7 locked ' + RATE_FROZEN_AT.slice(0, 10);
-  el.title = tip;
+el.title = tip;
   const btn = document.getElementById('curToggle');
   if (btn) btn.title = 'Switch display currency \u00b7 ' + tip;
 }
+
+// Touch screens never show a title attribute, so tapping the rate chip has to surface the
+// same text (rate basis, source, data date, fetch time) as a small bubble under the chip.
+let RATE_TIP_TIMER = 0;
+function hideRateTip() {
+  clearTimeout(RATE_TIP_TIMER);
+  const tip = document.getElementById('rateTip');
+  if (tip) tip.classList.remove('show');
+}
+function toggleRateTip(ev) {
+  const chip = document.getElementById('rateChip');
+  if (!chip) return;
+  let tip = document.getElementById('rateTip');
+  if (!tip) {
+    tip = document.createElement('div');
+    tip.id = 'rateTip';
+    tip.className = 'rate-tip';
+    document.body.appendChild(tip);
+  }
+  const open = tip.classList.contains('show');
+  hideRateTip();
+  if (open) return;
+  tip.textContent = chip.title || ('1 USD = ' + (GLOBAL_RATE || 0).toFixed(4) + ' RMB');
+  tip.classList.add('show');
+  const r = chip.getBoundingClientRect();
+  const tw = tip.offsetWidth, th = tip.offsetHeight;
+  const vw = window.innerWidth || document.documentElement.clientWidth;
+  const vh = window.innerHeight || document.documentElement.clientHeight;
+  const left = Math.max(8, Math.min(r.left + r.width / 2 - tw / 2, vw - tw - 8));
+  let top = r.bottom + 6;
+  if (top + th > vh - 8) top = Math.max(8, r.top - th - 6);
+  tip.style.left = Math.round(left) + 'px';
+  tip.style.top = Math.round(top) + 'px';
+  RATE_TIP_TIMER = setTimeout(hideRateTip, 6000);
+}
+document.addEventListener('click', function (e) {
+  const tip = document.getElementById('rateTip');
+  if (!tip || !tip.classList.contains('show')) return;
+  if (e.target && e.target.closest && (e.target.closest('#rateChip') || e.target.closest('#rateTip'))) return;
+  hideRateTip();
+}, true);
+window.addEventListener('scroll', hideRateTip, { passive: true });
+window.addEventListener('resize', hideRateTip);
+document.addEventListener('keydown', function (e) { if (e.key === 'Escape') hideRateTip(); });
 
 function convertCurrency(amount, from, to, rate) {
   if (!rate || rate <= 0) rate = GLOBAL_RATE;
