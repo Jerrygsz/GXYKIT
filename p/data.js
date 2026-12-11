@@ -1,4 +1,4 @@
-const DATA_VERSION = '2026-09-13-v39';
+const DATA_VERSION = '2026-12-11-1050';
 const PRODUCTS = [
   {
     "model": "G13",
@@ -65,7 +65,28 @@ const PRODUCTS = [
     "box_dim": "",
     "carton_dim": "",
     "qty_carton": "",
-    "year": ""
+    "year": "2020",
+    "chip": "",
+    "screen": "",
+    "input_v": "",
+    "battery": "",
+    "cable": "",
+    "material": "",
+    "color": "",
+    "cert": "",
+    "safety": "",
+    "audio": "",
+    "rxtx": "",
+    "product_nw": "",
+    "weight": "",
+    "box_gw": "",
+    "p_sample": "18",
+    "p_500": "17",
+    "p_2000": "16.5",
+    "p_5000": "16",
+    "image2": "",
+    "image3": "",
+    "acc": ""
   },
   {
     "model": "G24",
