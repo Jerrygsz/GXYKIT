@@ -2596,6 +2596,13 @@ function webpSrc(url, kind) {
   return 'images/webp/' + m[1] + suffix + '.webp';
 }
 
+// Generation counter: the number that follows the model prefix ("G32-PD" -> 32,
+// "GC08-FM(PD+L)" -> 8). Bigger number = newer model, which drives the default order.
+function modelNumber(p) {
+  const m = String((p && p.model) || '').match(/^[A-Za-z]*(\d+)/);
+  return m ? parseInt(m[1], 10) : -1;
+}
+
 function renderProducts(cat, series) {
   const grid = document.getElementById('productGrid');
   const hero = document.getElementById('catHero');
@@ -2628,7 +2635,7 @@ function renderProducts(cat, series) {
     });
   }
 
-  // Sort
+// Sort
   if (currentSort === 'name') {
     filteredProducts.sort((a, b) => {
       return (a.model || '').localeCompare(b.model || '', undefined, {numeric: true});
@@ -2638,6 +2645,15 @@ function renderProducts(cat, series) {
       const ya = parseInt(a.year) || 0;
       const yb = parseInt(b.year) || 0;
       if (yb !== ya) return yb - ya;
+      return (a.model || '').localeCompare(b.model || '', undefined, {numeric: true});
+    });
+  } else {
+    // Default order: the number that follows the model prefix is the generation counter, so
+    // the bigger it is the newer the model - newest first. Same number (G32 / G32-PD) stays
+    // together and falls back to the full model name.
+    filteredProducts.sort((a, b) => {
+      const na = modelNumber(a), nb = modelNumber(b);
+      if (nb !== na) return nb - na;
       return (a.model || '').localeCompare(b.model || '', undefined, {numeric: true});
     });
   }
