@@ -2603,6 +2603,16 @@ function modelNumber(p) {
   return m ? parseInt(m[1], 10) : -1;
 }
 
+// Series priority for the default order: the GC / GZ / GR lines lead the list in this
+// order, every other prefix (G, ZNB, AP, M ...) follows them.
+const MODEL_SERIES_ORDER = ['GC', 'GZ', 'GR'];
+function modelSeriesRank(p) {
+  const m = String((p && p.model) || '').match(/^[A-Za-z]+/);
+  const prefix = m ? m[0].toUpperCase() : '';
+  const i = MODEL_SERIES_ORDER.indexOf(prefix);
+  return i < 0 ? MODEL_SERIES_ORDER.length : i;
+}
+
 function renderProducts(cat, series) {
   const grid = document.getElementById('productGrid');
   const hero = document.getElementById('catHero');
@@ -2648,10 +2658,13 @@ function renderProducts(cat, series) {
       return (a.model || '').localeCompare(b.model || '', undefined, {numeric: true});
     });
   } else {
-    // Default order: the number that follows the model prefix is the generation counter, so
-    // the bigger it is the newer the model - newest first. Same number (G32 / G32-PD) stays
-    // together and falls back to the full model name.
+    // Default order: the GC / GZ / GR lines first, then every other prefix; inside a line the
+    // number that follows the prefix is the generation counter, so the bigger it is the newer
+    // the model - newest first. Same number (G32 / G32-PD) stays together and falls back to
+    // the full model name.
     filteredProducts.sort((a, b) => {
+      const ra = modelSeriesRank(a), rb = modelSeriesRank(b);
+      if (ra !== rb) return ra - rb;
       const na = modelNumber(a), nb = modelNumber(b);
       if (nb !== na) return nb - na;
       return (a.model || '').localeCompare(b.model || '', undefined, {numeric: true});
