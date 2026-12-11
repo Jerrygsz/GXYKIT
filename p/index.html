@@ -181,6 +181,27 @@ body {
   font-size: 1.15rem; font-weight: 700;
   color: var(--text-primary);
 }
+/* Data version chip: shows which data.js build the catalog is rendering, so it can be
+   compared at a glance with admin.html's "Version:" figure after a publish. */
+.data-ver {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 11px; line-height: 1.2;
+  color: var(--text-secondary);
+  background: rgba(0,0,0,0.05);
+  border-radius: 6px;
+  padding: 3px 7px;
+  letter-spacing: 0.2px;
+  white-space: nowrap;
+  flex: 0 0 auto;
+  -webkit-user-select: text; user-select: text;
+}
+.data-ver .ver-short { display: none; }
+@media (max-width: 560px) {
+  .data-ver { font-size: 10px; padding: 2px 6px; letter-spacing: 0; }
+  .data-ver .ver-full { display: none; }
+  .data-ver .ver-short { display: inline; }
+  .nav-spacer { display: none; }
+}
 
 /* ===== Sticky Header Stack (search bar + category tabs + series share one sticky
    container, so the tabs can never be covered when the search bar grows taller) ===== */
@@ -2012,6 +2033,9 @@ details.quote-customer { display: block; padding: 0; }
     </div>
     <div class="nav-title" id="navTitle">All Products</div>
     <div style="display:flex;align-items:center;gap:10px;">
+      <span class="data-ver" id="dataVer" title="Data version">
+        <span class="ver-full"></span><span class="ver-short"></span>
+      </span>
       <div class="quote-badge-wrap" onclick="openQuotePanel()" title="Quotation">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
@@ -2022,7 +2046,7 @@ details.quote-customer { display: block; padding: 0; }
         </svg>
         <span class="quote-badge-count" id="quoteBadgeCount" style="display:none">0</span>
       </div>
-      <div style="width:40px"></div>
+      <div class="nav-spacer" style="width:40px"></div>
     </div>
   </div>
 
@@ -2191,6 +2215,7 @@ function syncYearSortOption() {
 
 // Init
 function init() {
+  renderDataVersion();
   document.getElementById('stat-products').textContent = PRODUCTS.length;
   const cats = new Set(PRODUCTS.map(p => p.category));
   document.getElementById('stat-categories').textContent = cats.size;
@@ -2208,6 +2233,26 @@ function showCover() {
   var cover = document.getElementById('slide-cover');
   cover.classList.add('active');
   cover.style.display = '';
+}
+
+// Show the data.js version in the nav bar so the catalog can be compared with
+// admin.html's "Version:" figure right after a publish. Format is date-HHMM
+// (2026-12-10-1813); phones fall back to the shorter MM-DD HH:MM variant.
+function renderDataVersion(ver) {
+  var el = document.getElementById('dataVer');
+  if (!el) return;
+  var v = (ver !== undefined && ver !== null)
+    ? String(ver)
+    : ((typeof DATA_VERSION !== 'undefined' && DATA_VERSION) ? String(DATA_VERSION) : '');
+  if (!v) { el.style.display = 'none'; return; }
+  el.style.display = '';
+  var full = el.querySelector('.ver-full');
+  var short = el.querySelector('.ver-short');
+  var m = v.match(/^(\d{4})-(\d{2})-(\d{2})-(\d{2})(\d{2})$/);
+  if (full) full.textContent = v;
+  if (short) short.textContent = m ? (m[2] + '-' + m[3] + ' ' + m[4] + ':' + m[5]) : v;
+  el.title = 'Data version ' + v + ' — same figure as admin.html after Publish';
+  el.dataset.version = v;
 }
 
 function syncNavOffset() {
