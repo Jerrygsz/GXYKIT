@@ -196,7 +196,24 @@ body {
   -webkit-user-select: text; user-select: text;
 }
 .data-ver .ver-short { display: none; }
+/* Live exchange rate that the RMB/USD switch is using, shown next to the data version.
+   Phones hide it: at 360px the nav row is already full (the version chip alone squeezes
+   the category title onto two lines), so the rate lives in the currency button's title. */
+.rate-chip {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 11px; line-height: 1.2;
+  color: var(--accent-blue);
+  background: rgba(0,113,227,0.08);
+  border-radius: 6px;
+  padding: 3px 7px;
+  letter-spacing: 0.2px;
+  white-space: nowrap;
+  flex: 0 0 auto;
+  -webkit-user-select: text; user-select: text;
+}
+.rate-chip .r-short { display: none; }
 @media (max-width: 560px) {
+  .rate-chip { display: none; }
   .data-ver { font-size: 10px; padding: 2px 6px; letter-spacing: 0; }
   .data-ver .ver-full { display: none; }
   .data-ver .ver-short { display: inline; }
@@ -2104,8 +2121,11 @@ details.quote-customer { display: block; padding: 0; }
     </div>
     <div class="nav-title" id="navTitle">All Products</div>
     <div style="display:flex;align-items:center;gap:10px;">
-      <span class="data-ver" id="dataVer" title="Data version">
+<span class="data-ver" id="dataVer" title="Data version">
         <span class="ver-full"></span><span class="ver-short"></span>
+      </span>
+      <span class="rate-chip" id="rateChip" title="Exchange rate">
+        <span class="r-full"></span><span class="r-short"></span>
       </span>
       <div class="quote-badge-wrap" onclick="openQuotePanel()" title="Quotation">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -2289,6 +2309,7 @@ function syncYearSortOption() {
 function init() {
   renderDataVersion();
   syncCurrencyButton();
+  renderRateChip();
   document.getElementById('stat-products').textContent = PRODUCTS.length;
   const cats = new Set(PRODUCTS.map(p => p.category));
   document.getElementById('stat-categories').textContent = cats.size;
@@ -3243,9 +3264,10 @@ async function fetchExchangeRate() {
 function persistRateInfo() {
   try {
     localStorage.setItem(RATE_STORAGE_KEY, JSON.stringify({ rate: GLOBAL_RATE, source: RATE_SOURCE, date: new Date().toISOString().slice(0, 10) }));
-    if (RATE_FROZEN_AT) localStorage.setItem(RATE_FROZEN_KEY, RATE_FROZEN_AT);
+if (RATE_FROZEN_AT) localStorage.setItem(RATE_FROZEN_KEY, RATE_FROZEN_AT);
     else localStorage.removeItem(RATE_FROZEN_KEY);
   } catch(e) {}
+  renderRateChip();
 }
 
 // Lock the exchange rate used by the current quotation (called when the first product is
@@ -3274,6 +3296,26 @@ function rateStamp() {
 
 function rateSourceLabel() {
   return RATE_SOURCE === 'manual' ? 'manual override' : (RATE_SOURCE === 'auto' ? 'market reference' : 'default');
+}
+
+// Shows the rate the catalog prices are converted with (GLOBAL_RATE), not the raw market
+// value, so the number on screen always matches the USD figures on the cards.
+function renderRateChip() {
+  const el = document.getElementById('rateChip');
+  if (!el) return;
+  const rate = (typeof GLOBAL_RATE === 'number' && GLOBAL_RATE > 0) ? GLOBAL_RATE : 0;
+  if (!rate) { el.style.display = 'none'; return; }
+  el.style.display = '';
+  const txt = String(parseFloat(rate.toFixed(4)));
+  const full = el.querySelector('.r-full');
+  const short = el.querySelector('.r-short');
+  if (full) full.textContent = 'USD/CNY ' + txt;
+  if (short) short.textContent = txt;
+  let tip = '1 USD = ' + rate.toFixed(4) + ' RMB (' + rateSourceLabel() + ')';
+  if (RATE_FROZEN_AT) tip += ' \u00b7 locked ' + RATE_FROZEN_AT.slice(0, 10);
+  el.title = tip;
+  const btn = document.getElementById('curToggle');
+  if (btn) btn.title = 'Switch display currency \u00b7 1 USD = ' + rate.toFixed(4) + ' RMB';
 }
 
 function convertCurrency(amount, from, to, rate) {
