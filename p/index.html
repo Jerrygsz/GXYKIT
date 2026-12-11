@@ -1047,23 +1047,25 @@ body {
 
 /* ===== Category Hero ===== */
 .cat-hero {
-  padding: 100px 24px 24px;
+  /* Compressed on purpose: the old 100px top padding made this block 272px tall and
+     pushed the first product row below the fold every time a category was opened. */
+  padding: 28px 24px 20px;
   text-align: center;
 }
 .cat-hero-icon {
-  width: 64px; height: 64px;
+  width: 48px; height: 48px;
   border-radius: var(--radius-md);
-  margin: 0 auto 16px;
+  margin: 0 auto 10px;
   display: flex; align-items: center; justify-content: center;
-  font-size: 32px;
+  font-size: 24px;
 }
 .cat-hero-title {
-  font-size: 2rem; font-weight: 700;
+  font-size: 1.4rem; font-weight: 700;
   letter-spacing: -0.02em;
 }
 .cat-hero-count {
-  font-size: 1rem; color: var(--text-secondary);
-  margin-top: 4px;
+  font-size: 0.9rem; color: var(--text-secondary);
+  margin-top: 2px;
 }
 
 /* ===== Responsive ===== */
@@ -1080,7 +1082,10 @@ body {
   .param-grid { grid-template-columns: 1fr; }
   .price-table { grid-template-columns: repeat(2, 1fr); }
   .modal-model { font-size: 1.4rem; }
-  .cat-hero-title { font-size: 1.5rem; }
+  .cat-hero-title { font-size: 1.2rem; }
+  /* Phones: the category name is already in the nav bar and the count sits on the
+     category pill, so this block only costs ~261px of visible products. */
+  .cat-hero { display: none !important; }
   .search-bar { padding: 10px 16px 4px; gap: 6px; }
   .search-wrap { height: 38px; flex: 1 1 auto; min-width: 0; }
   .sort-wrap { flex-shrink: 0; }
