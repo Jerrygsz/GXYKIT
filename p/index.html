@@ -326,6 +326,12 @@ body {
   border-bottom: 1px solid rgba(0,0,0,0.06);
 }
 .cat-tabs::-webkit-scrollbar { display: none; }
+/* Edge fade: the row is swipeable on phones but the scrollbar is hidden, so a soft
+   gradient at the cut edge is the only cue that more categories exist. The class is
+   toggled by updateTabFade() and disappears at each end of the scroll. */
+.cat-tabs.can-left { -webkit-mask-image: linear-gradient(to right, transparent 0, #000 24px, #000 100%); mask-image: linear-gradient(to right, transparent 0, #000 24px, #000 100%); }
+.cat-tabs.can-right { -webkit-mask-image: linear-gradient(to right, #000 0, #000 calc(100% - 24px), transparent 100%); mask-image: linear-gradient(to right, #000 0, #000 calc(100% - 24px), transparent 100%); }
+.cat-tabs.can-left.can-right { -webkit-mask-image: linear-gradient(to right, transparent 0, #000 24px, #000 calc(100% - 24px), transparent 100%); mask-image: linear-gradient(to right, transparent 0, #000 24px, #000 calc(100% - 24px), transparent 100%); }
 .cat-tab {
   flex-shrink: 0;
   padding: 8px 20px;
@@ -2272,8 +2278,11 @@ function showCatalog() {
   cover.classList.remove('active');
   // Force hide cover to prevent it from remaining visible
   cover.style.display = 'none';
-  document.getElementById('slide-catalog').classList.add('active');
+document.getElementById('slide-catalog').classList.add('active');
   syncNavOffset();
+  // renderTabs() ran while this slide was still display:none (scrollWidth 0), so the
+  // edge-fade classes have to be recomputed once the row is actually laid out.
+  requestAnimationFrame(function () { requestAnimationFrame(updateTabFade); });
   if (!productsRendered) {
     showLoading();
     requestAnimationFrame(() => {
@@ -2289,6 +2298,35 @@ function showLoading() {
   const grid = document.getElementById('productGrid');
   grid.innerHTML = '<div style="text-align:center;padding:60px 20px;color:var(--text-tertiary);"><div style="width:32px;height:32px;border:3px solid var(--bg-tertiary);border-top-color:var(--accent-blue);border-radius:50%;animation:spin 0.8s linear infinite;margin:0 auto 12px;"></div><div>Loading products...</div></div>';
 }
+
+// Category pills overflow the phone screen (665px of pills vs 360px of viewport)
+// while the scrollbar is hidden. These two helpers make that row readable:
+// fade the cut edge, and scroll the active pill back into view after a switch.
+function updateTabFade() {
+  const el = document.getElementById('catTabs');
+  if (!el) return;
+  const max = el.scrollWidth - el.clientWidth;
+  el.classList.toggle('can-left', el.scrollLeft > 2);
+  el.classList.toggle('can-right', max > 2 && el.scrollLeft < max - 2);
+}
+
+function revealActiveTab(smooth) {
+  const el = document.getElementById('catTabs');
+  if (!el) return;
+  const act = el.querySelector('.cat-tab.active');
+  if (!act) return;
+  const er = el.getBoundingClientRect(), ar = act.getBoundingClientRect();
+  const pad = 12;
+  let delta = 0;
+  if (ar.left < er.left + pad) delta = ar.left - er.left - pad;
+  else if (ar.right > er.right - pad) delta = ar.right - er.right + pad;
+  if (delta) {
+    if (smooth) el.scrollTo({ left: el.scrollLeft + delta, behavior: 'smooth' });
+    else el.scrollLeft += delta;
+  }
+  updateTabFade();
+}
+window.addEventListener('resize', updateTabFade);
 
 function renderTabs() {
   const container = document.getElementById('catTabs');
@@ -2309,12 +2347,19 @@ function renderTabs() {
       currentSeries = 'all';
       document.querySelectorAll('.cat-tab').forEach(t => t.classList.remove('active'));
       tab.classList.add('active');
-      renderSeriesTabs();
+renderSeriesTabs();
       renderProducts(currentCategory, currentSeries);
+      revealActiveTab(true);
     };
     container.appendChild(tab);
   });
   renderSeriesTabs();
+  if (!container.dataset.fadeBound) {
+    container.dataset.fadeBound = '1';
+    container.addEventListener('scroll', updateTabFade, { passive: true });
+  }
+  updateTabFade();
+  revealActiveTab(false);
 }
 
 function renderSeriesTabs() {
