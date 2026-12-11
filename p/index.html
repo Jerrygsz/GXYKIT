@@ -592,6 +592,57 @@ body {
 .sell-screen { background: rgba(175,82,222,0.1); color: #af52de; }
 .sell-year { background: rgba(52,199,89,0.1); color: #34c759; }
 
+/* ===== Card price range + key specs ===== */
+.card-price {
+  display: flex;
+  align-items: baseline;
+  gap: 5px;
+  margin: 2px 0 6px;
+  font-weight: 700;
+}
+.card-price .cur {
+  font-size: 0.7rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+  letter-spacing: 0.02em;
+}
+.card-price .range {
+  font-size: 1rem;
+  color: var(--text-primary);
+  letter-spacing: -0.01em;
+}
+.card-price.na .range {
+  font-size: 0.78rem;
+  font-weight: 500;
+  color: var(--text-tertiary);
+}
+.card-specs {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 4px;
+  overflow: hidden;
+}
+
+/* ===== Display currency switch (search bar) ===== */
+.cur-toggle {
+  height: 40px;
+  min-width: 68px;
+  padding: 0 12px;
+  border-radius: 100px;
+  border: 1px solid rgba(0,0,0,0.08);
+  background: var(--bg-secondary);
+  color: var(--text-primary);
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s var(--ease);
+}
+.cur-toggle:hover { border-color: var(--accent-blue); color: var(--accent-blue); }
+
 /* ===== Product Grid ===== */
 .product-grid {
   display: grid;
@@ -1119,6 +1170,7 @@ body {
   .card-selling { padding: 4px 8px 6px; flex-wrap: nowrap; overflow: hidden; }
   .sell-point { font-size: 0.6rem; padding: 2px 6px; }
   .search-wrap { height: 36px; padding: 0 10px; }
+  .cur-toggle { height: 36px; min-width: 60px; padding: 0 8px; font-size: 0.72rem; }
   .search-input { font-size: 0.85rem; }
   .search-count { font-size: 0.7rem; }
   .cat-tabs { padding: 6px 12px 6px; }
@@ -2083,6 +2135,7 @@ details.quote-customer { display: block; padding: 0; }
       <input type="text" class="search-input" id="searchInput" placeholder="Search model, type, category..." oninput="handleSearch(this.value)">
       <button class="search-clear" id="searchClear" onclick="clearSearch()">&times;</button>
     </div>
+<button class="cur-toggle" id="curToggle" onclick="toggleDisplayCurrency()" title="Switch display currency">&#165; RMB</button>
     <div class="sort-wrap">
       <select class="sort-select" id="sortSelect" onchange="handleSort(this.value)">
         <option value="default">Default</option>
@@ -2235,6 +2288,7 @@ function syncYearSortOption() {
 // Init
 function init() {
   renderDataVersion();
+  syncCurrencyButton();
   document.getElementById('stat-products').textContent = PRODUCTS.length;
   const cats = new Set(PRODUCTS.map(p => p.category));
   document.getElementById('stat-categories').textContent = cats.size;
@@ -2572,6 +2626,54 @@ function renderProducts(cat, series) {
   });
 }
 
+// ===== Display currency + price range (cards & detail modal) =====
+// One switch drives every price shown on the catalog page; the quotation drawer keeps
+// its own per-item currency, so switching here never rewrites an issued quotation.
+const DISPLAY_CUR_KEY = 'gxykit_display_currency';
+let DISPLAY_CURRENCY = 'RMB';
+try { if (localStorage.getItem(DISPLAY_CUR_KEY) === 'USD') DISPLAY_CURRENCY = 'USD'; } catch (e) {}
+
+function priceValues(p) {
+  return [p.p_sample, p.p_500, p.p_2000, p.p_5000]
+    .map(function (v) { return parseFloat(String(v === null || v === undefined ? '' : v).replace(/[^\d.]/g, '')); })
+    .filter(function (v) { return !isNaN(v) && v > 0; });
+}
+
+function priceRange(p) {
+  const vals = priceValues(p);
+  if (!vals.length) return null;
+  return { min: Math.min.apply(null, vals), max: Math.max.apply(null, vals) };
+}
+
+function fmtMoney(v, cur) {
+  const rate = (typeof GLOBAL_RATE === 'number' && GLOBAL_RATE > 0) ? GLOBAL_RATE : 6.707;
+  if (cur === 'USD') return (v / rate).toFixed(2);
+  return (Math.round(v * 10) / 10).toFixed(1).replace(/\.0$/, '');
+}
+
+function priceRangeHTML(p) {
+  const r = priceRange(p);
+  const cur = DISPLAY_CURRENCY;
+  if (!r) return '<div class="card-price na"><span class="range">Price on request</span></div>';
+  const a = fmtMoney(r.min, cur), b = fmtMoney(r.max, cur);
+  const body = (a === b) ? a : (a + '\u2013' + b);
+  return '<div class="card-price"><span class="cur">' + (cur === 'USD' ? '$' : '\u00a5') + '</span>' +
+         '<span class="range">' + body + '</span><span class="cur">' + cur + '</span></div>';
+}
+
+function syncCurrencyButton() {
+  const btn = document.getElementById('curToggle');
+  if (btn) btn.textContent = (DISPLAY_CURRENCY === 'USD') ? '$ USD' : '\u00a5 RMB';
+}
+
+function toggleDisplayCurrency() {
+  DISPLAY_CURRENCY = (DISPLAY_CURRENCY === 'RMB') ? 'USD' : 'RMB';
+  try { localStorage.setItem(DISPLAY_CUR_KEY, DISPLAY_CURRENCY); } catch (e) {}
+  syncCurrencyButton();
+  renderProducts(currentCategory, currentSeries);
+  if (currentModalProduct) openModal(currentModalProduct);
+}
+
 function createCard(p) {
   const card = document.createElement('div');
   card.className = 'product-card';
@@ -2609,10 +2711,13 @@ function createCard(p) {
       '</div>';
   }
 
-  // 5 Core Selling Points
-  const sellingPoints = extractSellingPoints(p);
-  const sellingHTML = sellingPoints.map(sp =>
-    `<span class="sell-point sell-${sp.type}">${sp.icon} ${sp.text}</span>`
+// Key specs only: Bluetooth version + charge/power. The rest stays in the modal, so
+  // the card reads as model / type / price / two specs instead of a wall of tags.
+  const specPoints = extractSellingPoints(p)
+    .filter(function (sp) { return sp.type === 'bt' || sp.type === 'power'; })
+    .slice(0, 2);
+  const sellingHTML = specPoints.map(sp =>
+    `<span class="sell-point sell-${sp.type}">${sp.text}</span>`
   ).join('');
 
   const mainImg = p.image || '';
@@ -2628,10 +2733,10 @@ function createCard(p) {
       </div>
     </div>
     <div class="card-body">
-      <div class="card-model">${p.model}</div>
+<div class="card-model">${p.model}</div>
       <div class="card-type">${p.type_en || p.type_cn || p.category}</div>
-      ${p.year ? '<div class="card-year"><span>' + p.year + '</span></div>' : ''}
-      <div class="card-selling">${sellingHTML}</div>
+      ${priceRangeHTML(p)}
+      ${sellingHTML ? '<div class="card-specs">' + sellingHTML + '</div>' : ''}
     </div>
   `;
   // Wire thumbnail click to switch main image
@@ -2894,11 +2999,13 @@ function openModal(p) {
   // Prices
   const hasPrice = p.p_sample || p.p_500 || p.p_2000 || p.p_5000;
   if (hasPrice) {
-    paramsHTML += '<div class="modal-section"><div class="modal-section-title">Pricing (RMB)</div><div class="price-table">';
+paramsHTML += '<div class="modal-section"><div class="modal-section-title">Pricing (' + DISPLAY_CURRENCY + ')</div><div class="price-table">';
     const prices = [['Sample', p.p_sample], ['500pcs', p.p_500], ['2000pcs', p.p_2000], ['5000pcs', p.p_5000]];
     prices.forEach(([tier, val]) => {
       if (val) {
-        paramsHTML += `<div class="price-cell"><div class="price-tier">${tier}</div><div class="price-val">${val}</div><div class="price-unit">RMB</div></div>`;
+        const num = parseFloat(String(val).replace(/[^\d.]/g, ''));
+        const shown = (!isNaN(num) && num > 0) ? fmtMoney(num, DISPLAY_CURRENCY) : val;
+        paramsHTML += `<div class="price-cell"><div class="price-tier">${tier}</div><div class="price-val">${shown}</div><div class="price-unit">${DISPLAY_CURRENCY}</div></div>`;
       }
     });
     paramsHTML += '</div></div>';
