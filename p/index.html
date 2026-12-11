@@ -197,8 +197,8 @@ body {
 }
 .data-ver .ver-short { display: none; }
 /* Live exchange rate that the RMB/USD switch is using, shown next to the data version.
-   Phones hide it: at 360px the nav row is already full (the version chip alone squeezes
-   the category title onto two lines), so the rate lives in the currency button's title. */
+   Phones show it as the bare number (no "USD/CNY" prefix) and the version chip drops its
+   clock to free exactly that room; the row is otherwise full, so the title ellipsizes. */
 .rate-chip {
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   font-size: 11px; line-height: 1.2;
@@ -212,12 +212,23 @@ body {
   -webkit-user-select: text; user-select: text;
 }
 .rate-chip .r-short { display: none; }
+/* Chips sit in one flex row on the right of the nav; phones tighten the gap between them. */
+.nav-chip-group { display: flex; align-items: center; gap: 10px; }
 @media (max-width: 560px) {
-  .rate-chip { display: none; }
-  .data-ver { font-size: 10px; padding: 2px 6px; letter-spacing: 0; }
+  /* Version chip keeps only MM-DD (the build clock is in its title); the ~33px that frees
+     up carries the rate number, so the value the RMB/USD switch uses is visible on a phone
+     too - a title-only tooltip never surfaces on a touch screen. */
+  .rate-chip { font-size: 10px; padding: 2px 5px; letter-spacing: 0; }
+  .rate-chip .r-full { display: none; }
+  .rate-chip .r-short { display: inline; }
+  .data-ver { font-size: 10px; padding: 2px 5px; letter-spacing: 0; }
   .data-ver .ver-full { display: none; }
   .data-ver .ver-short { display: inline; }
   .nav-spacer { display: none; }
+  .nav-chip-group { gap: 5px; }
+  /* The row has no spare width at 360/390, so cap the title at two lines: a third line
+     would make the nav taller than 56px and push the whole catalog down on narrow phones. */
+  .nav-title { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 }
 
 /* ===== Sticky Header Stack (search bar + category tabs + series share one sticky
@@ -2120,7 +2131,7 @@ details.quote-customer { display: block; padding: 0; }
       <span>Catalog</span>
     </div>
     <div class="nav-title" id="navTitle">All Products</div>
-    <div style="display:flex;align-items:center;gap:10px;">
+<div class="nav-chip-group">
 <span class="data-ver" id="dataVer" title="Data version">
         <span class="ver-full"></span><span class="ver-short"></span>
       </span>
@@ -2331,7 +2342,8 @@ function showCover() {
 
 // Show the data.js version in the nav bar so the catalog can be compared with
 // admin.html's "Version:" figure right after a publish. Format is date-HHMM
-// (2026-12-10-1813); phones fall back to the shorter MM-DD HH:MM variant.
+// (2026-12-10-1813); phones fall back to date only (MM-DD) and keep the full
+// stamp in the title, which gives the rate chip its room in the same row.
 function renderDataVersion(ver) {
   var el = document.getElementById('dataVer');
   if (!el) return;
@@ -2342,9 +2354,9 @@ function renderDataVersion(ver) {
   el.style.display = '';
   var full = el.querySelector('.ver-full');
   var short = el.querySelector('.ver-short');
-  var m = v.match(/^(\d{4})-(\d{2})-(\d{2})-(\d{2})(\d{2})$/);
+var m = v.match(/^(\d{4})-(\d{2})-(\d{2})(?:-(\d{2})(\d{2}))?$/);
   if (full) full.textContent = v;
-  if (short) short.textContent = m ? (m[2] + '-' + m[3] + ' ' + m[4] + ':' + m[5]) : v;
+  if (short) short.textContent = m ? (m[2] + '-' + m[3]) : v;
   el.title = 'Data version ' + v + ' — same figure as admin.html after Publish';
   el.dataset.version = v;
 }
