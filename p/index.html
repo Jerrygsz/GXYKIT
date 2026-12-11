@@ -1053,25 +1053,33 @@ body {
 
 /* ===== Category Hero ===== */
 .cat-hero {
-  /* Compressed on purpose: the old 100px top padding made this block 272px tall and
-     pushed the first product row below the fold every time a category was opened. */
-  padding: 28px 24px 20px;
+  /* One-line banner, fixed at 60px: icon + category name + count side by side.
+     The earlier stacked version was 158px and cost the first product row. */
+  padding: 10px 24px;
+  min-height: 60px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
   text-align: center;
 }
 .cat-hero-icon {
-  width: 48px; height: 48px;
-  border-radius: var(--radius-md);
-  margin: 0 auto 10px;
+  width: 30px; height: 30px;
+  flex: 0 0 auto;
+  border-radius: 8px;
+  margin: 0;
   display: flex; align-items: center; justify-content: center;
-  font-size: 24px;
+  font-size: 16px;
 }
 .cat-hero-title {
-  font-size: 1.4rem; font-weight: 700;
-  letter-spacing: -0.02em;
+  font-size: 1.15rem; font-weight: 700;
+  letter-spacing: -0.01em;
+  line-height: 1.2;
 }
 .cat-hero-count {
-  font-size: 0.9rem; color: var(--text-secondary);
-  margin-top: 2px;
+  font-size: 0.85rem; color: var(--text-secondary);
+  margin-top: 0;
+  line-height: 1.2;
 }
 
 /* ===== Responsive ===== */
@@ -2527,7 +2535,7 @@ function renderProducts(cat, series) {
 
   if (cat !== 'all') {
     const icon = CAT_ICONS[cat] || { emoji: 'other', bg: 'rgba(174,174,178,0.12)', text: '#aeaeb2' };
-    hero.style.display = 'block';
+    hero.style.display = 'flex';
     document.getElementById('heroIcon').style.background = icon.bg;
     document.getElementById('heroIcon').style.color = icon.text;
     document.getElementById('heroIcon').textContent = getIconSymbol(icon.emoji);
