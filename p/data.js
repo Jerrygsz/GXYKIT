@@ -1,4 +1,4 @@
-const DATA_VERSION = '2026-12-11-1614';
+const DATA_VERSION = '2026-12-12-1647';
 const PRODUCTS = [
   {
     "model": "G13",
@@ -2154,5 +2154,49 @@ const PRODUCTS = [
     "p_2000": "53.0",
     "p_5000": "52.0",
     "year": ""
+  },
+  {
+    "model": "GC32",
+    "category": "Car Charger",
+    "type_cn": "车载逆变器",
+    "type_en": "200W Power Inverter",
+    "image": "images/GC32.jpg",
+    "bt": "",
+    "power": "200W Max AC 220V",
+    "ports": "2x AC Socket, USB-A + USB-C, USB-C2 36W Fast Charge",
+    "features": "Dynamic Power Display, Built-in Cooling Fan, Short/Overload/Overheat Protection",
+    "signal": "",
+    "dim": "",
+    "fm": "",
+    "selling": "⚡ 200W AC Output - 220V~ 50Hz, runs laptops, cameras, fans and lighting\n🔌 2x AC socket + USB-A / USB-C shared 3.1A, plus a 36W USB-C2 fast charge port\n🛡️ Dynamic power display and cooling fan - short, overload and overheat protection",
+    "desc": "Product Name: GC32 200W Power Inverter\nInput: 12V DC 25A Max (12V vehicles only, not 24V)\nAC Output: 220V~ 0.9A, 200W Max, 50Hz\nUSB-A + USB-C: 15V DC 3.1A (shared output)\nUSB-C2 (PD fast charge): 5V/9V/12V 3.0A, 36W Max\nCable Length: 50cm\nDisplay: Dynamic output power display\nCooling: Built-in fan\nProtection: Short circuit / overload / overheat\nCertification: FCC, CE, RoHS\nPackage Size: 20 x 10 x 20 cm\nGross Weight: 0.41 kg",
+    "proto": "",
+    "carton_gw": "",
+    "product_dim": "",
+    "box_dim": "20 x 10 x 20 cm",
+    "carton_dim": "",
+    "qty_carton": "",
+    "year": "",
+    "chip": "",
+    "screen": "Dynamic power display (live output power)",
+    "input_v": "12V DC 25A Max (12V only, not 24V)",
+    "battery": "",
+    "cable": "50cm",
+    "material": "",
+    "color": "",
+    "cert": "FCC, CE, RoHS",
+    "safety": "Short circuit / overload / overheat protection. A cigarette-lighter socket usually carries a 15A fuse; a full 200W load draws about 18A and may blow it - check the circuit above 150W or use an extra adapter.",
+    "audio": "",
+    "rxtx": "",
+    "product_nw": "",
+    "weight": "",
+    "box_gw": "0.41 kg",
+    "p_sample": 85,
+    "p_500": 80,
+    "p_2000": "",
+    "p_5000": "",
+    "image2": "",
+    "image3": "",
+    "acc": ""
   }
 ];
