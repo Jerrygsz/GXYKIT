@@ -3976,19 +3976,44 @@ function piEsc(v) {
     .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 }
 
+// One standard value writer for every parameter slot: trims, unifies separators, tightens
+// units (5V/2.4 A -> 5V/2.4A), folds the "x" between numbers into the dimension sign, drops
+// duplicates and placeholder values. Keeps the column short and consistent across SKUs.
+function piSpecValue(value) {
+  let s = String(value === null || value === undefined ? '' : value).replace(/\s+/g, ' ').trim();
+  if (!s || /^(none|n\/?a|null|-+|—+)$/i.test(s)) return '';
+  s = s.replace(/\s*\u2022\s*/g, ', ').replace(/\s*\|\s*/g, ', ').replace(/\s*[;；/]{1}\s*(?=[A-Za-z])/g, ', ');
+  s = s.replace(/(\d)\s*[xX]\s*(?=\d)/g, '$1\u00D7');
+  s = s.replace(/(\d)\s*[xX]\s*(?=[A-Za-z])/g, '$1\u00D7 ');
+  s = s.replace(/(\d)\s+(?=(?:V|A|W|mAh|mA|Hz|KHz|MHz|GHz|cm|mm|kg|g|pcs|inch|in)\b)/g, '$1');
+  s = s.replace(/\s*,\s*/g, ', ').replace(/(,\s*)+/g, ', ').replace(/,\s*$/, '');
+  const seen = {};
+  s = s.split(', ').filter(function (part) {
+    const t = part.trim();
+    if (!t) return false;
+    const k = t.toLowerCase();
+    if (seen[k]) return false;
+    seen[k] = 1;
+    return true;
+  }).join(', ');
+  return s;
+}
+
 // One standard set of parameter slots, in a fixed order, for every SKU. Empty slots are
 // dropped rather than shown as a dash, so the parameter column never turns into a data dump.
 function specRows(p) {
   const rows = [];
   const add = function (label, value) {
-    const v = String(value === null || value === undefined ? '' : value).replace(/\s+/g, ' ').trim();
+    const v = piSpecValue(value);
     if (v) rows.push([label, v]);
   };
-  add('Bluetooth', p.bt);
+  add('Bluetooth', String(p.bt || '').replace(/^\s*(?:bt|bluetooth)\s*v?\s*/i, ''));
   add('Power', p.power);
   add('Input', p.input_v);
   add('Output', p.ports);
   add('Cable', p.cable);
+  add('Size', p.dim);
+  add('Certification', p.cert);
   return rows;
 }
 
@@ -3997,11 +4022,34 @@ const PI_CATEGORY_LABEL = {
   'Car Bluetooth MP3': 'Car Bluetooth MP3',
   'Bluetooth Receiver': 'Bluetooth Receivers'
 };
-const PI_COMPANY = 'Shenzhen GXY Electronic Co., Ltd.';
+// Letterhead / contact / bank defaults follow the customer PI sheet the user supplied
+// (GXY采购PI-20261212-PI.xlsx) so every exported sheet matches it out of the box.
+const PI_COMPANY = '深圳市广信义电子有限公司';
 const PI_ADDRESS_LINES = [
-  'Address: Bldg 2, 5/F, Yufeng Industrial Area, Xitou New Village, Shangfen Community, Minzhi Str., Longhua District, Shenzhen, Guangdong, China',
-  'Sales: Rm 502, Bldg 3, Yufeng Industrial Area, Xitou New Village, Shangfen Community, Minzhi Street, Longhua District, Shenzhen &nbsp;|&nbsp; www.gxykit.com',
-  'Factory: Hongwei Industrial Park, No. 48 Baijia Road, Qingxi Town, Dongguan, Guangdong, China'
+  'Address：Bld2,5FIr, Yufeng Industrial Area,Xitou New Village,Shangfen Community, Minzhi Str.,Longhua District,Shenzhen, Guangdong,China',
+  '业务部：深圳市龙华区民治街道上芬社区西头新村宇丰工业区3号厂房502    http://www.gxykit.com',
+  '生产部：广东省东莞市清溪镇百家路48号鸿伟产业园'
+];
+const PI_SELLER = {
+  company: PI_COMPANY,
+  from: 'Jerry Zhang',
+  mobile: '+86 18029173969',
+  email: 'jerry@gxykit.com'
+};
+const PI_BANK = {
+  accountName: PI_COMPANY,
+  accountNumber: '0502100186486',
+  bankName: '平安银行深圳梅龙支行'
+};
+const PI_TERMS = [
+  ['Quotation Validity / 报价有效期',
+   'This quotation is valid for 10 days from the date of issuance. \uFF08\u672C\u62A5\u4EF7\u81EA\u7B7E\u53D1\u4E4B\u65E5\u8D77\u6709\u6548\u671F\u4E3A 10 \u5929\u3002\uFF09'],
+  ['Trade Term & Shipping / 贸易条款与运输',
+   'Freight Prepaid to Client\u2019s address. All shipping costs will be borne by the Seller. \uFF08\u6211\u65B9\u627F\u62C5\u81F3\u5BA2\u6237\u5730\u5740\u7684\u8FD0\u8D39\uFF0C\u8FD0\u8D39\u5DF2\u4ED8\u3002\uFF09'],
+  ['Payment Terms / 付款条款',
+   '100% Advance Payment is required prior to shipment. \uFF08\u9700\u5728\u53D1\u8D27\u524D\u652F\u4ED8 100% \u9884\u4ED8\u6B3E\u3002\uFF09'],
+  ['Lead Time / 交货期',
+   'Shipment will be effected within 2 working days upon receipt of full payment. \uFF08\u6536\u5230\u5168\u6B3E\u540E 2 \u4E2A\u5DE5\u4F5C\u65E5\u5185\u5B89\u6392\u53D1\u8D27\u3002\uFF09']
 ];
 
 // The PI sheet is a standalone document with its own print CSS, so the export matches the
@@ -4024,7 +4072,7 @@ function buildPIHTML() {
   let body = '';
   let seq = 0;
   groups.forEach(function (g) {
-    body += '<tr class="band"><td colspan="10">' + piEsc(PI_CATEGORY_LABEL[g.category] || g.category) + '</td></tr>';
+    body += '<tr class="band"><td colspan="9">' + piEsc(PI_CATEGORY_LABEL[g.category] || g.category) + '</td></tr>';
     g.rows.forEach(function (r) {
       const p = r.p, item = r.item;
       seq += 1;
@@ -4039,11 +4087,10 @@ function buildPIHTML() {
         : piEsc(p.type_en || p.category);
       body += '<tr>'
         + '<td class="c">' + seq + '</td>'
+        + '<td class="c">' + piEsc(p.type_en || p.category) + '</td>'
         + '<td class="c strong">' + piEsc(p.model) + '</td>'
         + '<td class="c"><img src="' + piEsc(base + webpSrc(p.image)) + '" alt=""></td>'
         + '<td class="spec-cell">' + specHTML + '</td>'
-        + '<td class="c">' + piEsc(p.type_en || p.category) + '</td>'
-        + '<td class="c">' + piEsc(p.color || '\u2014') + '</td>'
         + '<td class="r">' + (unit > 0 ? budget(unit) : 'TBA') + '</td>'
         + '<td class="c">' + piEsc(item.qty) + '</td>'
         + '<td class="r strong">' + (amount > 0 ? budget(amount) : 'TBA') + '</td>'
@@ -4053,7 +4100,7 @@ function buildPIHTML() {
   });
   const totals = '<table class="totals">'
     + '<tr><td class="k">Product Total Cost (' + piEsc(cur) + ')</td><td class="v">' + budget(total) + '</td></tr>'
-    + '<tr><td class="k">Amount Due (' + piEsc(cur) + ')</td><td class="v">' + budget(total) + '</td></tr>'
+    + '<tr><td class="k">Amount (' + piEsc(cur) + ')</td><td class="v">' + budget(total) + '</td></tr>'
     + '</table>';
   const rateNote = cur === 'USD'
     ? '<div class="rate">Exchange rate: 1 USD = ' + GLOBAL_RATE.toFixed(4) + ' RMB (' + piEsc(rateSourceLabel()) + ', locked ' + piEsc(rateStamp()) + ')</div>'
@@ -4063,14 +4110,14 @@ function buildPIHTML() {
     + '<br><b>Tel:</b> ' + piEsc(quoteCustomer.phone || '\u2014')
     + '<br><b>Email:</b> ' + piEsc(quoteCustomer.email || '\u2014')
     + '<br><b>Address:</b> <span class="fill"></span></div>';
-  const seller = '<div class="box"><b>Seller:</b> ' + PI_COMPANY
+  const seller = '<div class="box"><b>Seller:</b> ' + piEsc(PI_SELLER.company)
     + '<br><b>PI No.:</b> ' + piEsc(piNo)
-    + '<br><b>From:</b> Jerry Zhang &nbsp; <b>Mobile:</b> +86 180 2917 3969'
-    + '<br><b>Email:</b> jerry@gxykit.com &nbsp; <b>Date:</b> ' + piEsc(date) + '</div>';
-  const head = '<table class="main"><colgroup><col style="width:4%"><col style="width:9%"><col style="width:6%">'
-    + '<col style="width:33%"><col style="width:12%"><col style="width:7%"><col style="width:9%"><col style="width:6%"><col style="width:9%"><col style="width:5%"></colgroup>'
-    + '<thead><tr><th>NO.</th><th>Model</th><th>Picture</th><th>Product Parameter</th><th>Product Name</th>'
-    + '<th>Color</th><th>Unit Price<br>(' + piEsc(cur) + ')</th><th>Qty<br>(pcs)</th><th>Amount<br>(' + piEsc(cur) + ')</th><th>Remark</th></tr></thead>'
+    + '<br><b>From:</b> ' + piEsc(PI_SELLER.from) + ' &nbsp; <b>Mobile:</b> ' + piEsc(PI_SELLER.mobile)
+    + '<br><b>Email:</b> ' + piEsc(PI_SELLER.email) + ' &nbsp; <b>Date:</b> ' + piEsc(date) + '</div>';
+  const head = '<table class="main"><colgroup><col style="width:4.5%"><col style="width:13%"><col style="width:9%">'
+    + '<col style="width:6%"><col style="width:35%"><col style="width:9.5%"><col style="width:6%"><col style="width:9.5%"><col style="width:7%"></colgroup>'
+    + '<thead><tr><th>NO.</th><th>Product Name</th><th>Model</th><th>Picture</th><th>Product Parameter</th>'
+    + '<th>Unit Price<br>(' + piEsc(cur) + ')</th><th>Qty<br>(pcs)</th><th>Amount<br>(' + piEsc(cur) + ')</th><th>Remark</th></tr></thead>'
     + '<tbody>' + body + '</tbody></table>';
   const css = '@page{size:A4 landscape;margin:8mm}'
     + '*{box-sizing:border-box}'
@@ -4085,11 +4132,11 @@ function buildPIHTML() {
     + '.fill{display:inline-block;border-bottom:.5pt solid #999;width:150px}'
     + 'table.main{width:100%;border-collapse:collapse;table-layout:fixed}'
     + 'table.main th,table.main td{border:.6pt solid #999;padding:3px 4px;vertical-align:middle;font-size:8pt;word-wrap:break-word}'
-    + 'table.main th{background:#f0f0f0;font-weight:700;text-align:center}'
+    + 'table.main th{background:#fff;font-weight:700;text-align:center}'
     + 'table.main td.c{text-align:center}table.main td.r{text-align:right}table.main td.strong{font-weight:700}'
     + 'table.main td.small{font-size:7pt;color:#555}'
     + 'table.main td.spec-cell{padding:0}'
-    + 'tr.band td{background:#e4e4e4;font-weight:700;text-align:left;font-size:8pt}'
+    + 'tr.band td{background:#B5C6EA;font-weight:700;text-align:left;font-size:8pt}'
     + 'table.spec{width:100%;border-collapse:collapse}'
     + 'table.spec th{width:23%;text-align:left;font-weight:700;font-size:7.2pt;color:#444;background:#fafafa;border:0;border-right:.4pt solid #ddd;padding:2px 4px}'
     + 'table.spec td{font-size:7.2pt;border:0;padding:2px 4px;line-height:1.35;text-align:left}'
@@ -4115,16 +4162,13 @@ function buildPIHTML() {
     + totals
     + rateNote
     + '<div class="pay"><h4>PAYMENT INFORMATION</h4>'
-    + '<div><b>Account Name:</b> ' + PI_COMPANY + '</div>'
-    + '<div><b>Account Number:</b> 0502100186486</div>'
-    + '<div><b>Bank Name:</b> Ping An Bank, Shenzhen Meilong Sub-branch</div>'
+    + '<div><b>Account Name:</b> ' + piEsc(PI_BANK.accountName) + '</div>'
+    + '<div><b>Account Number:</b> ' + piEsc(PI_BANK.accountNumber) + '</div>'
+    + '<div><b>Bank Name:</b> ' + piEsc(PI_BANK.bankName) + '</div>'
     + '</div>'
     + '<div class="terms"><b>REMARKS</b><ol>'
-    + '<li>Validity: this quotation is valid for 10 days from the date of issuance.</li>'
-    + '<li>Trade term: freight prepaid to the buyer&rsquo;s address; shipping cost is borne by the seller.</li>'
-    + '<li>Payment: 100% advance payment required before shipment.</li>'
-    + '<li>Lead time: shipment within 2 working days after full payment is received.</li>'
-    + '<li>Prices are exclusive of tax.</li>'
+    + PI_TERMS.map(function (t) { return '<li><b>' + piEsc(t[0]) + ':</b> ' + piEsc(t[1]) + '</li>'; }).join('')
+    + '<li><b>Tax / 税费:</b> Prices are exclusive of tax. \uFF08\u4EF7\u683C\u672A\u7A0E\u3002\uFF09</li>'
     + '</ol></div>'
     + '<div class="sign"><span>Seller signature</span><span>Buyer signature</span></div>'
     + '</div>'
@@ -4218,29 +4262,235 @@ function copyQuoteText() {
   });
 }
 
-function exportQuoteCSV() {
-  let csv = '#,Model,Image URL,Description,Qty,Unit Price,Total\n';
-  let total = 0;
-  const currency = GLOBAL_CURRENCY;
-  quoteCart.forEach((item, idx) => {
-    const p = PRODUCTS.find(x => x.model === item.model);
-    if (!p) return;
-    const unitPrice = getQuoteUnitPrice(item);
-    const subtotal = unitPrice * item.qty;
-    total += subtotal;
-    const desc = (p.desc || '').replace(/\n/g, ' ').replace(/,/g, ';');
-    const imgUrl = (p.image || '').replace(/,/g, ';');
-    csv += (idx + 1) + ',"' + item.model + '","' + imgUrl + '","' + desc + '",' + item.qty + ',"' + (unitPrice > 0 ? currency + ' ' + unitPrice.toFixed(2) : '-') + '","' + (subtotal > 0 ? currency + ' ' + subtotal.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2}) : '-') + '"\n';
+// ExcelJS is only pulled in when the user actually exports, so the catalog page stays light.
+let excelJsPromise = null;
+function loadExcelJS() {
+  if (window.ExcelJS) return Promise.resolve(window.ExcelJS);
+  if (excelJsPromise) return excelJsPromise;
+  excelJsPromise = new Promise(function (resolve, reject) {
+    const s = document.createElement('script');
+    s.src = 'vendor/exceljs.min.js';
+    s.onload = function () { window.ExcelJS ? resolve(window.ExcelJS) : reject(new Error('ExcelJS unavailable')); };
+    s.onerror = function () { excelJsPromise = null; reject(new Error('ExcelJS failed to load')); };
+    document.head.appendChild(s);
   });
-  csv += '"","","","","","Total ' + currency + ':","' + currency + ' ' + total.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2}) + '"\n';
-  csv += '"","","","","","Exchange Rate:","1 USD = ' + GLOBAL_RATE.toFixed(4) + ' CNY (' + rateSourceLabel() + ', locked ' + rateStamp() + ')"\n';
-  csv += '"","","","","","","Note: Prices are in ' + currency + ', EXW Shenzhen. Valid for 30 days from quotation date. MOQ and lead time subject to confirmation."\n';
-  const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
-  const link = document.createElement('a');
-  link.href = URL.createObjectURL(blob);
-  link.download = quoteFileStem() + '.csv';
-  link.click();
-  showToast('CSV exported', 'success');
+  return excelJsPromise;
+}
+
+// Excel cannot hold webp, so each product photo is redrawn on a white canvas and handed to
+// the workbook as PNG.
+function piPictureBase64(url, w, h) {
+  return new Promise(function (resolve) {
+    const img = new Image();
+    img.onload = function () {
+      try {
+        const c = document.createElement('canvas');
+        c.width = w; c.height = h;
+        const ctx = c.getContext('2d');
+        ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, w, h);
+        const r = Math.min(w / img.naturalWidth, h / img.naturalHeight);
+        const dw = img.naturalWidth * r, dh = img.naturalHeight * r;
+        ctx.drawImage(img, (w - dw) / 2, (h - dh) / 2, dw, dh);
+        resolve(c.toDataURL('image/png').split(',')[1] || '');
+      } catch (e) { resolve(''); }
+    };
+    img.onerror = function () { resolve(''); };
+    img.src = url;
+  });
+}
+
+// Same sheet as the customer's PI workbook: letterhead, Invoice/Date line, Buyer + Seller
+// blocks, ten-column detail table with category bands, two total rows, bank block, remarks.
+function exportQuoteXLSX() {
+  if (quoteCart.length === 0) { showToast('Please add at least one product', 'warn'); return; }
+  updateQuoteCustomer();
+  freezeQuoteRate(false);
+  updateRateMeta();
+  const date = quoteCustomer.date || new Date().toISOString().slice(0, 10);
+  const cur = GLOBAL_CURRENCY;
+  const piNo = String(quoteCustomer.contract || '').trim() || ('PI-' + date.replace(/-/g, ''));
+  const base = location.origin + location.pathname.replace(/[^\/]*$/, '');
+  const groups = [];
+  quoteCart.forEach(function (item) {
+    const p = PRODUCTS.find(function (x) { return x.model === item.model; });
+    if (!p) return;
+    let g = groups.find(function (x) { return x.category === p.category; });
+    if (!g) { g = { category: p.category, rows: [] }; groups.push(g); }
+    g.rows.push({ p: p, item: item });
+  });
+  const flat = [];
+  groups.forEach(function (g) { g.rows.forEach(function (r) { flat.push(r); }); });
+  showToast('Building the PI workbook...', 'info');
+  loadExcelJS().then(function (ExcelJS) {
+    return Promise.all(flat.map(function (r) {
+      return piPictureBase64(base + webpSrc(r.p.image), 166, 120);
+    })).then(function (pics) {
+      const wb = new ExcelJS.Workbook();
+      wb.creator = PI_COMPANY;
+      const ws = wb.addWorksheet('PI');
+      ws.views = [{ showGridLines: false }];
+      const COLS = [5.9, 15.3, 14.9, 23, 38, 12.1, 11.7, 14, 13.8];
+      ws.columns = COLS.map(function (w) { return { width: w }; });
+      const FONT = '\u5FAE\u8F6F\u96C5\u9ED1';
+      const THIN = { style: 'thin', color: { argb: 'FF000000' } };
+      const MED = { style: 'medium', color: { argb: 'FF000000' } };
+      const BOX = { top: THIN, left: THIN, bottom: THIN, right: THIN };
+      const put = function (range, value, o) {
+        o = o || {};
+        const a = String(range).split(':');
+        const master = a[0];
+        const end = a[1] || a[0];
+        if (end !== master) ws.mergeCells(master + ':' + end);
+        const m = ws.getCell(master);
+        m.value = value;
+        const r0 = m.row, c0 = m.col;
+        const e = ws.getCell(end);
+        for (let r = r0; r <= e.row; r++) {
+          for (let c = c0; c <= e.col; c++) {
+            const cell = ws.getCell(r, c);
+            cell.font = { name: FONT, size: o.size || 11, bold: !!o.bold };
+            cell.alignment = { horizontal: o.h || 'left', vertical: o.v || 'middle', wrapText: o.wrap !== false };
+            cell.border = o.b || BOX;
+            if (o.fill) cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: o.fill } };
+            if (o.numFmt && r === r0 && c === c0) cell.numFmt = o.numFmt;
+          }
+        }
+        return m;
+      };
+      const height = function (row, pt) { ws.getRow(row).height = pt; };
+
+      put('A1:I1', PI_COMPANY, { size: 28, bold: true, h: 'center', b: { top: MED, left: MED, right: MED } });
+      height(1, 48);
+      put('A2:I2', PI_ADDRESS_LINES.join('\n'), { size: 11, bold: true, h: 'left', b: { left: MED, right: MED } });
+      height(2, 51);
+      put('A3:I3', 'Invoice', { size: 20, bold: true, h: 'center', b: { left: MED, right: MED } });
+      height(3, 35);
+      put('A4', 'Date', { bold: true, h: 'center', b: { left: MED } });
+      put('B4', date, { bold: true, h: 'center', b: {} });
+      height(4, 23.6);
+      put('A5:D5', 'Buyer:   ' + (quoteCustomer.company || '\u2014')
+        + '\nATTN:   ' + (quoteCustomer.name || '\u2014')
+        + '\nTel.:   ' + (quoteCustomer.phone || '\u2014')
+        + '\nEmail:   ' + (quoteCustomer.email || '\u2014')
+        + '\nAddress:   ', { size: 11, h: 'left', v: 'top' });
+      put('E5:I5', 'Seller: ' + PI_SELLER.company
+        + '\nPI No.: ' + piNo
+        + '\nFrom: ' + PI_SELLER.from
+        + '\nMobile: ' + PI_SELLER.mobile + '    Email: ' + PI_SELLER.email, { size: 11, h: 'left', v: 'top' });
+      height(5, 126);
+
+      const HEAD = [
+        ['A6', 'NO.'], ['B6', 'Product name'], ['C6', 'Product model'], ['D6', 'Picture'],
+        ['E6', 'Product Parameter'], ['F6', 'Unit Price (' + cur + ')'],
+        ['G6', 'Quantities\n(pcs)'], ['H6', 'Amount (' + cur + ')'], ['I6', 'Remark']
+      ];
+      HEAD.forEach(function (h) { put(h[0], h[1], { bold: true, h: 'center', v: 'center', size: 11, b: { top: MED, left: THIN, right: THIN, bottom: THIN } }); });
+      ws.getCell('A6').border = { top: MED, left: MED, right: THIN, bottom: THIN };
+      ws.getCell('I6').border = { top: MED, left: THIN, right: MED, bottom: THIN };
+      height(6, 39);
+
+      const money = function (n) { return n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); };
+      let row = 7;
+      let seq = 0;
+      let total = 0;
+      flat.forEach(function (entry, idx) {
+        if (idx === 0 || flat[idx - 1].p.category !== entry.p.category) {
+          put('A' + row + ':I' + row, PI_CATEGORY_LABEL[entry.p.category] || entry.p.category,
+            { bold: true, h: 'center', fill: 'FFB5C6EA' });
+          height(row, 31);
+          row += 1;
+        }
+        const p = entry.p, item = entry.item;
+        seq += 1;
+        const unit = getQuoteUnitPrice(item);
+        const amount = unit * item.qty;
+        total += amount;
+        const specs = specRows(p);
+        const specText = specs.length
+          ? specs.map(function (x) { return x[0] + ': ' + x[1]; }).join('\n')
+          : (p.type_en || p.category || '');
+        put('A' + row, seq, { h: 'center' });
+        put('B' + row, p.type_en || p.category || '', { size: 10, h: 'center' });
+        put('C' + row, p.model, { h: 'center', bold: true });
+        put('D' + row, '', { h: 'center' });
+        put('E' + row, specText, { size: 8, h: 'left', v: 'top' });
+        put('F' + row, unit > 0 ? unit : 'TBA', { h: 'right', numFmt: '#,##0.00' });
+        put('G' + row, item.qty, { h: 'center' });
+        put('H' + row, amount > 0 ? amount : 'TBA', { h: 'right', bold: true, numFmt: '#,##0.00' });
+        put('I' + row, 'Excl. tax', { size: 9, h: 'center' });
+        height(row, 90);
+        const b64 = pics[idx];
+        if (b64) {
+          const imgId = wb.addImage({ base64: b64, extension: 'png' });
+          // Anchored top-left -> bottom-right of the Picture cell so the photo always sits
+          // inside its own row, whatever renderer opens the file.
+          ws.addImage(imgId, {
+            tl: { col: 3, row: row - 1 },
+            br: { col: 4, row: row },
+            editAs: 'oneCell'
+          });
+        }
+        row += 1;
+      });
+
+      put('A' + row + ':G' + row, 'Product Total Cost', { bold: true, h: 'right', b: { top: THIN, bottom: THIN, left: MED, right: THIN } });
+      put('H' + row, total, { bold: true, h: 'center', numFmt: '#,##0.00' });
+      put('I' + row, '', { b: { top: THIN, bottom: THIN, left: THIN, right: MED } });
+      height(row, 24);
+      row += 1;
+      put('A' + row + ':G' + row, 'Amount (' + cur + ')', { bold: true, h: 'right', b: { top: THIN, bottom: THIN, left: MED, right: THIN } });
+      put('H' + row, total, { bold: true, h: 'center', numFmt: '#,##0.00' });
+      put('I' + row, '', { b: { top: THIN, bottom: THIN, left: THIN, right: MED } });
+      height(row, 21);
+      row += 1;
+      if (cur === 'USD') {
+        put('A' + row + ':I' + row, 'Exchange rate: 1 USD = ' + GLOBAL_RATE.toFixed(4) + ' RMB ('
+          + rateSourceLabel() + ', locked ' + rateStamp() + ')', { size: 9, h: 'right', b: {} });
+        height(row, 18);
+        row += 1;
+      }
+
+      put('A' + row + ':I' + row, 'Payment Information', { size: 14, bold: true, h: 'left', b: { top: MED, left: MED, right: MED } });
+      height(row, 24);
+      row += 1;
+      const payRows = [
+        ['Account Name', PI_BANK.accountName],
+        ['Account Number', PI_BANK.accountNumber],
+        ['Bank Name', PI_BANK.bankName]
+      ];
+      payRows.forEach(function (pr) {
+        put('A' + row + ':B' + row, pr[0], { size: 11, h: 'left' });
+        put('C' + row + ':I' + row, pr[1], { size: 11, h: 'left' });
+        height(row, 16.5);
+        row += 1;
+      });
+
+      const remarks = ['Remarks / \u5907\u6CE8'];
+      PI_TERMS.forEach(function (t, i) { remarks.push((i + 1) + '. ' + t[0] + '\uFF1A\n' + t[1]); });
+      remarks.push('5. Tax / \u7A0E\u8D39\uFF1APrices are exclusive of tax. \uFF08\u4EF7\u683C\u672A\u7A0E\u3002\uFF09');
+      if (cur === 'USD') {
+        remarks.push('Exchange rate\uFF1A1 USD = ' + GLOBAL_RATE.toFixed(4) + ' RMB (' + rateSourceLabel() + ', ' + rateStamp() + ')');
+      }
+      put('A' + row + ':I' + row, remarks.join('\n'), { size: 10, h: 'left', v: 'top' });
+      height(row, 186);
+
+      ws.pageSetup = { paperSize: 9, orientation: 'landscape', fitToPage: true, fitToWidth: 1, fitToHeight: 0, margins: { left: 0.3, right: 0.3, top: 0.3, bottom: 0.3, header: 0.2, footer: 0.2 } };
+      return wb.xlsx.writeBuffer();
+    });
+  }).then(function (buf) {
+    const blob = new Blob([buf], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+    const link = document.createElement('a');
+    const safe = String(piNo).replace(/[\\\/:*?"<>|]+/g, '-');
+    link.href = URL.createObjectURL(blob);
+    link.download = safe + '.xlsx';
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    setTimeout(function () { URL.revokeObjectURL(link.href); }, 5000);
+    showToast('PI workbook exported', 'success');
+  }).catch(function (e) {
+    showToast('Excel export failed: ' + (e && e.message ? e.message : e), 'error');
+  });
 }
 
 // Init quote system
@@ -4337,7 +4587,7 @@ init();
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
         Copy as Text
       </button>
-      <button class="quote-btn-export" onclick="exportQuoteCSV()">
+      <button class="quote-btn-export" onclick="exportQuoteXLSX()">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
         Export Excel
       </button>
