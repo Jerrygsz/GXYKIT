@@ -1945,6 +1945,21 @@ body {
   background: var(--bg-primary);
   border-color: var(--accent-blue);
 }
+/* Standard parameter slots in the quotation preview: same five labels, same order, every SKU,
+   so the preview reads like the PI sheet that gets printed. */
+.qd-spec {
+  color: var(--text-secondary);
+  font-size: 0.76rem;
+  line-height: 1.55;
+}
+.qd-spec .qd-k {
+  display: inline-block;
+  min-width: 62px;
+  opacity: 0.72;
+}
+.qd-spec .qd-v {
+  color: var(--text-primary);
+}
 .quote-preview-total {
   text-align: right;
   font-size: 1.1rem; font-weight: 700;
@@ -3948,15 +3963,177 @@ function printQuotePDF() {
   updateQuoteCustomer();
   freezeQuoteRate(false);
   updateRateMeta();
-  document.getElementById('quotePreviewBody').innerHTML = generateQuoteHTML();
-  // the print dialog takes its default file name from the document title
-  const prevTitle = document.title;
-  document.title = quoteFileStem();
+  const win = window.open('', '_blank');
+  if (!win) { showToast('Allow pop-ups to open the PI sheet', 'warn'); return; }
+  win.document.open();
+  win.document.write(buildPIHTML());
+  win.document.close();
   showToast('Pick "Save as PDF" in the print dialog', 'info');
-  setTimeout(function() {
-    window.print();
-    setTimeout(function() { document.title = prevTitle; }, 1000);
-  }, 150);
+}
+
+function piEsc(v) {
+  return String(v === null || v === undefined ? '' : v)
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+
+// One standard set of parameter slots, in a fixed order, for every SKU. Empty slots are
+// dropped rather than shown as a dash, so the parameter column never turns into a data dump.
+function specRows(p) {
+  const rows = [];
+  const add = function (label, value) {
+    const v = String(value === null || value === undefined ? '' : value).replace(/\s+/g, ' ').trim();
+    if (v) rows.push([label, v]);
+  };
+  add('Bluetooth', p.bt);
+  add('Power', p.power);
+  add('Input', p.input_v);
+  add('Output', p.ports);
+  add('Cable', p.cable);
+  return rows;
+}
+
+const PI_CATEGORY_LABEL = {
+  'Car Charger': 'Car Chargers',
+  'Car Bluetooth MP3': 'Car Bluetooth MP3',
+  'Bluetooth Receiver': 'Bluetooth Receivers'
+};
+const PI_COMPANY = 'Shenzhen GXY Electronic Co., Ltd.';
+const PI_ADDRESS_LINES = [
+  'Address: Bldg 2, 5/F, Yufeng Industrial Area, Xitou New Village, Shangfen Community, Minzhi Str., Longhua District, Shenzhen, Guangdong, China',
+  'Sales: Rm 502, Bldg 3, Yufeng Industrial Area, Xitou New Village, Shangfen Community, Minzhi Street, Longhua District, Shenzhen &nbsp;|&nbsp; www.gxykit.com',
+  'Factory: Hongwei Industrial Park, No. 48 Baijia Road, Qingxi Town, Dongguan, Guangdong, China'
+];
+
+// The PI sheet is a standalone document with its own print CSS, so the export matches the
+// customer's proforma-invoice template instead of inheriting the catalog's screen styles.
+function buildPIHTML() {
+  const date = quoteCustomer.date || new Date().toISOString().slice(0, 10);
+  const cur = GLOBAL_CURRENCY;
+  const piNo = String(quoteCustomer.contract || '').trim() || ('PI-' + date.replace(/-/g, ''));
+  const budget = function (n) { return n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); };
+  const base = location.origin + location.pathname.replace(/[^\/]*$/, '');
+  const groups = [];
+  let total = 0;
+  quoteCart.forEach(function (item) {
+    const p = PRODUCTS.find(function (x) { return x.model === item.model; });
+    if (!p) return;
+    let g = groups.find(function (x) { return x.category === p.category; });
+    if (!g) { g = { category: p.category, rows: [] }; groups.push(g); }
+    g.rows.push({ p: p, item: item });
+  });
+  let body = '';
+  let seq = 0;
+  groups.forEach(function (g) {
+    body += '<tr class="band"><td colspan="10">' + piEsc(PI_CATEGORY_LABEL[g.category] || g.category) + '</td></tr>';
+    g.rows.forEach(function (r) {
+      const p = r.p, item = r.item;
+      seq += 1;
+      const unit = getQuoteUnitPrice(item);
+      const amount = unit * item.qty;
+      total += amount;
+      const rows = specRows(p);
+      const specHTML = rows.length
+        ? '<table class="spec">' + rows.map(function (x) {
+            return '<tr><th>' + piEsc(x[0]) + '</th><td>' + piEsc(x[1]) + '</td></tr>';
+          }).join('') + '</table>'
+        : piEsc(p.type_en || p.category);
+      body += '<tr>'
+        + '<td class="c">' + seq + '</td>'
+        + '<td class="c strong">' + piEsc(p.model) + '</td>'
+        + '<td class="c"><img src="' + piEsc(base + webpSrc(p.image)) + '" alt=""></td>'
+        + '<td class="spec-cell">' + specHTML + '</td>'
+        + '<td class="c">' + piEsc(p.type_en || p.category) + '</td>'
+        + '<td class="c">' + piEsc(p.color || '\u2014') + '</td>'
+        + '<td class="r">' + (unit > 0 ? budget(unit) : 'TBA') + '</td>'
+        + '<td class="c">' + piEsc(item.qty) + '</td>'
+        + '<td class="r strong">' + (amount > 0 ? budget(amount) : 'TBA') + '</td>'
+        + '<td class="c small">Excl. tax</td>'
+        + '</tr>';
+    });
+  });
+  const totals = '<table class="totals">'
+    + '<tr><td class="k">Product Total Cost (' + piEsc(cur) + ')</td><td class="v">' + budget(total) + '</td></tr>'
+    + '<tr><td class="k">Amount Due (' + piEsc(cur) + ')</td><td class="v">' + budget(total) + '</td></tr>'
+    + '</table>';
+  const rateNote = cur === 'USD'
+    ? '<div class="rate">Exchange rate: 1 USD = ' + GLOBAL_RATE.toFixed(4) + ' RMB (' + piEsc(rateSourceLabel()) + ', locked ' + piEsc(rateStamp()) + ')</div>'
+    : '';
+  const buyer = '<div class="box"><b>Buyer:</b> ' + piEsc(quoteCustomer.company || '\u2014')
+    + '<br><b>ATTN:</b> ' + piEsc(quoteCustomer.name || '\u2014')
+    + '<br><b>Tel:</b> ' + piEsc(quoteCustomer.phone || '\u2014')
+    + '<br><b>Email:</b> ' + piEsc(quoteCustomer.email || '\u2014')
+    + '<br><b>Address:</b> <span class="fill"></span></div>';
+  const seller = '<div class="box"><b>Seller:</b> ' + PI_COMPANY
+    + '<br><b>PI No.:</b> ' + piEsc(piNo)
+    + '<br><b>From:</b> Jerry Zhang &nbsp; <b>Mobile:</b> +86 180 2917 3969'
+    + '<br><b>Email:</b> jerry@gxykit.com &nbsp; <b>Date:</b> ' + piEsc(date) + '</div>';
+  const head = '<table class="main"><colgroup><col style="width:4%"><col style="width:9%"><col style="width:6%">'
+    + '<col style="width:33%"><col style="width:12%"><col style="width:7%"><col style="width:9%"><col style="width:6%"><col style="width:9%"><col style="width:5%"></colgroup>'
+    + '<thead><tr><th>NO.</th><th>Model</th><th>Picture</th><th>Product Parameter</th><th>Product Name</th>'
+    + '<th>Color</th><th>Unit Price<br>(' + piEsc(cur) + ')</th><th>Qty<br>(pcs)</th><th>Amount<br>(' + piEsc(cur) + ')</th><th>Remark</th></tr></thead>'
+    + '<tbody>' + body + '</tbody></table>';
+  const css = '@page{size:A4 landscape;margin:8mm}'
+    + '*{box-sizing:border-box}'
+    + 'body{margin:0;color:#111;font:9pt/1.4 "Segoe UI",Arial,"Microsoft YaHei",sans-serif}'
+    + '.head{text-align:center;border-bottom:1.5pt solid #111;padding-bottom:4px}'
+    + '.co{font-size:17pt;font-weight:700;letter-spacing:.3px}'
+    + '.addr{font-size:7.4pt;color:#333;line-height:1.45;margin-top:3px}'
+    + '.title{text-align:center;font-size:13pt;font-weight:700;letter-spacing:3px;margin:7px 0 6px}'
+    + '.parties{width:100%;border-collapse:collapse;margin-bottom:6px}'
+    + '.parties td{vertical-align:top;width:50%;padding-right:8px}'
+    + '.box{border:.6pt solid #b3b3b3;padding:5px 7px;font-size:8.2pt;line-height:1.55;min-height:52px}'
+    + '.fill{display:inline-block;border-bottom:.5pt solid #999;width:150px}'
+    + 'table.main{width:100%;border-collapse:collapse;table-layout:fixed}'
+    + 'table.main th,table.main td{border:.6pt solid #999;padding:3px 4px;vertical-align:middle;font-size:8pt;word-wrap:break-word}'
+    + 'table.main th{background:#f0f0f0;font-weight:700;text-align:center}'
+    + 'table.main td.c{text-align:center}table.main td.r{text-align:right}table.main td.strong{font-weight:700}'
+    + 'table.main td.small{font-size:7pt;color:#555}'
+    + 'table.main td.spec-cell{padding:0}'
+    + 'tr.band td{background:#e4e4e4;font-weight:700;text-align:left;font-size:8pt}'
+    + 'table.spec{width:100%;border-collapse:collapse}'
+    + 'table.spec th{width:23%;text-align:left;font-weight:700;font-size:7.2pt;color:#444;background:#fafafa;border:0;border-right:.4pt solid #ddd;padding:2px 4px}'
+    + 'table.spec td{font-size:7.2pt;border:0;padding:2px 4px;line-height:1.35;text-align:left}'
+    + 'img{width:44px;height:44px;object-fit:contain;display:block;margin:0 auto}'
+    + '.totals{width:100%;border-collapse:collapse;margin-top:-1px}'
+    + '.totals td{border:.6pt solid #999;padding:3px 6px;font-size:8.2pt}'
+    + '.totals .k{text-align:right;font-weight:700;width:82%}.totals .v{text-align:right;font-weight:700;width:18%}'
+    + '.rate{font-size:7.2pt;color:#555;text-align:right;padding:3px 0}'
+    + '.pay{border:.6pt solid #999;padding:6px 8px;font-size:8pt;line-height:1.6;margin-top:8px}'
+    + '.pay h4{margin:0 0 3px;font-size:8.6pt;letter-spacing:.5px}'
+    + '.terms{font-size:7.4pt;line-height:1.6;margin-top:8px}'
+    + '.terms b{font-size:7.8pt}'
+    + '.terms ol{margin:2px 0 0 16px;padding:0}'
+    + '.sign{display:flex;justify-content:space-between;font-size:8pt;margin-top:14px}'
+    + '.sign span{border-top:.5pt solid #999;padding-top:3px;width:170px;text-align:center}'
+    + '@media print{.sheet{page-break-inside:auto}tr{page-break-inside:avoid}}';
+  const doc = '<!DOCTYPE html><html><head><meta charset="utf-8"><title>' + piEsc(piNo) + '</title>'
+    + '<style>' + css + '</style></head><body><div class="sheet">'
+    + '<div class="head"><div class="co">' + PI_COMPANY + '</div><div class="addr">' + PI_ADDRESS_LINES.join('<br>') + '</div></div>'
+    + '<div class="title">PROFORMA INVOICE</div>'
+    + '<table class="parties"><tr><td>' + buyer + '</td><td>' + seller + '</td></tr></table>'
+    + head
+    + totals
+    + rateNote
+    + '<div class="pay"><h4>PAYMENT INFORMATION</h4>'
+    + '<div><b>Account Name:</b> ' + PI_COMPANY + '</div>'
+    + '<div><b>Account Number:</b> 0502100186486</div>'
+    + '<div><b>Bank Name:</b> Ping An Bank, Shenzhen Meilong Sub-branch</div>'
+    + '</div>'
+    + '<div class="terms"><b>REMARKS</b><ol>'
+    + '<li>Validity: this quotation is valid for 10 days from the date of issuance.</li>'
+    + '<li>Trade term: freight prepaid to the buyer&rsquo;s address; shipping cost is borne by the seller.</li>'
+    + '<li>Payment: 100% advance payment required before shipment.</li>'
+    + '<li>Lead time: shipment within 2 working days after full payment is received.</li>'
+    + '<li>Prices are exclusive of tax.</li>'
+    + '</ol></div>'
+    + '<div class="sign"><span>Seller signature</span><span>Buyer signature</span></div>'
+    + '</div>'
+    + '<script>window.onload=function(){var im=document.images,n=im.length,c=0,done=false;'
+    + 'function go(){if(done)return;done=true;setTimeout(function(){window.print()},300)}'
+    + 'function t(){if(++c>=n)go()}'
+    + 'if(!n){go()}else{for(var k=0;k<n;k++){if(im[k].complete){t()}else{im[k].onload=t;im[k].onerror=t}}}}'
+    + '<\/script></body></html>';
+  return doc;
 }
 
 function generateQuoteHTML() {
@@ -3970,10 +4147,16 @@ function generateQuoteHTML() {
     const unitPrice = getQuoteUnitPrice(item);
     const subtotal = unitPrice * item.qty;
     total += subtotal;
-    const descFull = (p.desc || '').replace(/\n/g, '<br>');
+const specHTML = (function () {
+      const rows = specRows(p);
+      if (!rows.length) return piEsc(p.type_en || p.category || '');
+      return '<div class="qd-spec">' + rows.map(function (r) {
+        return '<div><span class="qd-k">' + piEsc(r[0]) + '</span><span class="qd-v">' + piEsc(r[1]) + '</span></div>';
+      }).join('') + '</div>';
+    })();
     const imgCell = '<img src="' + webpSrc(p.image, true) + '" alt="' + item.model + '" style="width:48px;height:48px;object-fit:contain;border-radius:6px;background:var(--bg-secondary)">';
     const currencyLabel = currency;
-    rows += '<tr><td>' + (idx + 1) + '</td><td>' + imgCell + '</td><td>' + item.model + '</td><td>' + descFull + '</td><td>' + item.qty + '</td><td>' + currencyLabel + ' ' + (unitPrice > 0 ? unitPrice.toFixed(2) : '-') + '</td><td>' + currencyLabel + ' ' + (subtotal > 0 ? subtotal.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2}) : '-') + '</td></tr>';
+    rows += '<tr><td>' + (idx + 1) + '</td><td>' + imgCell + '</td><td>' + item.model + '</td><td>' + specHTML + '</td><td>' + item.qty + '</td><td>' + currencyLabel + ' ' + (unitPrice > 0 ? unitPrice.toFixed(2) : '-') + '</td><td>' + currencyLabel + ' ' + (subtotal > 0 ? subtotal.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2}) : '-') + '</td></tr>';
   });
   const rateInfo = '<div style="font-size:0.75rem;color:var(--text-secondary);margin-top:8px">Exchange Rate: 1 USD = ' + GLOBAL_RATE.toFixed(4) + ' CNY (' + rateSourceLabel() + ', locked ' + rateStamp() + ')</div>';
   const totalText = currency + ' ' + total.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2});
