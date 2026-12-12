@@ -1,4 +1,4 @@
-const DATA_VERSION = '2026-12-12-2102';
+const DATA_VERSION = '2026-12-12-2212';
 const PRODUCTS = [
   {
     "model": "G13",
@@ -723,7 +723,8 @@ const PRODUCTS = [
     "box_dim": "",
     "carton_dim": "",
     "qty_carton": "",
-    "year": ""
+    "year": "",
+    "type_en": "Multi-Device Car Charger"
   },
   {
     "model": "GC15",
@@ -965,7 +966,8 @@ const PRODUCTS = [
     "box_dim": "",
     "carton_dim": "",
     "qty_carton": "",
-    "year": ""
+    "year": "",
+    "type_en": "Retractable Car Charger"
   },
   {
     "model": "ZNB02",
@@ -1171,7 +1173,7 @@ const PRODUCTS = [
     "type_en": "Bluetooth Receiver",
     "image": "images/GR08.jpg",
     "bt": "BT 6.0",
-    "chip": "JieLi (杰理)",
+    "chip": "JieLi",
     "features": "Multi-point",
     "signal": "10M",
     "dim": "70 x 21 x 128 mm",
@@ -1198,7 +1200,7 @@ const PRODUCTS = [
     "type_en": "BT Audio RX/TX 2-in-1",
     "image": "images/GR11-alt.jpg",
     "bt": "BT 5.4",
-    "chip": "JieLi (杰理)",
+    "chip": "JieLi",
     "ports": "Type-C",
     "features": "Stereo, Multi-point, Noise Reduction, Aluminum Body, Metal Body",
     "battery": "250mAh",
@@ -1264,7 +1266,7 @@ const PRODUCTS = [
     "type_en": "Bluetooth Transceiver",
     "image": "images/GR15.jpg",
     "bt": "BT 5.4",
-    "chip": "Qualcomm (高通)",
+    "chip": "Qualcomm",
     "ports": "3.5mm AUX, Optical",
     "battery": "450mAh",
     "signal": "10 m",
@@ -1358,7 +1360,8 @@ const PRODUCTS = [
     "box_dim": "",
     "carton_dim": "",
     "qty_carton": "",
-    "year": ""
+    "year": "",
+    "type_en": "Bluetooth Receiver"
   },
   {
     "model": "GZ01",

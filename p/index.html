@@ -2064,7 +2064,7 @@ details.quote-customer { display: block; padding: 0; }
   .quote-customer-fields { gap: 8px; padding: 0 16px 12px; max-height: 46vh; }
 }
 
-/* Mobile compact quote panel (v31) - 放在默认样式之后，确保覆盖生效 */
+/* Mobile compact quote panel (v31) - kept after the base rules so the overrides win */
 @media (max-width: 480px) {
   .quote-panel-header { padding: 12px 16px 10px; }
   .quote-panel-title { font-size: 1rem; }
@@ -2245,8 +2245,8 @@ details.quote-customer { display: block; padding: 0; }
   <div class="modal-close" onclick="closeModal()">&times;</div>
   <div id="modalContent"></div>
   <div class="modal-footer">
-    <button class="mf-btn mf-btn-close" onclick="closeModal()">关闭</button>
-    <button class="mf-btn mf-btn-quote" id="modalQuoteBtn" onclick="toggleQuoteFromModal()">加入报价单</button>
+<button class="mf-btn mf-btn-close" onclick="closeModal()">Close</button>
+    <button class="mf-btn mf-btn-quote" id="modalQuoteBtn" onclick="toggleQuoteFromModal()">Add to Quote</button>
   </div>
 </div>
 
@@ -3533,7 +3533,7 @@ function getQuoteUnitPrice(item) {
       const pr = parseFloat(item.priceRMB);
       if (!isNaN(pr) && pr >= 0) return pr;
     }
-    // 兼容旧数据 customPrice
+    // rows saved earlier may still carry customPrice
     if (item.customPrice !== null && item.customPrice !== undefined && String(item.customPrice).trim() !== '') {
       const cp = parseFloat(item.customPrice);
       if (!isNaN(cp) && cp >= 0) return cp;
@@ -3991,7 +3991,7 @@ function generateQuoteHTML() {
 }
 
 function safeCutDesc(s, n) {
-  // 截断时避免把 <br> 或 HTML 实体切半
+  // cut on a safe boundary so a <br> or an HTML entity is never split
   let t = s.slice(0, n);
   const lastBreak = t.lastIndexOf('\n');
   if (lastBreak > n - 12) t = t.slice(0, lastBreak);
