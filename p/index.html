@@ -4119,7 +4119,31 @@ function buildPIHTML() {
     + '<thead><tr><th>NO.</th><th>Product Name</th><th>Model</th><th>Picture</th><th>Product Parameter</th>'
     + '<th>Unit Price<br>(' + piEsc(cur) + ')</th><th>Qty<br>(pcs)</th><th>Amount<br>(' + piEsc(cur) + ')</th><th>Remark</th></tr></thead>'
     + '<tbody>' + body + '</tbody></table>';
-  const css = '@page{size:A4 landscape;margin:8mm}'
+  // Phone print spoolers ignore a landscape @page size: they keep A4 portrait, so the sheet is
+  // paginated at 210mm height but drawn on 297mm paper, wasting the bottom third and pushing
+  // the remarks onto page 2. Portrait paper gets a portrait sheet plus tighter type instead.
+  const compactPrint = !!(window.screen && window.screen.width && window.screen.width <= 900);
+  const pageRule = compactPrint ? '@page{size:A4;margin:6mm}' : '@page{size:A4 landscape;margin:8mm}';
+  const COMPACT_CSS = compactPrint ? ''
+    + 'body{font-size:7.2pt}'
+    + '.co{font-size:14pt}'
+    + '.addr{font-size:6.2pt;line-height:1.35}'
+    + '.title{font-size:10pt;letter-spacing:2px;margin:5px 0 4px}'
+    + '.box{font-size:7pt;line-height:1.4;min-height:0;padding:4px 6px}'
+    + 'table.main th,table.main td{font-size:6.6pt;padding:2px 3px}'
+    + 'table.spec th,table.spec td{font-size:5.8pt;padding:1px 3px;line-height:1.25}'
+    + 'tr.band td{font-size:6.6pt}'
+    + 'img{width:30px;height:30px}'
+    + '.totals td{font-size:6.8pt;padding:2px 5px}'
+    + '.rate{font-size:6pt}'
+    + '.pay{font-size:6.8pt;line-height:1.45;padding:4px 6px;margin-top:5px}'
+    + '.pay h4{font-size:7.2pt;margin:0 0 2px}'
+    + '.terms{font-size:6.2pt;line-height:1.45;margin-top:5px}'
+    + '.terms b{font-size:6.4pt}'
+    + '.sign{font-size:6.6pt;margin-top:8px}'
+    + '.sign span{width:40%;padding-top:2px}'
+    : '';
+  const css = pageRule
     + '*{box-sizing:border-box}'
     + 'body{margin:0;color:#111;font:9pt/1.4 "Segoe UI",Arial,"Microsoft YaHei",sans-serif}'
     + '.head{text-align:center;border-bottom:1.5pt solid #111;padding-bottom:4px}'
@@ -4152,7 +4176,8 @@ function buildPIHTML() {
     + '.terms ol{margin:2px 0 0 16px;padding:0}'
     + '.sign{display:flex;justify-content:space-between;font-size:8pt;margin-top:14px}'
     + '.sign span{border-top:.5pt solid #999;padding-top:3px;width:170px;text-align:center}'
-    + '@media print{.sheet{page-break-inside:auto}tr{page-break-inside:avoid}}';
+    + '@media print{.sheet{page-break-inside:auto}tr{page-break-inside:avoid}'
+    + COMPACT_CSS;
   const doc = '<!DOCTYPE html><html><head><meta charset="utf-8"><title>' + piEsc(piNo) + '</title>'
     + '<style>' + css + '</style></head><body><div class="sheet">'
     + '<div class="head"><div class="co">' + PI_COMPANY + '</div><div class="addr">' + PI_ADDRESS_LINES.join('<br>') + '</div></div>'
@@ -4173,7 +4198,10 @@ function buildPIHTML() {
     + '<div class="sign"><span>Seller signature</span><span>Buyer signature</span></div>'
     + '</div>'
     + '<script>window.onload=function(){var im=document.images,n=im.length,c=0,done=false;'
-    + 'function go(){if(done)return;done=true;setTimeout(function(){window.print()},300)}'
+    + 'var PW=' + (compactPrint ? 748 : 1077) + ',PH=' + (compactPrint ? 1077 : 748) + ';'
+    + 'function fit(){var s=document.querySelector(".sheet");if(!s)return;'
+    + 's.style.width=PW+"px";var need=s.scrollHeight;if(need>PH){s.style.zoom=(PH-30)/need}}'
+    + 'function go(){if(done)return;done=true;fit();setTimeout(function(){window.print()},300)}'
     + 'function t(){if(++c>=n)go()}'
     + 'if(!n){go()}else{for(var k=0;k<n;k++){if(im[k].complete){t()}else{im[k].onload=t;im[k].onerror=t}}}}'
     + '<\/script></body></html>';
