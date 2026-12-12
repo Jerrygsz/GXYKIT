@@ -1,4 +1,4 @@
-const DATA_VERSION = '2026-12-12-1647';
+const DATA_VERSION = '2026-12-12-2035';
 const PRODUCTS = [
   {
     "model": "G13",
@@ -2169,14 +2169,14 @@ const PRODUCTS = [
     "dim": "",
     "fm": "",
     "selling": "⚡ 200W AC Output - 220V~ 50Hz, runs laptops, cameras, fans and lighting\n🔌 2x AC socket + USB-A / USB-C shared 3.1A, plus a 36W USB-C2 fast charge port\n🛡️ Dynamic power display and cooling fan - short, overload and overheat protection",
-    "desc": "Product Name: GC32 200W Power Inverter\nInput: 12V DC 25A Max (12V vehicles only, not 24V)\nAC Output: 220V~ 0.9A, 200W Max, 50Hz\nUSB-A + USB-C: 15V DC 3.1A (shared output)\nUSB-C2 (PD fast charge): 5V/9V/12V 3.0A, 36W Max\nCable Length: 50cm\nDisplay: Dynamic output power display\nCooling: Built-in fan\nProtection: Short circuit / overload / overheat\nCertification: FCC, CE, RoHS\nPackage Size: 20 x 10 x 20 cm\nGross Weight: 0.41 kg",
+    "desc": "Product Name: GC32 200W Power Inverter\nInput: 12V DC 25A Max (12V vehicles only, not 24V)\nAC Output: 220V~ 0.9A, 200W Max, 50Hz\nUSB-A + USB-C: 15V DC 3.1A (shared output)\nUSB-C2 (PD fast charge): 5V/9V/12V 3.0A, 36W Max\nCable Length: 50cm\nDisplay: Dynamic output power display\nCooling: Built-in fan\nProtection: Short circuit / overload / overheat\nCertification: FCC, CE, RoHS\nGross Weight: 0.41 kg",
     "proto": "",
     "carton_gw": "",
     "product_dim": "",
-    "box_dim": "20 x 10 x 20 cm",
+    "box_dim": "",
     "carton_dim": "",
     "qty_carton": "",
-    "year": "",
+    "year": "2026",
     "chip": "",
     "screen": "Dynamic power display (live output power)",
     "input_v": "12V DC 25A Max (12V only, not 24V)",
@@ -2191,10 +2191,10 @@ const PRODUCTS = [
     "product_nw": "",
     "weight": "",
     "box_gw": "0.41 kg",
-    "p_sample": 85,
-    "p_500": 80,
-    "p_2000": "",
-    "p_5000": "",
+    "p_sample": "85",
+    "p_500": "82",
+    "p_2000": "81",
+    "p_5000": "80",
     "image2": "",
     "image3": "",
     "acc": ""
