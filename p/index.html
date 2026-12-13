@@ -4138,6 +4138,7 @@ function buildPIHTML() {
     + '.rate{font-size:6pt}'
     + '.pay{font-size:6.8pt;line-height:1.45;padding:4px 6px;margin-top:5px}'
     + '.pay h4{font-size:7.2pt;margin:0 0 2px}'
+    + '.qrs img{width:50px}'
     + '.terms{font-size:6.2pt;line-height:1.45;margin-top:5px}'
     + '.terms b{font-size:6.4pt}'
     + '.sign{font-size:6.6pt;margin-top:8px}'
@@ -4171,6 +4172,12 @@ function buildPIHTML() {
     + '.rate{font-size:7.2pt;color:#555;text-align:right;padding:3px 0}'
     + '.pay{border:.6pt solid #999;padding:6px 8px;font-size:8pt;line-height:1.6;margin-top:8px}'
     + '.pay h4{margin:0 0 3px;font-size:8.6pt;letter-spacing:.5px}'
+    + '.pay-flex{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}'
+    + '.pay-rows{flex:1;min-width:0}'
+    + '.qrs{display:flex;gap:8px}'
+    + '.qrs figure{margin:0;text-align:center}'
+    + '.qrs img{display:block;width:60px;height:auto;margin:0 auto 2px}'
+    + '.qrs figcaption{font-size:6pt;line-height:1.2;color:#333}'
     + '.terms{font-size:7.4pt;line-height:1.6;margin-top:8px}'
     + '.terms b{font-size:7.8pt}'
     + '.terms ol{margin:2px 0 0 16px;padding:0}'
@@ -4187,10 +4194,15 @@ function buildPIHTML() {
     + totals
     + rateNote
     + '<div class="pay"><h4>PAYMENT INFORMATION</h4>'
+    + '<div class="pay-flex"><div class="pay-rows">'
     + '<div><b>Account Name:</b> ' + piEsc(PI_BANK.accountName) + '</div>'
     + '<div><b>Account Number:</b> ' + piEsc(PI_BANK.accountNumber) + '</div>'
     + '<div><b>Bank Name:</b> ' + piEsc(PI_BANK.bankName) + '</div>'
     + '</div>'
+    + '<div class="qrs">'
+    + '<figure><img src="' + base + 'images/qr/wechat-pay.png" alt="WeChat Pay QR"><figcaption>WeChat Pay 微信</figcaption></figure>'
+    + '<figure><img src="' + base + 'images/qr/alipay.png" alt="Alipay QR"><figcaption>Alipay 支付宝</figcaption></figure>'
+    + '</div></div></div>'
     + '<div class="terms"><b>REMARKS</b><ol>'
     + PI_TERMS.map(function (t) { return '<li><b>' + piEsc(t[0]) + ':</b> ' + piEsc(t[1]) + '</li>'; }).join('')
     + '<li><b>Tax / 税费:</b> Prices are exclusive of tax. \uFF08\u4EF7\u683C\u672A\u7A0E\u3002\uFF09</li>'
@@ -4352,7 +4364,13 @@ function exportQuoteXLSX() {
   loadExcelJS().then(function (ExcelJS) {
     return Promise.all(flat.map(function (r) {
       return piPictureBase64(base + webpSrc(r.p.image), 166, 120);
-    })).then(function (pics) {
+    }).concat([
+      piPictureBase64(base + 'images/qr/wechat-pay.png', 109, 128),
+      piPictureBase64(base + 'images/qr/alipay.png', 166, 128)
+    ])).then(function (all) {
+      const pics = all.slice(0, flat.length);
+      const qrWechat = all[flat.length];
+      const qrAlipay = all[flat.length + 1];
       const wb = new ExcelJS.Workbook();
       wb.creator = PI_COMPANY;
       const ws = wb.addWorksheet('PI');
@@ -4492,6 +4510,22 @@ function exportQuoteXLSX() {
         height(row, 16.5);
         row += 1;
       });
+
+      // The two payment QR codes from the customer PI sheet, side by side with a note.
+      put('A' + row + ':B' + row, 'Scan to pay', { bold: true, h: 'right' });
+      put('C' + row, '', { h: 'center' });
+      put('D' + row, '', { h: 'center' });
+      put('E' + row + ':I' + row, 'WeChat Pay / Alipay\nPlease quote the PI No. in the payment remark.\n收款码：微信支付 / 支付宝，付款时请备注 PI 号。', { size: 9, h: 'left' });
+      height(row, 96);
+      if (qrWechat) {
+        const qrId1 = wb.addImage({ base64: qrWechat, extension: 'png' });
+        ws.addImage(qrId1, { tl: { col: 2, row: row - 1 }, br: { col: 3, row: row }, editAs: 'oneCell' });
+      }
+      if (qrAlipay) {
+        const qrId2 = wb.addImage({ base64: qrAlipay, extension: 'png' });
+        ws.addImage(qrId2, { tl: { col: 3, row: row - 1 }, br: { col: 4, row: row }, editAs: 'oneCell' });
+      }
+      row += 1;
 
       const remarks = ['Remarks / \u5907\u6CE8'];
       PI_TERMS.forEach(function (t, i) { remarks.push((i + 1) + '. ' + t[0] + '\uFF1A\n' + t[1]); });
