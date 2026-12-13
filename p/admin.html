@@ -262,6 +262,20 @@ body { font-family: var(--font); background: var(--bg); color: var(--text); min-
 .toast-danger { background: var(--danger); }
 
 /* ===== Quote Page ===== */
+.qr-panel { margin: 0 0 14px; border: 1px solid rgba(0,0,0,0.08); border-radius: 12px; background: #fff; padding: 0 14px; }
+.qr-panel-head { display: flex; align-items: baseline; gap: 10px; padding: 12px 0; cursor: pointer; list-style: none; }
+.qr-panel-head::-webkit-details-marker { display: none; }
+.qr-panel-title { font-size: 0.95rem; font-weight: 600; }
+.qr-panel-hint { font-size: 0.8rem; color: var(--text-sec); }
+.qr-cards { display: flex; gap: 16px; flex-wrap: wrap; padding-bottom: 14px; }
+.qr-card { width: 196px; border: 1px solid rgba(0,0,0,0.08); border-radius: 10px; background: #fafafa; padding: 10px; }
+.qr-card-head { display: flex; justify-content: space-between; align-items: center; font-size: 0.85rem; font-weight: 600; margin-bottom: 8px; }
+.qr-state { font-weight: 400; font-size: 0.72rem; color: var(--text-sec); }
+.qr-thumb { width: 100%; height: 152px; object-fit: contain; background: #fff; border: 1px solid rgba(0,0,0,0.06); border-radius: 6px; display: block; }
+.qr-thumb.empty { display: flex; align-items: center; justify-content: center; text-align: center; padding: 8px; font-size: 0.72rem; color: var(--text-sec); }
+.qr-actions { display: flex; gap: 6px; margin-top: 8px; }
+.qr-actions .btn { flex: 1; }
+.qr-show { display: flex; align-items: center; gap: 6px; margin-top: 8px; font-size: 0.78rem; color: var(--text-sec); }
 .quote-layout {
   display: grid; grid-template-columns: 1fr 380px; gap: 20px;
 }
@@ -758,6 +772,13 @@ body { font-family: var(--font); background: var(--bg); color: var(--text); min-
 
   <!-- ===== Quote Page ===== -->
   <div class="page" id="page-quote">
+    <details class="qr-panel" id="qrPanel" open>
+      <summary class="qr-panel-head">
+        <span class="qr-panel-title">Quotation Payment QR</span>
+        <span class="qr-panel-hint" id="qrPanelHint">beside the bank details on the PI (PDF &amp; Excel)</span>
+      </summary>
+      <div class="qr-cards" id="qrCards"></div>
+    </details>
     <div class="quote-layout">
       <div class="selector-area">
         <div class="toolbar" style="margin-bottom:12px">
@@ -1055,6 +1076,7 @@ function requireAuth(action) {
 
 function initApp() {
   loadData();
+  loadQuoteQr();
   mergeHubCategory();
   updateStatus();
   renderPublishStatus();
@@ -1064,6 +1086,7 @@ function initApp() {
   renderQuoteFilterChips();
   renderQuoteProducts();
   renderCart();
+  renderQuoteQr();
   renderHealth();
 }
 
@@ -1790,10 +1813,138 @@ function nextVersion(v) {
   return fmtStamp(when);
 }
 
+// ===== QUOTATION PAYMENT QR =====
+// The two collection codes printed beside the bank details. An empty src means "use the
+// file in p/images/qr/", so the built-in codes keep working until the shop uploads its own.
+const QUOTE_QR_KEY = 'gxykit_quote_qr';
+const QUOTE_QR_LABEL = { wechat: 'WeChat Pay', alipay: 'Alipay' };
+let quoteQrState = { wechat: { src: '', show: true }, alipay: { src: '', show: true } };
+let qrPickKey = 'wechat';
+
+function normalizeQuoteQr(o) {
+  const out = { wechat: { src: '', show: true }, alipay: { src: '', show: true } };
+  ['wechat', 'alipay'].forEach(function (k) {
+    const v = o && o[k];
+    if (v && typeof v === 'object') {
+      out[k].src = typeof v.src === 'string' ? v.src : '';
+      out[k].show = v.show !== false;
+    }
+  });
+  return out;
+}
+
+function loadQuoteQr() {
+  try {
+    const raw = localStorage.getItem(QUOTE_QR_KEY);
+    if (raw) quoteQrState = normalizeQuoteQr(JSON.parse(raw));
+  } catch (e) { quoteQrState = normalizeQuoteQr(null); }
+}
+
+function persistQuoteQr(msg) {
+  try {
+    localStorage.setItem(QUOTE_QR_KEY, JSON.stringify(quoteQrState));
+  } catch (e) {
+    showToast('Storage full - the QR was not saved', 'danger');
+    return false;
+  }
+  markDirty();
+  renderQuoteQr();
+  if (msg) showToast(msg, 'success');
+  return true;
+}
+
+function renderQuoteQr() {
+  const box = document.getElementById('qrCards');
+  if (!box) return;
+  box.innerHTML = ['wechat', 'alipay'].map(function (k) {
+    const st = quoteQrState[k];
+    const label = QUOTE_QR_LABEL[k];
+    const thumb = st.src
+      ? '<img class="qr-thumb" src="' + st.src + '" alt="' + label + '">'
+      : '<div class="qr-thumb empty">Built-in ' + label + ' code</div>';
+    return '<div class="qr-card">'
+      + '<div class="qr-card-head"><span>' + label + '</span><span class="qr-state">' + (st.src ? 'custom' : 'built-in') + '</span></div>'
+      + thumb
+      + '<div class="qr-actions">'
+      + '<button class="btn btn-ghost btn-sm" data-qr-pick="' + k + '">Upload</button>'
+      + '<button class="btn btn-ghost btn-sm" data-qr-reset="' + k + '"' + (st.src ? '' : ' disabled') + '>Use built-in</button>'
+      + '</div>'
+      + '<label class="qr-show"><input type="checkbox" data-qr-show="' + k + '"' + (st.show ? ' checked' : '') + '> Show on quotation</label>'
+      + '</div>';
+  }).join('') + '<input type="file" id="qrFileInput" accept="image/*" style="display:none">';
+  box.querySelectorAll('[data-qr-pick]').forEach(function (el) {
+    el.onclick = function () { pickQuoteQr(el.getAttribute('data-qr-pick')); };
+  });
+  box.querySelectorAll('[data-qr-reset]').forEach(function (el) {
+    el.onclick = function () { clearQuoteQr(el.getAttribute('data-qr-reset')); };
+  });
+  box.querySelectorAll('[data-qr-show]').forEach(function (el) {
+    el.onchange = function () { toggleQuoteQr(el.getAttribute('data-qr-show'), el.checked); };
+  });
+  const fi = document.getElementById('qrFileInput');
+  if (fi) fi.onchange = function () { handleQuoteQrFile(fi); };
+  const hint = document.getElementById('qrPanelHint');
+  if (hint) {
+    const on = ['wechat', 'alipay'].filter(function (k) { return quoteQrState[k].show; }).length;
+    hint.textContent = on + ' of 2 shown · beside the bank details on the PI (PDF & Excel)';
+  }
+}
+
+function pickQuoteQr(k) {
+  qrPickKey = (k === 'alipay') ? 'alipay' : 'wechat';
+  const el = document.getElementById('qrFileInput');
+  if (el) { el.value = ''; el.click(); }
+}
+
+function handleQuoteQrFile(input) {
+  const file = input.files && input.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = function (e) {
+    const img = new Image();
+    img.onload = function () {
+      const S = 300;
+      const c = document.createElement('canvas');
+      c.width = S; c.height = S;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, S, S);
+      const r = Math.min(S / img.width, S / img.height);
+      const dw = img.width * r, dh = img.height * r;
+      ctx.drawImage(img, (S - dw) / 2, (S - dh) / 2, dw, dh);
+      try {
+        quoteQrState[qrPickKey].src = c.toDataURL('image/png');
+        quoteQrState[qrPickKey].show = true;
+        persistQuoteQr(QUOTE_QR_LABEL[qrPickKey] + ' QR updated');
+      } catch (err) {
+        showToast('Could not read that image', 'danger');
+      }
+    };
+    img.onerror = function () { showToast('Image load failed', 'danger'); };
+    img.src = e.target.result;
+  };
+  reader.onerror = function () { showToast('File read failed', 'danger'); };
+  reader.readAsDataURL(file);
+}
+
+function clearQuoteQr(k) {
+  if (!quoteQrState[k] || !quoteQrState[k].src) return;
+  quoteQrState[k].src = '';
+  persistQuoteQr(QUOTE_QR_LABEL[k] + ' reset to the built-in code');
+}
+
+function toggleQuoteQr(k, on) {
+  if (!quoteQrState[k]) return;
+  quoteQrState[k].show = !!on;
+  persistQuoteQr();
+}
+
 function buildDataJS(version) {
   // Merge separated images back into products before export
   reattachImages();
-  return 'const DATA_VERSION = \'' + version + '\';\nconst PRODUCTS = ' + JSON.stringify(products, null, 2) + ';';
+  return 'const DATA_VERSION = \'' + version + '\';\n'
+    + 'const QUOTE_QR = ' + JSON.stringify(quoteQrState) + ';\n'
+    + 'const PRODUCTS = ' + JSON.stringify(products, null, 2) + ';';
 }
 
 function downloadTextFile(name, text, mime) {

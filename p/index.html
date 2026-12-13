@@ -4041,6 +4041,34 @@ const PI_BANK = {
   accountNumber: '0502100186486',
   bankName: '平安银行深圳梅龙支行'
 };
+// Payment QR config comes from data.js (QUOTE_QR), written by the admin panel.
+// Missing entries fall back to the built-in files, so the sheet never loses its codes.
+const QR_DEFAULT_FILE = { wechat: 'images/qr/wechat-pay.png', alipay: 'images/qr/alipay.png' };
+const QR_LABEL = { wechat: 'WeChat Pay', alipay: 'Alipay' };
+
+function quoteQrCfg() {
+  if (typeof QUOTE_QR !== 'undefined' && QUOTE_QR) return QUOTE_QR;
+  if (typeof window !== 'undefined' && window.QUOTE_QR) return window.QUOTE_QR;
+  return {};
+}
+
+function quoteQrEnabled(kind) {
+  const c = quoteQrCfg()[kind];
+  return !(c && c.show === false);
+}
+
+function quoteQrSrc(kind) {
+  const c = quoteQrCfg()[kind] || {};
+  const given = String(c.src || '').trim();
+  if (given) return given;
+  const base = location.origin + location.pathname.replace(/[^\/]*$/, '');
+  return base + (QR_DEFAULT_FILE[kind] || '');
+}
+
+function quoteQrKeys() {
+  return ['wechat', 'alipay'].filter(function (k) { return quoteQrEnabled(k); });
+}
+
 const PI_TERMS = [
   ['Quotation Validity / 报价有效期',
    'This quotation is valid for 10 days from the date of issuance. \uFF08\u672C\u62A5\u4EF7\u81EA\u7B7E\u53D1\u4E4B\u65E5\u8D77\u6709\u6548\u671F\u4E3A 10 \u5929\u3002\uFF09'],
@@ -4105,6 +4133,7 @@ function buildPIHTML() {
   const rateNote = cur === 'USD'
     ? '<div class="rate">Exchange rate: 1 USD = ' + GLOBAL_RATE.toFixed(4) + ' RMB (' + piEsc(rateSourceLabel()) + ', locked ' + piEsc(rateStamp()) + ')</div>'
     : '';
+  const qrKeys = quoteQrKeys();
   const buyer = '<div class="box"><b>Buyer:</b> ' + piEsc(quoteCustomer.company || '\u2014')
     + '<br><b>ATTN:</b> ' + piEsc(quoteCustomer.name || '\u2014')
     + '<br><b>Tel:</b> ' + piEsc(quoteCustomer.phone || '\u2014')
@@ -4199,10 +4228,11 @@ function buildPIHTML() {
     + '<div><b>Account Number:</b> ' + piEsc(PI_BANK.accountNumber) + '</div>'
     + '<div><b>Bank Name:</b> ' + piEsc(PI_BANK.bankName) + '</div>'
     + '</div>'
-    + '<div class="qrs">'
-    + '<figure><img src="' + base + 'images/qr/wechat-pay.png" alt="WeChat Pay QR"><figcaption>WeChat Pay 微信</figcaption></figure>'
-    + '<figure><img src="' + base + 'images/qr/alipay.png" alt="Alipay QR"><figcaption>Alipay 支付宝</figcaption></figure>'
-    + '</div></div></div>'
+    + (qrKeys.length ? '<div class="qrs">' + qrKeys.map(function (k) {
+        return '<figure><img src="' + piEsc(quoteQrSrc(k)) + '" alt="">'
+          + '<figcaption>' + (k === 'wechat' ? 'WeChat Pay 微信' : 'Alipay 支付宝') + '</figcaption></figure>';
+      }).join('') + '</div>' : '')
+    + '</div></div>'
     + '<div class="terms"><b>REMARKS</b><ol>'
     + PI_TERMS.map(function (t) { return '<li><b>' + piEsc(t[0]) + ':</b> ' + piEsc(t[1]) + '</li>'; }).join('')
     + '<li><b>Tax / 税费:</b> Prices are exclusive of tax. \uFF08\u4EF7\u683C\u672A\u7A0E\u3002\uFF09</li>'
@@ -4362,15 +4392,15 @@ function exportQuoteXLSX() {
   groups.forEach(function (g) { g.rows.forEach(function (r) { flat.push(r); }); });
   showToast('Building the PI workbook...', 'info');
   loadExcelJS().then(function (ExcelJS) {
+    const qrKeys = quoteQrKeys();
+    const qrBox = { wechat: [109, 128], alipay: [166, 128] };
     return Promise.all(flat.map(function (r) {
       return piPictureBase64(base + webpSrc(r.p.image), 166, 120);
-    }).concat([
-      piPictureBase64(base + 'images/qr/wechat-pay.png', 109, 128),
-      piPictureBase64(base + 'images/qr/alipay.png', 166, 128)
-    ])).then(function (all) {
+    }).concat(qrKeys.map(function (k) {
+      return piPictureBase64(quoteQrSrc(k), qrBox[k][0], qrBox[k][1]);
+    }))).then(function (all) {
       const pics = all.slice(0, flat.length);
-      const qrWechat = all[flat.length];
-      const qrAlipay = all[flat.length + 1];
+      const qrPics = all.slice(flat.length);
       const wb = new ExcelJS.Workbook();
       wb.creator = PI_COMPANY;
       const ws = wb.addWorksheet('PI');
@@ -4511,21 +4541,26 @@ function exportQuoteXLSX() {
         row += 1;
       });
 
-      // The two payment QR codes from the customer PI sheet, side by side with a note.
-      put('A' + row + ':B' + row, 'Scan to pay', { bold: true, h: 'right' });
-      put('C' + row, '', { h: 'center' });
-      put('D' + row, '', { h: 'center' });
-      put('E' + row + ':I' + row, 'WeChat Pay / Alipay\nPlease quote the PI No. in the payment remark.\n收款码：微信支付 / 支付宝，付款时请备注 PI 号。', { size: 9, h: 'left' });
-      height(row, 96);
-      if (qrWechat) {
-        const qrId1 = wb.addImage({ base64: qrWechat, extension: 'png' });
-        ws.addImage(qrId1, { tl: { col: 2, row: row - 1 }, br: { col: 3, row: row }, editAs: 'oneCell' });
+      // Payment collection codes (data.js QUOTE_QR): whatever the admin enabled, side by side.
+      if (qrKeys.length) {
+        const names = qrKeys.map(function (k) { return QR_LABEL[k]; }).join(' / ');
+        const namesCn = qrKeys.map(function (k) { return k === 'wechat' ? '微信支付' : '支付宝'; }).join(' / ');
+        put('A' + row + ':B' + row, 'Scan to pay', { bold: true, h: 'right' });
+        put('C' + row, '', { h: 'center' });
+        put('D' + row, '', { h: 'center' });
+        put('E' + row + ':I' + row, names + '\nPlease quote the PI No. in the payment remark.\n收款码：' + namesCn + '，付款时请备注 PI 号。', { size: 9, h: 'left' });
+        height(row, 96);
+        qrKeys.forEach(function (k, i) {
+          if (!qrPics[i]) return;
+          const qrId = wb.addImage({ base64: qrPics[i], extension: 'png' });
+          ws.addImage(qrId, {
+            tl: { col: 2 + i, row: row - 1 },
+            br: { col: 3 + i, row: row },
+            editAs: 'oneCell'
+          });
+        });
+        row += 1;
       }
-      if (qrAlipay) {
-        const qrId2 = wb.addImage({ base64: qrAlipay, extension: 'png' });
-        ws.addImage(qrId2, { tl: { col: 3, row: row - 1 }, br: { col: 4, row: row }, editAs: 'oneCell' });
-      }
-      row += 1;
 
       const remarks = ['Remarks / \u5907\u6CE8'];
       PI_TERMS.forEach(function (t, i) { remarks.push((i + 1) + '. ' + t[0] + '\uFF1A\n' + t[1]); });
