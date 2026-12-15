@@ -975,6 +975,9 @@ function clearAllImageStorage() {
     { key: 'proto', label: 'Protocols', type: 'text' },
     // Dimensions & Weights
     { key: 'dim', label: 'Product Dimensions', type: 'text', placeholder: '74 x 122 x 38mm' },
+    // Bare-unit size from the factory packing sheet. dim keeps the retail box size, so this
+    // is stored separately and only edited here (not shown on the storefront or the PI).
+    { key: 'product_size', label: 'Product Size (bare, mm)', type: 'text', placeholder: '74 x 122 x 38mm' },
     // index.html renders "dim || product_dim"; keep the fallback editable here (3 models rely on it)
     { key: 'product_dim', label: 'Product Dimensions (alt.)', type: 'text', placeholder: '74 x 122 x 38mm' },
     { key: 'box_dim', label: 'Box Dimensions (mm)', type: 'text', placeholder: '135 x 125 x 45mm' },

@@ -1,4 +1,4 @@
-const DATA_VERSION = '2026-12-12-2212';
+const DATA_VERSION = '2026-12-15-1820';
 const QUOTE_QR = {"wechat":{"src":"","show":true},"alipay":{"src":"","show":true}};
 const PRODUCTS = [
   {
@@ -17,11 +17,11 @@ const PRODUCTS = [
     "selling": "🌈Bluetooth 5.3​ - 10m stable connection\n🔥 Dual USB ports​ - 5V/1A (music playback) + 5V/2.1A (fast charge)\n✅ Multi-playback​ - Supports TF card/USB/Bluetooth/FM",
     "desc": "Product Name: G13 Car FM Transmitter\nBluetooth Version: V5.3\nWorking Voltage: 12V-24V\nLimit Voltage: 9-26V\nTransmission Distance: 10-15m\nOutput ports: 2\nUSB-A1 output: 5V/1A(Supports u-disk media playback)\nUSB-A2 output: 5V/2.1A\nTF card Slot: 1\nMusic Format: MP3/WMA\nFM frequency: 87.5-108.0MHz\nMicrophone Effective Distance: 0-1.0 meters\nBluetooth Effective Distance: 10 meters\nFM Effective Distance: 2-3 meters",
     "proto": "A2DP",
-    "carton_gw": "",
+    "carton_gw": "6.8 kg",
     "product_dim": "",
-    "box_dim": "",
-    "carton_dim": "",
-    "qty_carton": "",
+    "box_dim": "71 x 45 x 98.5mm",
+    "carton_dim": "38 x 25 x 48.5cm",
+    "qty_carton": "100pcs/carton",
     "year": "2020",
     "chip": "",
     "screen": "",
@@ -34,16 +34,17 @@ const PRODUCTS = [
     "safety": "",
     "audio": "",
     "rxtx": "",
-    "product_nw": "",
+    "product_nw": "34.4 g",
     "weight": "",
-    "box_gw": "",
+    "box_gw": "58.0 g",
     "p_sample": "18",
     "p_500": "16",
     "p_2000": "15.5",
     "p_5000": "15",
     "image2": "",
     "image3": "",
-    "acc": ""
+    "acc": "",
+    "product_size": "82.5 x 54 x 38mm"
   },
   {
     "model": "G15",
@@ -61,11 +62,11 @@ const PRODUCTS = [
     "selling": "🌈 Bluetooth 5.3​ - 10m stable connection\n🔥 Dual USB ports​ - 5V/1A (music playback) + 5V/2.1A (fast charge)\n✅ Multi-playback​ - Supports TF card/USB/Bluetooth/FM",
     "desc": "Product Name: G15 Car FM Transmitter\nBluetooth Version: V5.3\nWorking Voltage: 12V-24V\nLimit Voltage: 9-26V\nTransmission Distance: 10-15m\nOutput ports: 2\nUSB-A1 output: 5V/1A(Supports u-disk media playback)\nUSB-A2 output: 5V/2.1A\nTF card Slot: 1\nMusic Format: MP3/WMA\nFM frequency: 87.5-108.0MHz\nMicrophone Effective Distance: 0-1.0 meters\nBluetooth Effective Distance: 10 meters\nFM Effective Distance: 2-3 meters",
     "proto": "A2DP",
-    "carton_gw": "",
+    "carton_gw": "6.1 kg",
     "product_dim": "",
-    "box_dim": "",
-    "carton_dim": "",
-    "qty_carton": "",
+    "box_dim": "71 x 45 x 98.5mm",
+    "carton_dim": "38 x 25 x 48.5cm",
+    "qty_carton": "100pcs/carton",
     "year": "2020",
     "chip": "",
     "screen": "",
@@ -78,16 +79,17 @@ const PRODUCTS = [
     "safety": "",
     "audio": "",
     "rxtx": "",
-    "product_nw": "",
+    "product_nw": "34.4 g",
     "weight": "",
-    "box_gw": "",
+    "box_gw": "51.8 g",
     "p_sample": "18",
     "p_500": "17",
     "p_2000": "16.5",
     "p_5000": "16",
     "image2": "",
     "image3": "",
-    "acc": ""
+    "acc": "",
+    "product_size": "83 x 50 x 42mm"
   },
   {
     "model": "G24",
@@ -111,14 +113,15 @@ const PRODUCTS = [
     "p_5000": "64.0",
     "acc": "User Manual, 3.5mm Audio Cable",
     "proto": "A2DP, QC3.0",
-    "product_nw": "97.5 g",
-    "box_gw": "200.0 g",
-    "carton_gw": "",
+    "product_nw": "95.8 g",
+    "box_gw": "181.8 g",
+    "carton_gw": "10 kg",
     "product_dim": "",
-    "box_dim": "",
-    "carton_dim": "",
-    "qty_carton": "",
-    "year": ""
+    "box_dim": "93.5 x 84 x 177mm",
+    "carton_dim": "46.5 x 41.5 x 37.5cm",
+    "qty_carton": "50pcs/carton",
+    "year": "",
+    "product_size": "80 x 71 x 183mm"
   },
   {
     "model": "G32",
@@ -135,12 +138,15 @@ const PRODUCTS = [
     "p_500": "22.0",
     "p_2000": "21.0",
     "p_5000": "20.0",
-    "carton_gw": "",
+    "carton_gw": "6.5 kg",
     "product_dim": "",
-    "box_dim": "",
-    "carton_dim": "",
-    "qty_carton": "",
-    "year": ""
+    "box_dim": "70.5 x 46 x 98mm",
+    "carton_dim": "38 x 28 x 48.5cm",
+    "qty_carton": "100pcs/carton",
+    "year": "",
+    "product_size": "40 x 48 x 74mm",
+    "box_gw": "55.8 g",
+    "product_nw": "30.4 g"
   },
   {
     "model": "G32-PD",
@@ -158,12 +164,15 @@ const PRODUCTS = [
     "p_2000": "21.0",
     "p_5000": "20.0",
     "ports": "PD",
-    "carton_gw": "",
+    "carton_gw": "6.5 kg",
     "product_dim": "",
-    "box_dim": "",
-    "carton_dim": "",
-    "qty_carton": "",
-    "year": ""
+    "box_dim": "70.5 x 46 x 98mm",
+    "carton_dim": "38 x 28 x 48.5cm",
+    "qty_carton": "100pcs/carton",
+    "year": "",
+    "product_size": "40 x 48 x 74mm",
+    "box_gw": "55.8 g",
+    "product_nw": "30.4 g"
   },
   {
     "model": "G32-QC",
@@ -181,12 +190,15 @@ const PRODUCTS = [
     "p_2000": "21.0",
     "p_5000": "20.0",
     "ports": "QC3.0",
-    "carton_gw": "",
+    "carton_gw": "6.5 kg",
     "product_dim": "",
-    "box_dim": "",
-    "carton_dim": "",
-    "qty_carton": "",
-    "year": ""
+    "box_dim": "70.5 x 46 x 98mm",
+    "carton_dim": "38 x 28 x 48.5cm",
+    "qty_carton": "100pcs/carton",
+    "year": "",
+    "product_size": "40 x 48 x 74mm",
+    "box_gw": "55.8 g",
+    "product_nw": "30.4 g"
   },
   {
     "model": "G32-Uni",
@@ -205,12 +217,15 @@ const PRODUCTS = [
     "p_5000": "20.0",
     "ports": "2x USB-A, TF Card Slot",
     "fm": "87.5-108.0 MHz",
-    "carton_gw": "",
+    "carton_gw": "6.5 kg",
     "product_dim": "",
-    "box_dim": "",
-    "carton_dim": "",
-    "qty_carton": "",
-    "year": ""
+    "box_dim": "70.5 x 46 x 98mm",
+    "carton_dim": "38 x 28 x 48.5cm",
+    "qty_carton": "100pcs/carton",
+    "year": "",
+    "product_size": "40 x 48 x 74mm",
+    "box_gw": "55.8 g",
+    "product_nw": "30.4 g"
   },
   {
     "model": "G45",
@@ -236,14 +251,15 @@ const PRODUCTS = [
     "p_5000": "55.0",
     "acc": "User Manual, 3.5mm Audio Cable",
     "proto": "QC3.0",
-    "product_nw": "94.8 g",
-    "box_gw": "140.0 g",
-    "carton_gw": "",
+    "product_nw": "90.6 g",
+    "box_gw": "131.8 g",
+    "carton_gw": "7.59 kg",
     "product_dim": "",
-    "box_dim": "",
-    "carton_dim": "",
-    "qty_carton": "",
-    "year": ""
+    "box_dim": "105 x 57.5 x 136mm",
+    "carton_dim": "30.3 x 30.3 x 55cm",
+    "qty_carton": "50pcs/carton",
+    "year": "",
+    "product_size": "39 x 75 x 192mm"
   },
   {
     "model": "G45-C",
@@ -271,12 +287,13 @@ const PRODUCTS = [
     "proto": "QC3.0",
     "product_nw": "94.8 g",
     "box_gw": "140.0 g",
-    "carton_gw": "",
+    "carton_gw": "7.59 kg",
     "product_dim": "",
-    "box_dim": "",
-    "carton_dim": "",
-    "qty_carton": "",
-    "year": ""
+    "box_dim": "105 x 57.5 x 136mm",
+    "carton_dim": "30.3 x 30.3 x 55cm",
+    "qty_carton": "50pcs/carton",
+    "year": "",
+    "product_size": ""
   },
   {
     "model": "G47",
@@ -289,16 +306,19 @@ const PRODUCTS = [
     "features": "Colorful Lights, 7 Color Modes, Lossless Sound, HD Mic, Fast Charge, TF Card Slot, U Disk Play, Power-off Memory",
     "dim": "70.5 x 46 x 98 mm",
     "color": "Black",
-    "carton_gw": "",
+    "carton_gw": "6.5 kg",
     "product_dim": "",
-    "box_dim": "",
-    "carton_dim": "",
-    "qty_carton": "",
+    "box_dim": "70.5 x 46 x 98mm",
+    "carton_dim": "50 x 21.5 x 38cm",
+    "qty_carton": "100pcs/carton",
     "p_sample": "22.0",
     "p_500": "21.0",
     "p_2000": "20.0",
     "p_5000": "19.0",
-    "year": ""
+    "year": "",
+    "product_size": "44.65 x 51 x 80.9mm",
+    "box_gw": "55.4 g",
+    "product_nw": "33.0 g"
   },
   {
     "model": "G47-Knob",
@@ -311,16 +331,19 @@ const PRODUCTS = [
     "features": "Colorful Lights, 7 Color Modes, Lossless Sound, HD Mic, Fast Charge, U Disk Play, Power-off Memory",
     "dim": "70.5 x 46 x 98 mm",
     "color": "Black",
-    "carton_gw": "",
+    "carton_gw": "6.5 kg",
     "product_dim": "",
-    "box_dim": "",
-    "carton_dim": "",
-    "qty_carton": "",
+    "box_dim": "70.5 x 46 x 98mm",
+    "carton_dim": "50 x 21.5 x 38cm",
+    "qty_carton": "100pcs/carton",
     "p_sample": "22.0",
     "p_500": "21.0",
     "p_2000": "20.0",
     "p_5000": "19.0",
-    "year": ""
+    "year": "",
+    "product_size": "44.65 x 51 x 80.9mm",
+    "box_gw": "55.4 g",
+    "product_nw": "33.0 g"
   },
   {
     "model": "G47-Uni",
@@ -334,16 +357,19 @@ const PRODUCTS = [
     "dim": "70.5 x 46 x 98 mm",
     "color": "Black",
     "fm": "87.5-108.0 MHz",
-    "carton_gw": "",
+    "carton_gw": "6.5 kg",
     "product_dim": "",
-    "box_dim": "",
-    "carton_dim": "",
-    "qty_carton": "",
+    "box_dim": "70.5 x 46 x 98mm",
+    "carton_dim": "50 x 21.5 x 38cm",
+    "qty_carton": "100pcs/carton",
     "p_sample": "22.0",
     "p_500": "21.0",
     "p_2000": "20.0",
     "p_5000": "19.0",
-    "year": ""
+    "year": "",
+    "product_size": "44.65 x 51 x 80.9mm",
+    "box_gw": "55.4 g",
+    "product_nw": "33.0 g"
   },
   {
     "model": "G52",
@@ -361,12 +387,15 @@ const PRODUCTS = [
     "selling": "🎧 Built-in Bluetooth Earphone​ - Private calls while driving (no extra headset needed)\n⚡ Fast Charging​ - QC3.0 18W (USB-A)\nBonus: Bluetooth 5.3 (10m) + FM playback",
     "desc": "Product Name: G52 Car FM Transmitter with Built-in Bluetooth earphone\nBluetooth Version: V5.3\nWorking Voltage: 12V-24V\nLimit Voltage: 9-26V\nTransmission Distance: 10-15m\nBuilt-in Bluetooth earphone: easy private calls while driving\nOutput ports: 2\nUSB-A output: QC3.0 18W\nUSB-C output: 5V/3.0A\nMusic Format: MP3/WMA\nFM frequency: 87.5-108.0MHz\nMicrophone Effective Distance: 0-1.0 meters\nBluetooth Effective Distance: 10 meters\nFM Effective Distance: 2-3 meters",
     "proto": "QC3.0",
-    "carton_gw": "",
+    "carton_gw": "9.4 kg",
     "product_dim": "",
-    "box_dim": "",
-    "carton_dim": "",
-    "qty_carton": "",
-    "year": ""
+    "box_dim": "76 x 50 x 133mm",
+    "carton_dim": "54 x 30 x 40cm",
+    "qty_carton": "100pcs/carton",
+    "year": "",
+    "product_size": "43 x 46.5 x 106mm",
+    "box_gw": "84.6 g",
+    "product_nw": "49.2 g"
   },
   {
     "model": "G57",
@@ -386,10 +415,13 @@ const PRODUCTS = [
     "proto": "QC3.0",
     "carton_gw": "",
     "product_dim": "",
-    "box_dim": "",
+    "box_dim": "74 x 50 x 111mm",
     "carton_dim": "",
     "qty_carton": "",
-    "year": ""
+    "year": "",
+    "product_size": "44 x 52.5 x 89.9mm",
+    "box_gw": "67.8 g",
+    "product_nw": "38.0 g"
   },
   {
     "model": "G61",
@@ -413,14 +445,15 @@ const PRODUCTS = [
     "p_5000": "30.0",
     "acc": "User Manual",
     "proto": "QC3.0",
-    "product_nw": "30.0 g",
-    "box_gw": "54.2 g",
-    "carton_gw": "",
+    "product_nw": "29.6 g",
+    "box_gw": "53.6 g",
+    "carton_gw": "6.3 kg",
     "product_dim": "",
-    "box_dim": "",
-    "carton_dim": "",
-    "qty_carton": "",
-    "year": ""
+    "box_dim": "67 x 47 x 104mm",
+    "carton_dim": "50 x 21.5 x 38cm",
+    "qty_carton": "100pcs/carton",
+    "year": "",
+    "product_size": "40 x 40 x 80mm"
   },
   {
     "model": "G67",
@@ -439,18 +472,19 @@ const PRODUCTS = [
     "selling": "⚡ Fast Charging​ - PD20W (USB-C) + QC3.0 18W (USB-A)\n💡 Smart Ambient Lighting\n📊 Shows FM + Battery Voltage simultaneously\nBonus: Bluetooth 5.3 (10m) + TF/USB/FM playback",
     "desc": "Product Name: G67-A1C Car FM Transmitter\nBluetooth Version: V5.3\nWorking Voltage: 12V-24V\nLimit Voltage: 9-26V\nLED Display: FM/Car battery Voltage display\nTransmission Distance: 10-15m\nOutput ports: 3\nUSB-A1 output: 5V/1A(Supports u-disk media playback)\nUSB-A2 output: 5V/3A, 9V/2A, 12V/1.5A (QC3.0 18W)\nUSB-C1 output: PD 20W\nTF card Slot: 1\nMusic Format: MP3/WMA\nFM frequency: 87.5-108.0MHz\nMicrophone Effective Distance: 0-1.0 meters\nBluetooth Effective Distance: 10 meters\nFM Effective Distance: 2-3 meters\nOthers Features: Built-in ambient lighting",
     "acc": "User Manual",
-    "product_nw": "32.0 g",
-    "box_gw": "55.0 g",
-    "carton_gw": "",
+    "product_nw": "31.6 g",
+    "box_gw": "53.8 g",
+    "carton_gw": "6.3 kg",
     "product_dim": "",
-    "box_dim": "",
-    "carton_dim": "",
-    "qty_carton": "",
+    "box_dim": "70.5 x 46 x 98mm",
+    "carton_dim": "50 x 21.5 x 38cm",
+    "qty_carton": "100pcs/carton",
     "p_sample": "21.0",
     "p_500": "20.0",
     "p_2000": "19.0",
     "p_5000": "18.0",
-    "year": ""
+    "year": "",
+    "product_size": "40 x 48 x 84mm"
   },
   {
     "model": "G68",
@@ -474,14 +508,15 @@ const PRODUCTS = [
     "p_2000": "20.0",
     "p_5000": "19.0",
     "acc": "User Manual",
-    "product_nw": "40.2 g",
-    "box_gw": "72.0 g",
-    "carton_gw": "",
+    "product_nw": "39.2 g",
+    "box_gw": "70.8 g",
+    "carton_gw": "7.57 kg",
     "product_dim": "",
-    "box_dim": "",
-    "carton_dim": "",
-    "qty_carton": "",
-    "year": ""
+    "box_dim": "78 x 59 x 115mm",
+    "carton_dim": "51.5 x 31 x 40.5cm",
+    "qty_carton": "100pcs/carton",
+    "year": "",
+    "product_size": "62 x 52 x 83mm"
   },
   {
     "model": "GC01",
@@ -511,10 +546,11 @@ const PRODUCTS = [
     "box_dim": "135 x 125 x 45mm",
     "carton_dim": "34 x 29.3 x 49.5cm",
     "qty_carton": "50pcs/carton",
-    "product_nw": "193.0 g",
+    "product_nw": "19.3 g",
     "box_gw": "250.0 g",
-    "carton_gw": "",
-    "year": ""
+    "carton_gw": "13.5 kg",
+    "year": "",
+    "product_size": "122 x 74 x 38mm"
   },
   {
     "model": "GC01-A1C",
@@ -547,8 +583,9 @@ const PRODUCTS = [
     "qty_carton": "50pcs/carton",
     "product_nw": "193.0 g",
     "box_gw": "250.0 g",
-    "carton_gw": "",
-    "year": ""
+    "carton_gw": "13.5 kg",
+    "year": "",
+    "product_size": ""
   },
   {
     "model": "GC03",
@@ -568,10 +605,11 @@ const PRODUCTS = [
     "desc": "Product Name: GC03 Car Charger PD36W(1A2C) \nPower Input Voltage: DC 12V-24V\nTotal Output Power: Max 51.5W\nOutput Port(s): 1 USB-A + 2 USB-C\nUSB-A1 Output: 5V/3.1A\nUSB-C1 Output: 5V/3.1A\nUSB-C2 Output: 5V/3A, 9V/3A, 12V/3A (36W Max)\nSocket Extension: 51.5W Max\nFast Charge Protocols: PD 3.0, PPS, AFC, FCP, SCP\nDesign Material: Fireproof PC + ABS\nSafety Protections: OCP, OVP, OTP, Short Circuit Protection\nCertifications: CE, FCC, RoHS\nOthers Features: Built-in ambient lighting",
     "carton_gw": "",
     "product_dim": "",
-    "box_dim": "",
+    "box_dim": "61 x 44.5 x 95mm",
     "carton_dim": "",
     "qty_carton": "",
-    "year": ""
+    "year": "",
+    "product_size": "35 x 40 x 71.5mm"
   },
   {
     "model": "GC03C",
@@ -591,10 +629,11 @@ const PRODUCTS = [
     "desc": "Product Name: GC03 Car Charger PD36W(1A2C) \nPower Input Voltage: DC 12V-24V\nTotal Output Power: Max 51.5W\nOutput Port(s): 1 USB-A + 2 USB-C\nUSB-A1 Output: 5V/3.1A\nUSB-C1 Output: 5V/3.1A\nUSB-C2 Output: 5V/3A, 9V/3A, 12V/3A (36W Max)\nSocket Extension: 51.5W Max\nFast Charge Protocols: PD 3.0, PPS, AFC, FCP, SCP\nDesign Material: Fireproof PC + ABS\nSafety Protections: OCP, OVP, OTP, Short Circuit Protection\nCertifications: CE, FCC, RoHS\nOthers Features: Built-in ambient lighting",
     "carton_gw": "",
     "product_dim": "",
-    "box_dim": "",
+    "box_dim": "61 x 44.5 x 95mm",
     "carton_dim": "",
     "qty_carton": "",
-    "year": ""
+    "year": "",
+    "product_size": ""
   },
   {
     "model": "GC03S",
@@ -615,10 +654,13 @@ const PRODUCTS = [
     "cable": "1.3 m",
     "carton_gw": "",
     "product_dim": "",
-    "box_dim": "",
+    "box_dim": "61 x 44.5 x 95mm",
     "carton_dim": "",
     "qty_carton": "",
-    "year": ""
+    "year": "",
+    "product_size": "35 x 40 x 71.5mm",
+    "box_gw": "69.4 g",
+    "product_nw": "55.2 g"
   },
   {
     "model": "GC03S-BlueLED",
@@ -639,10 +681,12 @@ const PRODUCTS = [
     "cable": "1.3 m",
     "carton_gw": "",
     "product_dim": "",
-    "box_dim": "",
+    "box_dim": "61 x 44.5 x 95mm",
     "carton_dim": "",
     "qty_carton": "",
-    "year": ""
+    "year": "",
+    "product_size": "",
+    "box_gw": "69.4 g"
   },
   {
     "model": "GC05",
@@ -670,12 +714,13 @@ const PRODUCTS = [
     "proto": "SCP/FCP/AFC, QC2.0, QC3.0, PD3.0",
     "product_dim": "41 x 41 x 71mm\n46 x 20 x 65mm",
     "box_dim": "100 x 37 x 126mm",
-    "carton_dim": "41.5 x 38.5 x 40cm",
+    "carton_dim": "41.5 x 38.5 x 40.1cm",
     "qty_carton": "120pcs/carton",
     "product_nw": "81.4 g",
     "box_gw": "113.2 g",
-    "carton_gw": "",
-    "year": ""
+    "carton_gw": "14.5 kg",
+    "year": "",
+    "product_size": "65.77 x 21.65 x 46mm"
   },
   {
     "model": "GC05-C",
@@ -703,11 +748,12 @@ const PRODUCTS = [
     "box_dim": "70.5 x 46 x 98mm",
     "carton_dim": "50 x 21.5 x 38cm",
     "qty_carton": "100pcs/carton",
-    "product_nw": "",
+    "product_nw": "28.8 g",
     "box_gw": "",
     "carton_gw": "",
     "product_dim": "",
-    "year": ""
+    "year": "",
+    "product_size": "34.3 x 41.6 x 71.2mm"
   },
   {
     "model": "GC13-45W",
@@ -725,7 +771,8 @@ const PRODUCTS = [
     "carton_dim": "",
     "qty_carton": "",
     "year": "",
-    "type_en": "Multi-Device Car Charger"
+    "type_en": "Multi-Device Car Charger",
+    "product_size": ""
   },
   {
     "model": "GC15",
@@ -751,13 +798,14 @@ const PRODUCTS = [
     "p_5000": "35.0",
     "acc": "User Manual x1",
     "product_dim": "41.3 x 53 x 156.4mm",
-    "box_dim": "73 x 45 x 182mm",
+    "box_dim": "75 x 45 x 182mm",
     "carton_dim": "47.5 x 38.2 x 31.5cm",
     "qty_carton": "80pcs/carton",
-    "product_nw": "114 g",
-    "box_gw": "152 g",
+    "product_nw": "114.0 g",
+    "box_gw": "152.0 g",
     "carton_gw": "",
-    "year": ""
+    "year": "",
+    "product_size": "41.3 x 53 x 156.4mm"
   },
   {
     "model": "GC16",
@@ -783,12 +831,13 @@ const PRODUCTS = [
     "acc": "User Manual x1",
     "product_dim": "97.5 x 59 x 36mm",
     "box_dim": "85 x 40 x 116.5mm",
-    "product_nw": "84g",
-    "box_gw": "105.8g",
+    "product_nw": "84.0 g",
+    "box_gw": "105.8 g",
     "carton_gw": "",
     "carton_dim": "",
     "qty_carton": "",
-    "year": ""
+    "year": "",
+    "product_size": "36 x 59 x 97.5mm"
   },
   {
     "model": "GC18",
@@ -819,7 +868,8 @@ const PRODUCTS = [
     "product_nw": "130.2g",
     "box_gw": "251.8g",
     "carton_gw": "",
-    "year": ""
+    "year": "",
+    "product_size": ""
   },
   {
     "model": "GC21",
@@ -847,7 +897,8 @@ const PRODUCTS = [
     "p_500": "45.0",
     "p_2000": "42.0",
     "p_5000": "41.0",
-    "year": ""
+    "year": "",
+    "product_size": ""
   },
   {
     "model": "GC21-Z",
@@ -891,7 +942,8 @@ const PRODUCTS = [
     "box_gw": "",
     "image2": "",
     "image3": "",
-    "acc": ""
+    "acc": "",
+    "product_size": ""
   },
   {
     "model": "GC24",
@@ -917,12 +969,13 @@ const PRODUCTS = [
     "acc": "User Manual x1",
     "product_dim": "52 x 34 x 128.8mm",
     "box_dim": "71 x 151 x 38mm",
-    "product_nw": "75.6g",
-    "box_gw": "109.6g",
+    "product_nw": "75.6 g",
+    "box_gw": "109.6 g",
     "carton_gw": "",
     "carton_dim": "",
-    "qty_carton": "",
-    "year": ""
+    "qty_carton": "100pcs/carton",
+    "year": "",
+    "product_size": "128.8 x 52.5 x 34mm"
   },
   {
     "model": "GC24-Boost",
@@ -948,10 +1001,12 @@ const PRODUCTS = [
     "acc": "User Manual x1",
     "carton_gw": "",
     "product_dim": "",
-    "box_dim": "",
+    "box_dim": "71 x 151 x 38mm",
     "carton_dim": "",
-    "qty_carton": "",
-    "year": ""
+    "qty_carton": "100pcs/carton",
+    "year": "",
+    "product_size": "",
+    "box_gw": "109.6 g"
   },
   {
     "model": "GC25",
@@ -968,7 +1023,8 @@ const PRODUCTS = [
     "carton_dim": "",
     "qty_carton": "",
     "year": "",
-    "type_en": "Retractable Car Charger"
+    "type_en": "Retractable Car Charger",
+    "product_size": ""
   },
   {
     "model": "ZNB02",
@@ -993,13 +1049,14 @@ const PRODUCTS = [
     "p_5000": "35.0",
     "acc": "User Manual x1",
     "product_dim": "40 x 50 x 120mm",
-    "box_dim": "48 x 86 x 130mm",
+    "box_dim": "130 x 85 x 50mm",
     "carton_dim": "47 x 35 x 38cm",
     "qty_carton": "100pcs/carton",
-    "product_nw": "125.0 g",
-    "box_gw": "165.0 g",
-    "carton_gw": "",
-    "year": ""
+    "product_nw": "126.0 g",
+    "box_gw": "168.2 g",
+    "carton_gw": "17.82 kg",
+    "year": "",
+    "product_size": "120 x 50 x 40mm"
   },
   {
     "model": "ZNB02-LED",
@@ -1029,8 +1086,9 @@ const PRODUCTS = [
     "qty_carton": "100pcs/carton",
     "product_nw": "125.0 g",
     "box_gw": "165.0 g",
-    "carton_gw": "",
-    "year": ""
+    "carton_gw": "17.82 kg",
+    "year": "",
+    "product_size": ""
   },
   {
     "model": "ZNB03S",
@@ -1056,13 +1114,14 @@ const PRODUCTS = [
     "p_5000": "14.0",
     "acc": "1. User Manual x1\n2. Fuse x1\n3. 3M Sticker x1",
     "product_dim": "96 x 32 x 69mm",
-    "box_dim": "153 x 40 x 114mm",
+    "box_dim": "113 x 400 x 151mm",
     "carton_dim": "46.5 x 34 x 31cm",
     "qty_carton": "50pcs/carton",
-    "product_nw": "131.0 g",
-    "box_gw": "175.0 g",
+    "product_nw": "132.4 g",
+    "box_gw": "168.8 g",
     "carton_gw": "",
-    "year": ""
+    "year": "",
+    "product_size": "96 x 32 x 69mm"
   },
   {
     "model": "GR01",
@@ -1091,12 +1150,13 @@ const PRODUCTS = [
     "proto": "A2DP, AVRCP, HFP/HSP",
     "product_nw": "42.4 g",
     "box_gw": "86.4 g",
-    "carton_gw": "",
+    "carton_gw": "9.64 kg",
     "product_dim": "",
-    "box_dim": "",
-    "carton_dim": "",
-    "qty_carton": "",
-    "year": ""
+    "box_dim": "90 x 21 x 128mm",
+    "carton_dim": "46.5 x 26.8 x 28cm",
+    "qty_carton": "100pcs/carton",
+    "year": "",
+    "product_size": "75 x 65 x 20mm"
   },
   {
     "model": "GR03",
@@ -1124,13 +1184,14 @@ const PRODUCTS = [
     "acc": "User Manual, 3.5mm Audio Cable, USB Charging Cable",
     "proto": "A2DP, AVRCP, HFP/HSP",
     "product_nw": "16.5 g",
-    "box_gw": "35.0 g",
-    "carton_gw": "",
+    "box_gw": "57.6 g",
+    "carton_gw": "6.76 kg",
     "product_dim": "",
-    "box_dim": "",
-    "carton_dim": "",
-    "qty_carton": "",
-    "year": ""
+    "box_dim": "90 x 21 x 128mm",
+    "carton_dim": "46.5 x 26.8 x 28cm",
+    "qty_carton": "100pcs/carton",
+    "year": "",
+    "product_size": "28 x 58.6 x 15mm"
   },
   {
     "model": "GR07",
@@ -1158,14 +1219,15 @@ const PRODUCTS = [
     "p_5000": "19.0",
     "acc": "User Manual, 3.5mm Audio Cable, USB Charging Cable",
     "proto": "A2DP, AVRCP, HFP/HSP",
-    "product_nw": "28.0 g",
-    "box_gw": "52.0 g",
-    "carton_gw": "",
+    "product_nw": "27.6 g",
+    "box_gw": "69.0 g",
+    "carton_gw": "7.9 kg",
     "product_dim": "",
-    "box_dim": "",
-    "carton_dim": "",
-    "qty_carton": "",
-    "year": ""
+    "box_dim": "90 x 21 x 128mm",
+    "carton_dim": "46.5 x 26.8 x 28cm",
+    "qty_carton": "100pcs/carton",
+    "year": "",
+    "product_size": "50 x 20 x 65mm"
   },
   {
     "model": "GR08",
@@ -1192,7 +1254,8 @@ const PRODUCTS = [
     "box_dim": "",
     "carton_dim": "",
     "qty_carton": "",
-    "year": ""
+    "year": "",
+    "product_size": ""
   },
   {
     "model": "GR11",
@@ -1216,14 +1279,15 @@ const PRODUCTS = [
     "p_5000": null,
     "acc": "User Manual, 3.5mm Audio Cable, USB Charging Cable",
     "proto": "SBC, A2DP, HFP, HSP, AVRCP",
-    "product_nw": "30.7 g",
-    "box_gw": "64.5 g",
-    "carton_gw": "",
+    "product_nw": "32.3 g",
+    "box_gw": "66.1 g",
+    "carton_gw": "7.61 kg",
     "product_dim": "",
-    "box_dim": "",
-    "carton_dim": "",
-    "qty_carton": "",
-    "year": ""
+    "box_dim": "90 x 24 x 129mm",
+    "carton_dim": "46.5 x 26.8 x 28cm",
+    "qty_carton": "100pcs/carton",
+    "year": "",
+    "product_size": "32 x 14.6 x 65mm"
   },
   {
     "model": "GR13",
@@ -1251,14 +1315,15 @@ const PRODUCTS = [
     "p_5000": "21.0",
     "acc": "User Manual, 3.5mm Audio Cable, USB Charging Cable",
     "proto": "A2DP, AVRCP, HFP/HSP",
-    "product_nw": "28.0 g",
-    "box_gw": "52.0 g",
-    "carton_gw": "",
+    "product_nw": "19.0 g",
+    "box_gw": "55.6 g",
+    "carton_gw": "6.56 kg",
     "product_dim": "",
-    "box_dim": "",
-    "carton_dim": "",
-    "qty_carton": "",
-    "year": ""
+    "box_dim": "90 x 21 x 128mm",
+    "carton_dim": "46.5 x 26.8 x 28cm",
+    "qty_carton": "100pcs/carton",
+    "year": "",
+    "product_size": "28 x 58.6 x 15mm"
   },
   {
     "model": "GR15",
@@ -1286,10 +1351,12 @@ const PRODUCTS = [
     "p_5000": "80.0",
     "carton_gw": "",
     "product_dim": "",
-    "box_dim": "",
+    "box_dim": "111 x 28 x 135mm",
     "carton_dim": "",
     "qty_carton": "",
-    "year": ""
+    "year": "",
+    "product_size": "122 x 94 x 97mm",
+    "product_nw": "106.8 g"
   },
   {
     "model": "GR16",
@@ -1316,10 +1383,12 @@ const PRODUCTS = [
     "p_5000": "35.0",
     "carton_gw": "",
     "product_dim": "",
-    "box_dim": "",
+    "box_dim": "90 x 24 x 129mm",
     "carton_dim": "",
     "qty_carton": "",
-    "year": ""
+    "year": "",
+    "product_size": "49 x 51 x 17mm",
+    "product_nw": "27.2 g"
   },
   {
     "model": "GR18",
@@ -1343,7 +1412,8 @@ const PRODUCTS = [
     "box_dim": "",
     "carton_dim": "",
     "qty_carton": "",
-    "year": ""
+    "year": "",
+    "product_size": ""
   },
   {
     "model": "GR31",
@@ -1362,7 +1432,8 @@ const PRODUCTS = [
     "carton_dim": "",
     "qty_carton": "",
     "year": "",
-    "type_en": "Bluetooth Receiver"
+    "type_en": "Bluetooth Receiver",
+    "product_size": ""
   },
   {
     "model": "GZ01",
@@ -1385,14 +1456,15 @@ const PRODUCTS = [
     "p_2000": "24.0",
     "p_5000": "23.0",
     "acc": "User Manual",
-    "product_nw": "29.8 g",
-    "box_gw": "54.0 g",
-    "carton_gw": "",
+    "product_nw": "40.4 g",
+    "box_gw": "64.4 g",
+    "carton_gw": "7.44 kg",
     "product_dim": "",
-    "box_dim": "",
-    "carton_dim": "",
-    "qty_carton": "",
-    "year": ""
+    "box_dim": "70.5 x 46 x 98mm",
+    "carton_dim": "50 x 21.5 x 38cm",
+    "qty_carton": "100pcs/carton",
+    "year": "",
+    "product_size": "40 x 45.5 x 76.5mm"
   },
   {
     "model": "GZ03",
@@ -1418,12 +1490,13 @@ const PRODUCTS = [
     "acc": "User Manual",
     "product_nw": "29.8 g",
     "box_gw": "54.0 g",
-    "carton_gw": "",
+    "carton_gw": "6.4 kg",
     "product_dim": "",
-    "box_dim": "",
-    "carton_dim": "",
-    "qty_carton": "",
-    "year": ""
+    "box_dim": "70.5 x 46 x 98mm",
+    "carton_dim": "50 x 21.5 x 38cm",
+    "qty_carton": "100pcs/carton",
+    "year": "",
+    "product_size": "46 x 42.3 x 73.6mm"
   },
   {
     "model": "GZ03-PD",
@@ -1450,12 +1523,13 @@ const PRODUCTS = [
     "power": "PD 5V/3.0A, 9V/3.0A, 12V/2.5A •  USB-A Output Port: 5V/2.4A •   | USB-A 5V/2.4A",
     "product_nw": "29.8 g",
     "box_gw": "54.0 g",
-    "carton_gw": "",
+    "carton_gw": "6.4 kg",
     "product_dim": "",
-    "box_dim": "",
-    "carton_dim": "",
-    "qty_carton": "",
-    "year": ""
+    "box_dim": "70.5 x 46 x 98mm",
+    "carton_dim": "50 x 21.5 x 38cm",
+    "qty_carton": "100pcs/carton",
+    "year": "",
+    "product_size": ""
   },
   {
     "model": "GZ07",
@@ -1476,12 +1550,15 @@ const PRODUCTS = [
     "p_500": "17.0",
     "p_2000": "16.0",
     "p_5000": "15.0",
-    "carton_gw": "",
+    "carton_gw": "6.6 kg",
     "product_dim": "",
-    "box_dim": "",
-    "carton_dim": "",
-    "qty_carton": "",
-    "year": ""
+    "box_dim": "70.5 x 46 x 98mm",
+    "carton_dim": "50 x 21.5 x 38cm",
+    "qty_carton": "100pcs/carton",
+    "year": "",
+    "product_size": "43 x 56.2 x 74.6mm",
+    "box_gw": "56.4 g",
+    "product_nw": "31.8 g"
   },
   {
     "model": "GZ08-DualPD35W",
@@ -1501,18 +1578,19 @@ const PRODUCTS = [
     "selling": "🌟 Dual USB-C 3A Fast Charging​ - Power 2 devices at full speed simultaneously\n🎵 One-Click Bass Boost​ - Instantly enhance audio depth\n💡 Smart Ambient Lighting​ - Functional mood lighting + voltage display\nBonus: Bluetooth 5.3 + FM/USB/TF multi-playback",
     "desc": "Product Name: GZ08 Car FM Transmitter with One-click Bass Boost\nBluetooth Version: V5.3\nWorking Voltage: 12V-24V\nLimit Voltage: 9-26V\nLED Display: FM/Car battery Voltage display\nTransmission Distance: 10-15m\nOutput ports: 3\nUSB-A1 output: 5V/1A(Supports u-disk media playback)\nUSB-C1 output: 5V/3.0A\nUSB-C2 output: 5V/3.0A\nMusic Format: MP3/WMA\nFM frequency: 87.5-108.0MHz\nMicrophone Effective Distance: 0-1.0 meters\nBluetooth Effective Distance: 10 meters\nFM Effective Distance: 2-3 meters\nOthers Features: Built-in ambient lighting\nOne-click bass boost",
     "acc": "User Manual",
-    "product_nw": "36.0 g",
-    "box_gw": "65.0 g",
-    "carton_gw": "",
+    "product_nw": "41.6 g",
+    "box_gw": "54.8 g",
+    "carton_gw": "6.4 kg",
     "product_dim": "",
-    "box_dim": "",
-    "carton_dim": "",
-    "qty_carton": "",
+    "box_dim": "70.5 x 46 x 98mm",
+    "carton_dim": "50 x 21.5 x 38cm",
+    "qty_carton": "100pcs/carton",
     "p_sample": "25.0",
     "p_500": "24.0",
     "p_2000": "23.0",
     "p_5000": "22.0",
-    "year": ""
+    "year": "",
+    "product_size": "46 x 54 x 76.5mm"
   },
   {
     "model": "GZ11",
@@ -1533,12 +1611,15 @@ const PRODUCTS = [
     "p_500": "44.0",
     "p_2000": "43.0",
     "p_5000": "42.0",
-    "carton_gw": "",
+    "carton_gw": "11 kg",
     "product_dim": "",
-    "box_dim": "",
-    "carton_dim": "",
-    "qty_carton": "",
-    "year": ""
+    "box_dim": "75 x 54 x 115mm",
+    "carton_dim": "57 x 25 x 39.5cm",
+    "qty_carton": "100pcs/carton",
+    "year": "",
+    "product_size": "68.8 x 50.5 x 98mm",
+    "box_gw": "104.0 g",
+    "product_nw": "72.4 g"
   },
   {
     "model": "GZ11-C",
@@ -1566,10 +1647,11 @@ const PRODUCTS = [
     "box_dim": "75 x 54 x 115mm",
     "carton_dim": "57 x 25 x 39.5cm",
     "qty_carton": "100pcs/carton",
-    "product_nw": "72.2g",
-    "box_gw": "104g",
-    "carton_gw": "",
-    "year": ""
+    "product_nw": "72.2 g",
+    "box_gw": "104.0 g",
+    "carton_gw": "10.81 kg",
+    "year": "",
+    "product_size": "68.8 x 50.5 x 98mm"
   },
   {
     "model": "AP06",
@@ -1593,14 +1675,15 @@ const PRODUCTS = [
     "p_2000": "51.0",
     "p_5000": "50.0",
     "acc": "User Manual, 3.5mm Audio Cable",
-    "product_nw": "90.0 g",
-    "box_gw": "130.0 g",
-    "carton_gw": "",
+    "product_nw": "93.4 g",
+    "box_gw": "117.8 g",
+    "carton_gw": "12.7 kg",
     "product_dim": "",
-    "box_dim": "",
-    "carton_dim": "",
-    "qty_carton": "",
-    "year": ""
+    "box_dim": "62 x 45.5 x 110.5mm",
+    "carton_dim": "40 x 28 x 25cm",
+    "qty_carton": "100pcs/carton",
+    "year": "",
+    "product_size": "41 x 41 x 89mm"
   },
   {
     "model": "M7",
@@ -1621,10 +1704,13 @@ const PRODUCTS = [
     "proto": "A2DP",
     "carton_gw": "",
     "product_dim": "",
-    "box_dim": "",
+    "box_dim": "72.5 x 71 x 179mm",
     "carton_dim": "",
     "qty_carton": "",
-    "year": ""
+    "year": "",
+    "product_size": "37 x 80 x 90mm",
+    "box_gw": "130.2 g",
+    "product_nw": "61.2 g"
   },
   {
     "model": "GC07",
@@ -1652,7 +1738,8 @@ const PRODUCTS = [
     "p_500": "19.0",
     "p_2000": "18.0",
     "p_5000": "17.5",
-    "year": ""
+    "year": "",
+    "product_size": ""
   },
   {
     "model": "GR05",
@@ -1672,14 +1759,15 @@ const PRODUCTS = [
     "p_2000": "36.0",
     "p_5000": "35.0",
     "acc": "User Manual, 3.5mm Audio Cable, USB Charging Cable",
-    "product_nw": "21.5 g",
-    "box_gw": "60.0 g",
+    "product_nw": "21.2 g",
+    "box_gw": "54.2 g",
     "carton_gw": "",
     "product_dim": "",
-    "box_dim": "",
+    "box_dim": "70 x 20 x 130mm",
     "carton_dim": "",
-    "qty_carton": "",
-    "year": ""
+    "qty_carton": "100pcs/carton",
+    "year": "",
+    "product_size": "67 x 29 x 14mm"
   },
   {
     "model": "GR05-Wired-JL",
@@ -1705,10 +1793,11 @@ const PRODUCTS = [
     "box_gw": "60.0 g",
     "carton_gw": "",
     "product_dim": "",
-    "box_dim": "",
+    "box_dim": "90 x 21 x 128mm",
     "carton_dim": "",
-    "qty_carton": "",
-    "year": ""
+    "qty_carton": "100pcs/carton",
+    "year": "",
+    "product_size": "124.9 x 29 x 14mm"
   },
   {
     "model": "G21",
@@ -1726,7 +1815,8 @@ const PRODUCTS = [
     "box_dim": "",
     "carton_dim": "",
     "qty_carton": "",
-    "year": ""
+    "year": "",
+    "product_size": "85 x 50 x 42mm"
   },
   {
     "model": "G63",
@@ -1743,17 +1833,18 @@ const PRODUCTS = [
     "dim": "85 x 75 x 60mm",
     "acc": "User Manual x1",
     "product_dim": "85 x 75 x 60mm",
-    "box_dim": "108 x 165 x 85mm",
+    "box_dim": "106 x 83 x 161mm",
     "carton_dim": "44.5 x 34 x 56cm",
     "qty_carton": "50pcs/carton",
-    "product_nw": "133.8g",
-    "box_gw": "215.9g",
+    "product_nw": "157.0 g",
+    "box_gw": "241.8 g",
     "carton_gw": "",
     "p_sample": "43.0",
     "p_500": "42.0",
     "p_2000": "41.0",
     "p_5000": "40.0",
-    "year": ""
+    "year": "",
+    "product_size": "85 x 75 x 60mm"
   },
   {
     "model": "G63-Remote",
@@ -1781,7 +1872,8 @@ const PRODUCTS = [
     "product_nw": "133.8g",
     "box_gw": "215.9g",
     "carton_gw": "",
-    "year": ""
+    "year": "",
+    "product_size": ""
   },
   {
     "model": "GC06",
@@ -1805,13 +1897,14 @@ const PRODUCTS = [
     "dim": "130 x 68 x 40mm\n46 x 20 x 65mm",
     "acc": "User Manual x1",
     "product_dim": "130 x 68 x 40mm\n46 x 20 x 65mm",
-    "box_dim": "129 x 40 x 68mm",
-    "product_nw": "193.0g",
-    "box_gw": "250.0g",
-    "carton_gw": "",
-    "carton_dim": "",
-    "qty_carton": "",
-    "year": ""
+    "box_dim": "141 x 118 x 43mm",
+    "product_nw": "195.6 g",
+    "box_gw": "248.6 g",
+    "carton_gw": "13.43 kg",
+    "carton_dim": "34 x 29.3 x 49.5cm",
+    "qty_carton": "50pcs/carton",
+    "year": "",
+    "product_size": "129 x 67.9 x 40.3mm"
   },
   {
     "model": "GC06-35W",
@@ -1840,10 +1933,11 @@ const PRODUCTS = [
     "box_dim": "129 x 40 x 68mm",
     "product_nw": "193.0g",
     "box_gw": "250.0g",
-    "carton_gw": "",
-    "carton_dim": "",
-    "qty_carton": "",
-    "year": ""
+    "carton_gw": "13.43 kg",
+    "carton_dim": "34 x 29.3 x 49.5cm",
+    "qty_carton": "50pcs/carton",
+    "year": "",
+    "product_size": ""
   },
   {
     "model": "GC06-PD65W",
@@ -1872,10 +1966,11 @@ const PRODUCTS = [
     "box_dim": "129 x 40 x 68mm",
     "product_nw": "193.0g",
     "box_gw": "250.0g",
-    "carton_gw": "",
-    "carton_dim": "",
-    "qty_carton": "",
-    "year": ""
+    "carton_gw": "13.43 kg",
+    "carton_dim": "34 x 29.3 x 49.5cm",
+    "qty_carton": "50pcs/carton",
+    "year": "",
+    "product_size": ""
   },
   {
     "model": "GC11",
@@ -1894,10 +1989,11 @@ const PRODUCTS = [
     "box_dim": "134 x 47 x 155mm",
     "carton_dim": "51.5 x 30.5 x 38cm",
     "qty_carton": "50pcs/carton",
-    "product_nw": "216.2g",
-    "box_gw": "257g",
-    "carton_gw": "",
-    "year": ""
+    "product_nw": "216.2 g",
+    "box_gw": "257.0 g",
+    "carton_gw": "14 kg",
+    "year": "",
+    "product_size": "130.68 x 91.2 x 38mm"
   },
   {
     "model": "GC11S",
@@ -1915,17 +2011,18 @@ const PRODUCTS = [
     "material": "Fireproof PC + ABS",
     "input_v": "DC 12V",
     "product_dim": "130.6 x 91.2 x 38mm",
-    "box_dim": "134 x 47 x 155mm",
+    "box_dim": "153 x 42 x 169mm",
     "carton_dim": "51.5 x 30.5 x 38cm",
     "qty_carton": "50pcs/carton",
-    "product_nw": "216.2g",
+    "product_nw": "245.4 g",
     "box_gw": "257g",
     "carton_gw": "",
     "p_sample": "70.0",
     "p_500": "70.0",
     "p_2000": "68.0",
     "p_5000": "65.0",
-    "year": ""
+    "year": "",
+    "product_size": "130.68 x 91.21 x 38mm"
   },
   {
     "model": "GC11-Pro",
@@ -1952,7 +2049,8 @@ const PRODUCTS = [
     "product_nw": "216.2g",
     "box_gw": "257g",
     "carton_gw": "",
-    "year": ""
+    "year": "",
+    "product_size": "130.68 x 91.2 x 38mm"
   },
   {
     "model": "ZNB01",
@@ -1974,7 +2072,8 @@ const PRODUCTS = [
     "product_nw": "155.0g",
     "box_gw": "190.0g",
     "carton_gw": "",
-    "year": ""
+    "year": "",
+    "product_size": "82 x 82 x 80mm"
   },
   {
     "category": "Car Charger",
@@ -1997,13 +2096,14 @@ const PRODUCTS = [
     "power": "Total 65W+25W",
     "ports": "PD 65W + Lightning 12W | Retractable Cable",
     "product_nw": "143.8 g",
-    "box_gw": "178 g",
-    "carton_gw": "",
+    "box_gw": "178.0 g",
+    "carton_gw": "15.2 kg",
     "product_dim": "",
-    "box_dim": "",
-    "carton_dim": "",
-    "qty_carton": "",
-    "year": ""
+    "box_dim": "74 x 38 x 171mm",
+    "carton_dim": "40.5 x 35.8 x 31.8cm",
+    "qty_carton": "80pcs/carton",
+    "year": "",
+    "product_size": "61 x 33.5 x 153mm"
   },
   {
     "category": "Car Charger",
@@ -2026,13 +2126,14 @@ const PRODUCTS = [
     "power": "Total 65W+25W",
     "ports": "PD 65W + USB-C 18W | Retractable Cable",
     "product_nw": "143.8 g",
-    "box_gw": "178 g",
-    "carton_gw": "",
+    "box_gw": "178.0 g",
+    "carton_gw": "15.2 kg",
     "product_dim": "",
-    "box_dim": "",
-    "carton_dim": "",
-    "qty_carton": "",
-    "year": ""
+    "box_dim": "74 x 38 x 171mm",
+    "carton_dim": "40.5 x 35.8 x 31.8cm",
+    "qty_carton": "80pcs/carton",
+    "year": "",
+    "product_size": "61 x 33.5 x 153mm"
   },
   {
     "category": "Car Charger",
@@ -2055,13 +2156,14 @@ const PRODUCTS = [
     "power": "Total 65W+65W",
     "ports": "Dual PD 65W | Retractable Cable",
     "product_nw": "143.8 g",
-    "box_gw": "178 g",
-    "carton_gw": "",
+    "box_gw": "178.0 g",
+    "carton_gw": "15.2 kg",
     "product_dim": "",
-    "box_dim": "",
-    "carton_dim": "",
-    "qty_carton": "",
-    "year": ""
+    "box_dim": "74 x 38 x 171mm",
+    "carton_dim": "40.5 x 35.8 x 31.8cm",
+    "qty_carton": "80pcs/carton",
+    "year": "",
+    "product_size": "61 x 33.5 x 153mm"
   },
   {
     "category": "Car Bluetooth MP3",
@@ -2093,7 +2195,8 @@ const PRODUCTS = [
     "p_500": "54.0",
     "p_2000": "53.0",
     "p_5000": "52.0",
-    "year": ""
+    "year": "",
+    "product_size": ""
   },
   {
     "category": "Car Bluetooth MP3",
@@ -2125,7 +2228,8 @@ const PRODUCTS = [
     "p_500": "54.0",
     "p_2000": "53.0",
     "p_5000": "52.0",
-    "year": ""
+    "year": "",
+    "product_size": ""
   },
   {
     "category": "Car Bluetooth MP3",
@@ -2157,7 +2261,8 @@ const PRODUCTS = [
     "p_500": "54.0",
     "p_2000": "53.0",
     "p_5000": "52.0",
-    "year": ""
+    "year": "",
+    "product_size": ""
   },
   {
     "model": "GC32",
@@ -2201,6 +2306,7 @@ const PRODUCTS = [
     "p_5000": "80",
     "image2": "",
     "image3": "",
-    "acc": ""
+    "acc": "",
+    "product_size": ""
   }
 ];
