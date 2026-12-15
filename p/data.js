@@ -1,4 +1,4 @@
-const DATA_VERSION = '2026-12-15-1820';
+const DATA_VERSION = '2026-12-15-1840';
 const QUOTE_QR = {"wechat":{"src":"","show":true},"alipay":{"src":"","show":true}};
 const PRODUCTS = [
   {
@@ -120,7 +120,7 @@ const PRODUCTS = [
     "box_dim": "93.5 x 84 x 177mm",
     "carton_dim": "46.5 x 41.5 x 37.5cm",
     "qty_carton": "50pcs/carton",
-    "year": "",
+    "year": "2024",
     "product_size": "80 x 71 x 183mm"
   },
   {
@@ -143,7 +143,7 @@ const PRODUCTS = [
     "box_dim": "70.5 x 46 x 98mm",
     "carton_dim": "38 x 28 x 48.5cm",
     "qty_carton": "100pcs/carton",
-    "year": "",
+    "year": "2024",
     "product_size": "40 x 48 x 74mm",
     "box_gw": "55.8 g",
     "product_nw": "30.4 g"
@@ -258,7 +258,7 @@ const PRODUCTS = [
     "box_dim": "105 x 57.5 x 136mm",
     "carton_dim": "30.3 x 30.3 x 55cm",
     "qty_carton": "50pcs/carton",
-    "year": "",
+    "year": "2025",
     "product_size": "39 x 75 x 192mm"
   },
   {
@@ -315,7 +315,7 @@ const PRODUCTS = [
     "p_500": "21.0",
     "p_2000": "20.0",
     "p_5000": "19.0",
-    "year": "",
+    "year": "2023",
     "product_size": "44.65 x 51 x 80.9mm",
     "box_gw": "55.4 g",
     "product_nw": "33.0 g"
@@ -392,7 +392,7 @@ const PRODUCTS = [
     "box_dim": "76 x 50 x 133mm",
     "carton_dim": "54 x 30 x 40cm",
     "qty_carton": "100pcs/carton",
-    "year": "",
+    "year": "2024",
     "product_size": "43 x 46.5 x 106mm",
     "box_gw": "84.6 g",
     "product_nw": "49.2 g"
@@ -418,7 +418,7 @@ const PRODUCTS = [
     "box_dim": "74 x 50 x 111mm",
     "carton_dim": "",
     "qty_carton": "",
-    "year": "",
+    "year": "2024",
     "product_size": "44 x 52.5 x 89.9mm",
     "box_gw": "67.8 g",
     "product_nw": "38.0 g"
@@ -452,7 +452,7 @@ const PRODUCTS = [
     "box_dim": "67 x 47 x 104mm",
     "carton_dim": "50 x 21.5 x 38cm",
     "qty_carton": "100pcs/carton",
-    "year": "",
+    "year": "2024",
     "product_size": "40 x 40 x 80mm"
   },
   {
@@ -483,7 +483,7 @@ const PRODUCTS = [
     "p_500": "20.0",
     "p_2000": "19.0",
     "p_5000": "18.0",
-    "year": "",
+    "year": "2024",
     "product_size": "40 x 48 x 84mm"
   },
   {
@@ -515,7 +515,7 @@ const PRODUCTS = [
     "box_dim": "78 x 59 x 115mm",
     "carton_dim": "51.5 x 31 x 40.5cm",
     "qty_carton": "100pcs/carton",
-    "year": "",
+    "year": "2024",
     "product_size": "62 x 52 x 83mm"
   },
   {
@@ -549,7 +549,7 @@ const PRODUCTS = [
     "product_nw": "19.3 g",
     "box_gw": "250.0 g",
     "carton_gw": "13.5 kg",
-    "year": "",
+    "year": "2025",
     "product_size": "122 x 74 x 38mm"
   },
   {
@@ -608,7 +608,7 @@ const PRODUCTS = [
     "box_dim": "61 x 44.5 x 95mm",
     "carton_dim": "",
     "qty_carton": "",
-    "year": "",
+    "year": "2025",
     "product_size": "35 x 40 x 71.5mm"
   },
   {
@@ -657,7 +657,7 @@ const PRODUCTS = [
     "box_dim": "61 x 44.5 x 95mm",
     "carton_dim": "",
     "qty_carton": "",
-    "year": "",
+    "year": "2025",
     "product_size": "35 x 40 x 71.5mm",
     "box_gw": "69.4 g",
     "product_nw": "55.2 g"
@@ -719,7 +719,7 @@ const PRODUCTS = [
     "product_nw": "81.4 g",
     "box_gw": "113.2 g",
     "carton_gw": "14.5 kg",
-    "year": "",
+    "year": "2024",
     "product_size": "65.77 x 21.65 x 46mm"
   },
   {
@@ -804,7 +804,7 @@ const PRODUCTS = [
     "product_nw": "114.0 g",
     "box_gw": "152.0 g",
     "carton_gw": "",
-    "year": "",
+    "year": "2025",
     "product_size": "41.3 x 53 x 156.4mm"
   },
   {
@@ -835,8 +835,8 @@ const PRODUCTS = [
     "box_gw": "105.8 g",
     "carton_gw": "",
     "carton_dim": "",
-    "qty_carton": "",
-    "year": "",
+    "qty_carton": "100pcs/carton",
+    "year": "2025",
     "product_size": "36 x 59 x 97.5mm"
   },
   {
@@ -868,7 +868,7 @@ const PRODUCTS = [
     "product_nw": "130.2g",
     "box_gw": "251.8g",
     "carton_gw": "",
-    "year": "",
+    "year": "2025",
     "product_size": ""
   },
   {
@@ -974,7 +974,7 @@ const PRODUCTS = [
     "carton_gw": "",
     "carton_dim": "",
     "qty_carton": "100pcs/carton",
-    "year": "",
+    "year": "2025",
     "product_size": "128.8 x 52.5 x 34mm"
   },
   {
@@ -1021,10 +1021,11 @@ const PRODUCTS = [
     "product_dim": "",
     "box_dim": "",
     "carton_dim": "",
-    "qty_carton": "",
+    "qty_carton": "100pcs/carton",
     "year": "",
     "type_en": "Retractable Car Charger",
-    "product_size": ""
+    "product_size": "",
+    "safety": "Intelligent Protection (short-circuit, overload, high/low voltage, over-temperature)"
   },
   {
     "model": "ZNB02",
@@ -1055,8 +1056,9 @@ const PRODUCTS = [
     "product_nw": "126.0 g",
     "box_gw": "168.2 g",
     "carton_gw": "17.82 kg",
-    "year": "",
-    "product_size": "120 x 50 x 40mm"
+    "year": "2024",
+    "product_size": "120 x 50 x 40mm",
+    "color": "Black"
   },
   {
     "model": "ZNB02-LED",
@@ -1120,7 +1122,7 @@ const PRODUCTS = [
     "product_nw": "132.4 g",
     "box_gw": "168.8 g",
     "carton_gw": "",
-    "year": "",
+    "year": "2023",
     "product_size": "96 x 32 x 69mm"
   },
   {
@@ -1155,7 +1157,7 @@ const PRODUCTS = [
     "box_dim": "90 x 21 x 128mm",
     "carton_dim": "46.5 x 26.8 x 28cm",
     "qty_carton": "100pcs/carton",
-    "year": "",
+    "year": "2024",
     "product_size": "75 x 65 x 20mm"
   },
   {
@@ -1190,7 +1192,7 @@ const PRODUCTS = [
     "box_dim": "90 x 21 x 128mm",
     "carton_dim": "46.5 x 26.8 x 28cm",
     "qty_carton": "100pcs/carton",
-    "year": "",
+    "year": "2024",
     "product_size": "28 x 58.6 x 15mm"
   },
   {
@@ -1226,7 +1228,7 @@ const PRODUCTS = [
     "box_dim": "90 x 21 x 128mm",
     "carton_dim": "46.5 x 26.8 x 28cm",
     "qty_carton": "100pcs/carton",
-    "year": "",
+    "year": "2024",
     "product_size": "50 x 20 x 65mm"
   },
   {
@@ -1286,7 +1288,7 @@ const PRODUCTS = [
     "box_dim": "90 x 24 x 129mm",
     "carton_dim": "46.5 x 26.8 x 28cm",
     "qty_carton": "100pcs/carton",
-    "year": "",
+    "year": "2024",
     "product_size": "32 x 14.6 x 65mm"
   },
   {
@@ -1322,7 +1324,7 @@ const PRODUCTS = [
     "box_dim": "90 x 21 x 128mm",
     "carton_dim": "46.5 x 26.8 x 28cm",
     "qty_carton": "100pcs/carton",
-    "year": "",
+    "year": "2024",
     "product_size": "28 x 58.6 x 15mm"
   },
   {
@@ -1354,7 +1356,7 @@ const PRODUCTS = [
     "box_dim": "111 x 28 x 135mm",
     "carton_dim": "",
     "qty_carton": "",
-    "year": "",
+    "year": "2025",
     "product_size": "122 x 94 x 97mm",
     "product_nw": "106.8 g"
   },
@@ -1385,8 +1387,8 @@ const PRODUCTS = [
     "product_dim": "",
     "box_dim": "90 x 24 x 129mm",
     "carton_dim": "",
-    "qty_carton": "",
-    "year": "",
+    "qty_carton": "100pcs/carton",
+    "year": "2025",
     "product_size": "49 x 51 x 17mm",
     "product_nw": "27.2 g"
   },
@@ -1411,7 +1413,7 @@ const PRODUCTS = [
     "product_dim": "",
     "box_dim": "",
     "carton_dim": "",
-    "qty_carton": "",
+    "qty_carton": "100pcs/carton",
     "year": "",
     "product_size": ""
   },
@@ -1430,8 +1432,8 @@ const PRODUCTS = [
     "product_dim": "",
     "box_dim": "",
     "carton_dim": "",
-    "qty_carton": "",
-    "year": "",
+    "qty_carton": "100pcs/carton",
+    "year": "2025",
     "type_en": "Bluetooth Receiver",
     "product_size": ""
   },
@@ -1463,7 +1465,7 @@ const PRODUCTS = [
     "box_dim": "70.5 x 46 x 98mm",
     "carton_dim": "50 x 21.5 x 38cm",
     "qty_carton": "100pcs/carton",
-    "year": "",
+    "year": "2025",
     "product_size": "40 x 45.5 x 76.5mm"
   },
   {
@@ -1495,7 +1497,7 @@ const PRODUCTS = [
     "box_dim": "70.5 x 46 x 98mm",
     "carton_dim": "50 x 21.5 x 38cm",
     "qty_carton": "100pcs/carton",
-    "year": "",
+    "year": "2023",
     "product_size": "46 x 42.3 x 73.6mm"
   },
   {
@@ -1555,7 +1557,7 @@ const PRODUCTS = [
     "box_dim": "70.5 x 46 x 98mm",
     "carton_dim": "50 x 21.5 x 38cm",
     "qty_carton": "100pcs/carton",
-    "year": "",
+    "year": "2024",
     "product_size": "43 x 56.2 x 74.6mm",
     "box_gw": "56.4 g",
     "product_nw": "31.8 g"
@@ -1616,7 +1618,7 @@ const PRODUCTS = [
     "box_dim": "75 x 54 x 115mm",
     "carton_dim": "57 x 25 x 39.5cm",
     "qty_carton": "100pcs/carton",
-    "year": "",
+    "year": "2025",
     "product_size": "68.8 x 50.5 x 98mm",
     "box_gw": "104.0 g",
     "product_nw": "72.4 g"
@@ -1650,7 +1652,7 @@ const PRODUCTS = [
     "product_nw": "72.2 g",
     "box_gw": "104.0 g",
     "carton_gw": "10.81 kg",
-    "year": "",
+    "year": "2025",
     "product_size": "68.8 x 50.5 x 98mm"
   },
   {
@@ -1682,7 +1684,7 @@ const PRODUCTS = [
     "box_dim": "62 x 45.5 x 110.5mm",
     "carton_dim": "40 x 28 x 25cm",
     "qty_carton": "100pcs/carton",
-    "year": "",
+    "year": "2024",
     "product_size": "41 x 41 x 89mm"
   },
   {
@@ -1706,8 +1708,8 @@ const PRODUCTS = [
     "product_dim": "",
     "box_dim": "72.5 x 71 x 179mm",
     "carton_dim": "",
-    "qty_carton": "",
-    "year": "",
+    "qty_carton": "50pcs/carton",
+    "year": "2023",
     "product_size": "37 x 80 x 90mm",
     "box_gw": "130.2 g",
     "product_nw": "61.2 g"
@@ -1766,8 +1768,9 @@ const PRODUCTS = [
     "box_dim": "70 x 20 x 130mm",
     "carton_dim": "",
     "qty_carton": "100pcs/carton",
-    "year": "",
-    "product_size": "67 x 29 x 14mm"
+    "year": "2024",
+    "product_size": "67 x 29 x 14mm",
+    "color": "White"
   },
   {
     "model": "GR05-Wired-JL",
@@ -1843,8 +1846,9 @@ const PRODUCTS = [
     "p_500": "42.0",
     "p_2000": "41.0",
     "p_5000": "40.0",
-    "year": "",
-    "product_size": "85 x 75 x 60mm"
+    "year": "2023",
+    "product_size": "85 x 75 x 60mm",
+    "color": "Black"
   },
   {
     "model": "G63-Remote",
@@ -1903,7 +1907,7 @@ const PRODUCTS = [
     "carton_gw": "13.43 kg",
     "carton_dim": "34 x 29.3 x 49.5cm",
     "qty_carton": "50pcs/carton",
-    "year": "",
+    "year": "2025",
     "product_size": "129 x 67.9 x 40.3mm"
   },
   {
@@ -1992,8 +1996,10 @@ const PRODUCTS = [
     "product_nw": "216.2 g",
     "box_gw": "257.0 g",
     "carton_gw": "14 kg",
-    "year": "",
-    "product_size": "130.68 x 91.2 x 38mm"
+    "year": "2025",
+    "product_size": "130.68 x 91.2 x 38mm",
+    "power": "Max 65W+18W",
+    "safety": "Intelligent Protection (short-circuit, overload, high/low voltage, over-temperature)"
   },
   {
     "model": "GC11S",
@@ -2021,8 +2027,9 @@ const PRODUCTS = [
     "p_500": "70.0",
     "p_2000": "68.0",
     "p_5000": "65.0",
-    "year": "",
-    "product_size": "130.68 x 91.21 x 38mm"
+    "year": "2025",
+    "product_size": "130.68 x 91.21 x 38mm",
+    "safety": "Intelligent Protection (short-circuit, overload, high/low voltage, over-temperature)"
   },
   {
     "model": "GC11-Pro",
@@ -2284,7 +2291,7 @@ const PRODUCTS = [
     "product_dim": "",
     "box_dim": "202 x 109 x 47 mm",
     "carton_dim": "",
-    "qty_carton": "",
+    "qty_carton": "100pcs/carton",
     "year": "2026",
     "chip": "",
     "screen": "Digital LED power display (live output power and working status)",
@@ -2304,6 +2311,51 @@ const PRODUCTS = [
     "p_500": "82",
     "p_2000": "81",
     "p_5000": "80",
+    "image2": "",
+    "image3": "",
+    "acc": "",
+    "product_size": ""
+  },
+  {
+    "model": "GC33",
+    "category": "Car Charger",
+    "type_cn": "一分三车充",
+    "type_en": "Multi-Device Car Charger",
+    "image": "images/GC33.jpg",
+    "bt": "",
+    "power": "Total 120W (PD 65W + 3x15W, 18W shared)",
+    "ports": "3x USB-C, 2x USB-A, 3 Cigarette Lighter Sockets",
+    "features": "8-in-1 Multifunctional, 3 Cigarette Lighter Sockets, PD 65W USB-C, Independent Power Switch, LED Display",
+    "signal": "",
+    "dim": "135 x 125 x 45mm",
+    "fm": "",
+    "selling": "⚡ 8-in-1 splitter - 3 cigarette lighter sockets plus 5 USB ports, one plug runs the whole dashboard\n🔌 PD 65W USB-C - USB-C1/C charge laptops and phones at 36W on 12V cars, 65W on 24V\n🛡️ Shared 18W trio - USB-A1, USB-C2 and USB-A2 share 5V/3.6A with built-in 15A replaceable fuse",
+    "desc": "Product Name: GC33 8-in-1 Multifunctional Smart USB Car Charger\nInput Voltage: DC 12V/24V\nTotal Rated Power: 120W Max (15A fuse, replaceable)\nCigarette Lighter Sockets: 3, 120W Max\nUSB-C1 / USB-C (PD): 5V/3.0A, 9V/3.0A, 12V/3.0A, 15V/3.0A, 20V/3.25A - 36W Max on 12V cars, 65W Max on 24V\nUSB-A1 + USB-C2 + USB-A2 (shared): 5V/3.6A, 18W Max\nPower Cord Length: 1 m\nSwitch: Independent power switch\nIndicator: LED display\nProtection: intelligent protection against short circuit, over-voltage and over-current\nNet Weight: 172 g\nPackage Size: 135 x 125 x 45 mm",
+    "proto": "",
+    "carton_gw": "",
+    "product_dim": "",
+    "box_dim": "135 x 125 x 45mm",
+    "carton_dim": "",
+    "qty_carton": "",
+    "year": "",
+    "chip": "",
+    "screen": "LED Display",
+    "input_v": "DC 12V/24V",
+    "battery": "",
+    "cable": "1 m",
+    "material": "",
+    "color": "",
+    "cert": "",
+    "safety": "Intelligent Protection (short-circuit, over-voltage, over-current)",
+    "audio": "",
+    "rxtx": "",
+    "product_nw": "172 g",
+    "weight": "",
+    "box_gw": "",
+    "p_sample": "",
+    "p_500": "",
+    "p_2000": "",
+    "p_5000": "",
     "image2": "",
     "image3": "",
     "acc": "",
