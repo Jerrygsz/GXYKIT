@@ -1,4 +1,4 @@
-const DATA_VERSION = '2026-12-15-1935';
+const DATA_VERSION = '2026-12-15-2250';
 const QUOTE_QR = {"wechat":{"src":"","show":true},"alipay":{"src":"","show":true}};
 const PRODUCTS = [
   {
@@ -418,7 +418,7 @@ const PRODUCTS = [
     "product_nw": "49.2 g",
     "image2": "images/G52-alt1.jpg",
     "image3": "",
-    "p_sample": "7.38"
+    "p_sample": "49.38"
   },
   {
     "model": "G57",
@@ -647,7 +647,7 @@ const PRODUCTS = [
     "product_size": "35 x 40 x 71.5mm",
     "image2": "images/GC03-Standard-alt1.jpg",
     "image3": "images/GC03-Standard-alt2.jpg",
-    "p_sample": "3.69"
+    "p_sample": "24.69"
   },
   {
     "model": "GC03C",
@@ -674,7 +674,7 @@ const PRODUCTS = [
     "product_size": "",
     "image2": "images/GC03-Standard-alt1.jpg",
     "image3": "images/GC03-Standard-alt2.jpg",
-    "p_sample": "3.69"
+    "p_sample": "24.69"
   },
   {
     "model": "GC03S",
@@ -704,7 +704,7 @@ const PRODUCTS = [
     "product_nw": "55.2 g",
     "image2": "images/GC03-Standard-alt1.jpg",
     "image3": "images/GC03-Standard-alt2.jpg",
-    "p_sample": "2.57"
+    "p_sample": "17.20"
   },
   {
     "model": "GC03S-BlueLED",
@@ -733,7 +733,7 @@ const PRODUCTS = [
     "box_gw": "69.4 g",
     "image2": "images/GC03-Standard-alt1.jpg",
     "image3": "images/GC03-Standard-alt2.jpg",
-    "p_sample": "2.57"
+    "p_sample": "17.20"
   },
   {
     "model": "GC05",
@@ -1093,7 +1093,7 @@ const PRODUCTS = [
     "safety": "Intelligent Protection (short-circuit, overload, high/low voltage, over-temperature)",
     "image2": "images/GC25-alt1.jpg",
     "image3": "images/GC25-alt2.jpg",
-    "p_sample": "6.20"
+    "p_sample": "41.49"
   },
   {
     "model": "ZNB02",
@@ -1508,7 +1508,7 @@ const PRODUCTS = [
     "product_size": "",
     "image2": "images/GR18-alt2.jpg",
     "image3": "",
-    "p_sample": "3.73"
+    "p_sample": "24.96"
   },
   {
     "model": "GR31",
@@ -1531,7 +1531,7 @@ const PRODUCTS = [
     "product_size": "",
     "image2": "images/GR31-alt1.jpg",
     "image3": "",
-    "p_sample": "3.00"
+    "p_sample": "20.07"
   },
   {
     "model": "GZ01",
@@ -2504,7 +2504,7 @@ const PRODUCTS = [
     "product_nw": "172 g",
     "weight": "",
     "box_gw": "",
-    "p_sample": "6.21",
+    "p_sample": "41.55",
     "p_500": "",
     "p_2000": "",
     "p_5000": "",
@@ -2549,7 +2549,7 @@ const PRODUCTS = [
     "product_nw": "",
     "weight": "",
     "box_gw": "",
-    "p_sample": "2.59",
+    "p_sample": "17.33",
     "p_500": "",
     "p_2000": "",
     "p_5000": "",
@@ -2594,7 +2594,7 @@ const PRODUCTS = [
     "product_nw": "",
     "weight": "",
     "box_gw": "",
-    "p_sample": "7.30",
+    "p_sample": "48.85",
     "p_500": "",
     "p_2000": "",
     "p_5000": "",
@@ -2639,7 +2639,7 @@ const PRODUCTS = [
     "product_nw": "",
     "weight": "",
     "box_gw": "",
-    "p_sample": "5.90",
+    "p_sample": "39.48",
     "p_500": "",
     "p_2000": "",
     "p_5000": "",
@@ -2684,7 +2684,7 @@ const PRODUCTS = [
     "product_nw": "",
     "weight": "",
     "box_gw": "",
-    "p_sample": "4.50",
+    "p_sample": "30.11",
     "p_500": "",
     "p_2000": "",
     "p_5000": "",
@@ -2729,7 +2729,7 @@ const PRODUCTS = [
     "product_nw": "",
     "weight": "",
     "box_gw": "",
-    "p_sample": "2.99",
+    "p_sample": "20.01",
     "p_500": "",
     "p_2000": "",
     "p_5000": "",
@@ -2774,7 +2774,7 @@ const PRODUCTS = [
     "product_nw": "",
     "weight": "",
     "box_gw": "",
-    "p_sample": "5.73",
+    "p_sample": "38.34",
     "p_500": "",
     "p_2000": "",
     "p_5000": "",
