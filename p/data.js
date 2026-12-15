@@ -1,4 +1,4 @@
-const DATA_VERSION = '2026-12-15-1840';
+const DATA_VERSION = '2026-12-15-1935';
 const QUOTE_QR = {"wechat":{"src":"","show":true},"alipay":{"src":"","show":true}};
 const PRODUCTS = [
   {
@@ -86,7 +86,7 @@ const PRODUCTS = [
     "p_500": "17",
     "p_2000": "16.5",
     "p_5000": "16",
-    "image2": "",
+    "image2": "images/G15-alt2.jpg",
     "image3": "",
     "acc": "",
     "product_size": "83 x 50 x 42mm"
@@ -121,7 +121,9 @@ const PRODUCTS = [
     "carton_dim": "46.5 x 41.5 x 37.5cm",
     "qty_carton": "50pcs/carton",
     "year": "2024",
-    "product_size": "80 x 71 x 183mm"
+    "product_size": "80 x 71 x 183mm",
+    "image2": "",
+    "image3": ""
   },
   {
     "model": "G32",
@@ -146,7 +148,9 @@ const PRODUCTS = [
     "year": "2024",
     "product_size": "40 x 48 x 74mm",
     "box_gw": "55.8 g",
-    "product_nw": "30.4 g"
+    "product_nw": "30.4 g",
+    "image2": "",
+    "image3": ""
   },
   {
     "model": "G32-PD",
@@ -172,7 +176,9 @@ const PRODUCTS = [
     "year": "",
     "product_size": "40 x 48 x 74mm",
     "box_gw": "55.8 g",
-    "product_nw": "30.4 g"
+    "product_nw": "30.4 g",
+    "image2": "",
+    "image3": ""
   },
   {
     "model": "G32-QC",
@@ -198,7 +204,9 @@ const PRODUCTS = [
     "year": "",
     "product_size": "40 x 48 x 74mm",
     "box_gw": "55.8 g",
-    "product_nw": "30.4 g"
+    "product_nw": "30.4 g",
+    "image2": "",
+    "image3": ""
   },
   {
     "model": "G32-Uni",
@@ -225,7 +233,9 @@ const PRODUCTS = [
     "year": "",
     "product_size": "40 x 48 x 74mm",
     "box_gw": "55.8 g",
-    "product_nw": "30.4 g"
+    "product_nw": "30.4 g",
+    "image2": "",
+    "image3": ""
   },
   {
     "model": "G45",
@@ -259,7 +269,9 @@ const PRODUCTS = [
     "carton_dim": "30.3 x 30.3 x 55cm",
     "qty_carton": "50pcs/carton",
     "year": "2025",
-    "product_size": "39 x 75 x 192mm"
+    "product_size": "39 x 75 x 192mm",
+    "image2": "images/G45-Standard-alt1.jpg",
+    "image3": ""
   },
   {
     "model": "G45-C",
@@ -293,7 +305,9 @@ const PRODUCTS = [
     "carton_dim": "30.3 x 30.3 x 55cm",
     "qty_carton": "50pcs/carton",
     "year": "",
-    "product_size": ""
+    "product_size": "",
+    "image2": "images/G45-Standard-alt1.jpg",
+    "image3": ""
   },
   {
     "model": "G47",
@@ -318,7 +332,9 @@ const PRODUCTS = [
     "year": "2023",
     "product_size": "44.65 x 51 x 80.9mm",
     "box_gw": "55.4 g",
-    "product_nw": "33.0 g"
+    "product_nw": "33.0 g",
+    "image2": "images/G47-Standard-alt1.jpg",
+    "image3": "images/G47-Standard-alt2.jpg"
   },
   {
     "model": "G47-Knob",
@@ -343,7 +359,9 @@ const PRODUCTS = [
     "year": "",
     "product_size": "44.65 x 51 x 80.9mm",
     "box_gw": "55.4 g",
-    "product_nw": "33.0 g"
+    "product_nw": "33.0 g",
+    "image2": "images/G47-Standard-alt1.jpg",
+    "image3": "images/G47-Standard-alt2.jpg"
   },
   {
     "model": "G47-Uni",
@@ -369,7 +387,9 @@ const PRODUCTS = [
     "year": "",
     "product_size": "44.65 x 51 x 80.9mm",
     "box_gw": "55.4 g",
-    "product_nw": "33.0 g"
+    "product_nw": "33.0 g",
+    "image2": "images/G47-Standard-alt1.jpg",
+    "image3": "images/G47-Standard-alt2.jpg"
   },
   {
     "model": "G52",
@@ -395,7 +415,10 @@ const PRODUCTS = [
     "year": "2024",
     "product_size": "43 x 46.5 x 106mm",
     "box_gw": "84.6 g",
-    "product_nw": "49.2 g"
+    "product_nw": "49.2 g",
+    "image2": "images/G52-alt1.jpg",
+    "image3": "",
+    "p_sample": "7.38"
   },
   {
     "model": "G57",
@@ -421,7 +444,9 @@ const PRODUCTS = [
     "year": "2024",
     "product_size": "44 x 52.5 x 89.9mm",
     "box_gw": "67.8 g",
-    "product_nw": "38.0 g"
+    "product_nw": "38.0 g",
+    "image2": "",
+    "image3": ""
   },
   {
     "model": "G61",
@@ -453,7 +478,9 @@ const PRODUCTS = [
     "carton_dim": "50 x 21.5 x 38cm",
     "qty_carton": "100pcs/carton",
     "year": "2024",
-    "product_size": "40 x 40 x 80mm"
+    "product_size": "40 x 40 x 80mm",
+    "image2": "images/G61-alt1.jpg",
+    "image3": "images/G61-alt2.jpg"
   },
   {
     "model": "G67",
@@ -484,7 +511,9 @@ const PRODUCTS = [
     "p_2000": "19.0",
     "p_5000": "18.0",
     "year": "2024",
-    "product_size": "40 x 48 x 84mm"
+    "product_size": "40 x 48 x 84mm",
+    "image2": "",
+    "image3": ""
   },
   {
     "model": "G68",
@@ -516,7 +545,9 @@ const PRODUCTS = [
     "carton_dim": "51.5 x 31 x 40.5cm",
     "qty_carton": "100pcs/carton",
     "year": "2024",
-    "product_size": "62 x 52 x 83mm"
+    "product_size": "62 x 52 x 83mm",
+    "image2": "images/G68-alt1.jpg",
+    "image3": ""
   },
   {
     "model": "GC01",
@@ -550,7 +581,9 @@ const PRODUCTS = [
     "box_gw": "250.0 g",
     "carton_gw": "13.5 kg",
     "year": "2025",
-    "product_size": "122 x 74 x 38mm"
+    "product_size": "122 x 74 x 38mm",
+    "image2": "images/GC01-alt1.jpg",
+    "image3": ""
   },
   {
     "model": "GC01-A1C",
@@ -585,7 +618,9 @@ const PRODUCTS = [
     "box_gw": "250.0 g",
     "carton_gw": "13.5 kg",
     "year": "",
-    "product_size": ""
+    "product_size": "",
+    "image2": "images/GC01-alt1.jpg",
+    "image3": ""
   },
   {
     "model": "GC03",
@@ -609,7 +644,10 @@ const PRODUCTS = [
     "carton_dim": "",
     "qty_carton": "",
     "year": "2025",
-    "product_size": "35 x 40 x 71.5mm"
+    "product_size": "35 x 40 x 71.5mm",
+    "image2": "images/GC03-Standard-alt1.jpg",
+    "image3": "images/GC03-Standard-alt2.jpg",
+    "p_sample": "3.69"
   },
   {
     "model": "GC03C",
@@ -633,7 +671,10 @@ const PRODUCTS = [
     "carton_dim": "",
     "qty_carton": "",
     "year": "",
-    "product_size": ""
+    "product_size": "",
+    "image2": "images/GC03-Standard-alt1.jpg",
+    "image3": "images/GC03-Standard-alt2.jpg",
+    "p_sample": "3.69"
   },
   {
     "model": "GC03S",
@@ -660,7 +701,10 @@ const PRODUCTS = [
     "year": "2025",
     "product_size": "35 x 40 x 71.5mm",
     "box_gw": "69.4 g",
-    "product_nw": "55.2 g"
+    "product_nw": "55.2 g",
+    "image2": "images/GC03-Standard-alt1.jpg",
+    "image3": "images/GC03-Standard-alt2.jpg",
+    "p_sample": "2.57"
   },
   {
     "model": "GC03S-BlueLED",
@@ -686,7 +730,10 @@ const PRODUCTS = [
     "qty_carton": "",
     "year": "",
     "product_size": "",
-    "box_gw": "69.4 g"
+    "box_gw": "69.4 g",
+    "image2": "images/GC03-Standard-alt1.jpg",
+    "image3": "images/GC03-Standard-alt2.jpg",
+    "p_sample": "2.57"
   },
   {
     "model": "GC05",
@@ -720,7 +767,9 @@ const PRODUCTS = [
     "box_gw": "113.2 g",
     "carton_gw": "14.5 kg",
     "year": "2024",
-    "product_size": "65.77 x 21.65 x 46mm"
+    "product_size": "65.77 x 21.65 x 46mm",
+    "image2": "",
+    "image3": ""
   },
   {
     "model": "GC05-C",
@@ -753,7 +802,9 @@ const PRODUCTS = [
     "carton_gw": "",
     "product_dim": "",
     "year": "",
-    "product_size": "34.3 x 41.6 x 71.2mm"
+    "product_size": "34.3 x 41.6 x 71.2mm",
+    "image2": "images/GC05-C-alt1.jpg",
+    "image3": ""
   },
   {
     "model": "GC13-45W",
@@ -772,7 +823,9 @@ const PRODUCTS = [
     "qty_carton": "",
     "year": "",
     "type_en": "Multi-Device Car Charger",
-    "product_size": ""
+    "product_size": "",
+    "image2": "",
+    "image3": ""
   },
   {
     "model": "GC15",
@@ -805,7 +858,9 @@ const PRODUCTS = [
     "box_gw": "152.0 g",
     "carton_gw": "",
     "year": "2025",
-    "product_size": "41.3 x 53 x 156.4mm"
+    "product_size": "41.3 x 53 x 156.4mm",
+    "image2": "",
+    "image3": ""
   },
   {
     "model": "GC16",
@@ -837,7 +892,9 @@ const PRODUCTS = [
     "carton_dim": "",
     "qty_carton": "100pcs/carton",
     "year": "2025",
-    "product_size": "36 x 59 x 97.5mm"
+    "product_size": "36 x 59 x 97.5mm",
+    "image2": "",
+    "image3": ""
   },
   {
     "model": "GC18",
@@ -869,7 +926,9 @@ const PRODUCTS = [
     "box_gw": "251.8g",
     "carton_gw": "",
     "year": "2025",
-    "product_size": ""
+    "product_size": "",
+    "image2": "",
+    "image3": ""
   },
   {
     "model": "GC21",
@@ -898,7 +957,9 @@ const PRODUCTS = [
     "p_2000": "42.0",
     "p_5000": "41.0",
     "year": "",
-    "product_size": ""
+    "product_size": "",
+    "image2": "images/GC21-alt1.jpg",
+    "image3": ""
   },
   {
     "model": "GC21-Z",
@@ -940,7 +1001,7 @@ const PRODUCTS = [
     "product_nw": "",
     "weight": "",
     "box_gw": "",
-    "image2": "",
+    "image2": "images/GC21-Z-alt1.jpg",
     "image3": "",
     "acc": "",
     "product_size": ""
@@ -975,7 +1036,9 @@ const PRODUCTS = [
     "carton_dim": "",
     "qty_carton": "100pcs/carton",
     "year": "2025",
-    "product_size": "128.8 x 52.5 x 34mm"
+    "product_size": "128.8 x 52.5 x 34mm",
+    "image2": "images/GC24-alt2.jpg",
+    "image3": ""
   },
   {
     "model": "GC24-Boost",
@@ -1006,7 +1069,9 @@ const PRODUCTS = [
     "qty_carton": "100pcs/carton",
     "year": "",
     "product_size": "",
-    "box_gw": "109.6 g"
+    "box_gw": "109.6 g",
+    "image2": "images/GC24-alt2.jpg",
+    "image3": ""
   },
   {
     "model": "GC25",
@@ -1025,7 +1090,10 @@ const PRODUCTS = [
     "year": "",
     "type_en": "Retractable Car Charger",
     "product_size": "",
-    "safety": "Intelligent Protection (short-circuit, overload, high/low voltage, over-temperature)"
+    "safety": "Intelligent Protection (short-circuit, overload, high/low voltage, over-temperature)",
+    "image2": "images/GC25-alt1.jpg",
+    "image3": "images/GC25-alt2.jpg",
+    "p_sample": "6.20"
   },
   {
     "model": "ZNB02",
@@ -1058,7 +1126,9 @@ const PRODUCTS = [
     "carton_gw": "17.82 kg",
     "year": "2024",
     "product_size": "120 x 50 x 40mm",
-    "color": "Black"
+    "color": "Black",
+    "image2": "images/ZNB02-C-alt1.jpg",
+    "image3": ""
   },
   {
     "model": "ZNB02-LED",
@@ -1090,7 +1160,9 @@ const PRODUCTS = [
     "box_gw": "165.0 g",
     "carton_gw": "17.82 kg",
     "year": "",
-    "product_size": ""
+    "product_size": "",
+    "image2": "images/ZNB02-C-alt1.jpg",
+    "image3": ""
   },
   {
     "model": "ZNB03S",
@@ -1123,7 +1195,9 @@ const PRODUCTS = [
     "box_gw": "168.8 g",
     "carton_gw": "",
     "year": "2023",
-    "product_size": "96 x 32 x 69mm"
+    "product_size": "96 x 32 x 69mm",
+    "image2": "",
+    "image3": ""
   },
   {
     "model": "GR01",
@@ -1158,7 +1232,9 @@ const PRODUCTS = [
     "carton_dim": "46.5 x 26.8 x 28cm",
     "qty_carton": "100pcs/carton",
     "year": "2024",
-    "product_size": "75 x 65 x 20mm"
+    "product_size": "75 x 65 x 20mm",
+    "image2": "",
+    "image3": ""
   },
   {
     "model": "GR03",
@@ -1193,7 +1269,9 @@ const PRODUCTS = [
     "carton_dim": "46.5 x 26.8 x 28cm",
     "qty_carton": "100pcs/carton",
     "year": "2024",
-    "product_size": "28 x 58.6 x 15mm"
+    "product_size": "28 x 58.6 x 15mm",
+    "image2": "images/GR03-alt-alt1.jpg",
+    "image3": ""
   },
   {
     "model": "GR07",
@@ -1229,7 +1307,9 @@ const PRODUCTS = [
     "carton_dim": "46.5 x 26.8 x 28cm",
     "qty_carton": "100pcs/carton",
     "year": "2024",
-    "product_size": "50 x 20 x 65mm"
+    "product_size": "50 x 20 x 65mm",
+    "image2": "images/GR07-alt-alt2.jpg",
+    "image3": ""
   },
   {
     "model": "GR08",
@@ -1257,7 +1337,9 @@ const PRODUCTS = [
     "carton_dim": "",
     "qty_carton": "",
     "year": "",
-    "product_size": ""
+    "product_size": "",
+    "image2": "",
+    "image3": ""
   },
   {
     "model": "GR11",
@@ -1289,7 +1371,9 @@ const PRODUCTS = [
     "carton_dim": "46.5 x 26.8 x 28cm",
     "qty_carton": "100pcs/carton",
     "year": "2024",
-    "product_size": "32 x 14.6 x 65mm"
+    "product_size": "32 x 14.6 x 65mm",
+    "image2": "",
+    "image3": ""
   },
   {
     "model": "GR13",
@@ -1325,7 +1409,9 @@ const PRODUCTS = [
     "carton_dim": "46.5 x 26.8 x 28cm",
     "qty_carton": "100pcs/carton",
     "year": "2024",
-    "product_size": "28 x 58.6 x 15mm"
+    "product_size": "28 x 58.6 x 15mm",
+    "image2": "",
+    "image3": ""
   },
   {
     "model": "GR15",
@@ -1358,7 +1444,9 @@ const PRODUCTS = [
     "qty_carton": "",
     "year": "2025",
     "product_size": "122 x 94 x 97mm",
-    "product_nw": "106.8 g"
+    "product_nw": "106.8 g",
+    "image2": "",
+    "image3": ""
   },
   {
     "model": "GR16",
@@ -1390,7 +1478,9 @@ const PRODUCTS = [
     "qty_carton": "100pcs/carton",
     "year": "2025",
     "product_size": "49 x 51 x 17mm",
-    "product_nw": "27.2 g"
+    "product_nw": "27.2 g",
+    "image2": "",
+    "image3": ""
   },
   {
     "model": "GR18",
@@ -1415,7 +1505,10 @@ const PRODUCTS = [
     "carton_dim": "",
     "qty_carton": "100pcs/carton",
     "year": "",
-    "product_size": ""
+    "product_size": "",
+    "image2": "images/GR18-alt2.jpg",
+    "image3": "",
+    "p_sample": "3.73"
   },
   {
     "model": "GR31",
@@ -1435,7 +1528,10 @@ const PRODUCTS = [
     "qty_carton": "100pcs/carton",
     "year": "2025",
     "type_en": "Bluetooth Receiver",
-    "product_size": ""
+    "product_size": "",
+    "image2": "images/GR31-alt1.jpg",
+    "image3": "",
+    "p_sample": "3.00"
   },
   {
     "model": "GZ01",
@@ -1466,7 +1562,9 @@ const PRODUCTS = [
     "carton_dim": "50 x 21.5 x 38cm",
     "qty_carton": "100pcs/carton",
     "year": "2025",
-    "product_size": "40 x 45.5 x 76.5mm"
+    "product_size": "40 x 45.5 x 76.5mm",
+    "image2": "images/GZ01-alt2.jpg",
+    "image3": ""
   },
   {
     "model": "GZ03",
@@ -1498,7 +1596,9 @@ const PRODUCTS = [
     "carton_dim": "50 x 21.5 x 38cm",
     "qty_carton": "100pcs/carton",
     "year": "2023",
-    "product_size": "46 x 42.3 x 73.6mm"
+    "product_size": "46 x 42.3 x 73.6mm",
+    "image2": "images/GZ03-alt1.jpg",
+    "image3": ""
   },
   {
     "model": "GZ03-PD",
@@ -1531,7 +1631,9 @@ const PRODUCTS = [
     "carton_dim": "50 x 21.5 x 38cm",
     "qty_carton": "100pcs/carton",
     "year": "",
-    "product_size": ""
+    "product_size": "",
+    "image2": "images/GZ03-alt1.jpg",
+    "image3": ""
   },
   {
     "model": "GZ07",
@@ -1560,7 +1662,9 @@ const PRODUCTS = [
     "year": "2024",
     "product_size": "43 x 56.2 x 74.6mm",
     "box_gw": "56.4 g",
-    "product_nw": "31.8 g"
+    "product_nw": "31.8 g",
+    "image2": "",
+    "image3": ""
   },
   {
     "model": "GZ08-DualPD35W",
@@ -1592,7 +1696,9 @@ const PRODUCTS = [
     "p_2000": "23.0",
     "p_5000": "22.0",
     "year": "",
-    "product_size": "46 x 54 x 76.5mm"
+    "product_size": "46 x 54 x 76.5mm",
+    "image2": "images/GZ08-DualPD35W-alt1.jpg",
+    "image3": "images/GZ08-DualPD35W-alt2.jpg"
   },
   {
     "model": "GZ11",
@@ -1621,7 +1727,9 @@ const PRODUCTS = [
     "year": "2025",
     "product_size": "68.8 x 50.5 x 98mm",
     "box_gw": "104.0 g",
-    "product_nw": "72.4 g"
+    "product_nw": "72.4 g",
+    "image2": "images/GZ11-alt1.jpg",
+    "image3": ""
   },
   {
     "model": "GZ11-C",
@@ -1653,7 +1761,9 @@ const PRODUCTS = [
     "box_gw": "104.0 g",
     "carton_gw": "10.81 kg",
     "year": "2025",
-    "product_size": "68.8 x 50.5 x 98mm"
+    "product_size": "68.8 x 50.5 x 98mm",
+    "image2": "",
+    "image3": ""
   },
   {
     "model": "AP06",
@@ -1685,7 +1795,9 @@ const PRODUCTS = [
     "carton_dim": "40 x 28 x 25cm",
     "qty_carton": "100pcs/carton",
     "year": "2024",
-    "product_size": "41 x 41 x 89mm"
+    "product_size": "41 x 41 x 89mm",
+    "image2": "images/AP06-alt1.jpg",
+    "image3": ""
   },
   {
     "model": "M7",
@@ -1712,7 +1824,9 @@ const PRODUCTS = [
     "year": "2023",
     "product_size": "37 x 80 x 90mm",
     "box_gw": "130.2 g",
-    "product_nw": "61.2 g"
+    "product_nw": "61.2 g",
+    "image2": "",
+    "image3": ""
   },
   {
     "model": "GC07",
@@ -1741,7 +1855,9 @@ const PRODUCTS = [
     "p_2000": "18.0",
     "p_5000": "17.5",
     "year": "",
-    "product_size": ""
+    "product_size": "",
+    "image2": "",
+    "image3": ""
   },
   {
     "model": "GR05",
@@ -1770,7 +1886,9 @@ const PRODUCTS = [
     "qty_carton": "100pcs/carton",
     "year": "2024",
     "product_size": "67 x 29 x 14mm",
-    "color": "White"
+    "color": "White",
+    "image2": "",
+    "image3": ""
   },
   {
     "model": "GR05-Wired-JL",
@@ -1800,7 +1918,9 @@ const PRODUCTS = [
     "carton_dim": "",
     "qty_carton": "100pcs/carton",
     "year": "",
-    "product_size": "124.9 x 29 x 14mm"
+    "product_size": "124.9 x 29 x 14mm",
+    "image2": "",
+    "image3": ""
   },
   {
     "model": "G21",
@@ -1819,7 +1939,9 @@ const PRODUCTS = [
     "carton_dim": "",
     "qty_carton": "",
     "year": "",
-    "product_size": "85 x 50 x 42mm"
+    "product_size": "85 x 50 x 42mm",
+    "image2": "images/G21-alt1.jpg",
+    "image3": ""
   },
   {
     "model": "G63",
@@ -1848,7 +1970,9 @@ const PRODUCTS = [
     "p_5000": "40.0",
     "year": "2023",
     "product_size": "85 x 75 x 60mm",
-    "color": "Black"
+    "color": "Black",
+    "image2": "",
+    "image3": ""
   },
   {
     "model": "G63-Remote",
@@ -1877,7 +2001,9 @@ const PRODUCTS = [
     "box_gw": "215.9g",
     "carton_gw": "",
     "year": "",
-    "product_size": ""
+    "product_size": "",
+    "image2": "",
+    "image3": ""
   },
   {
     "model": "GC06",
@@ -1908,7 +2034,9 @@ const PRODUCTS = [
     "carton_dim": "34 x 29.3 x 49.5cm",
     "qty_carton": "50pcs/carton",
     "year": "2025",
-    "product_size": "129 x 67.9 x 40.3mm"
+    "product_size": "129 x 67.9 x 40.3mm",
+    "image2": "images/GC06-Standard-alt1.jpg",
+    "image3": ""
   },
   {
     "model": "GC06-35W",
@@ -1941,7 +2069,9 @@ const PRODUCTS = [
     "carton_dim": "34 x 29.3 x 49.5cm",
     "qty_carton": "50pcs/carton",
     "year": "",
-    "product_size": ""
+    "product_size": "",
+    "image2": "images/GC06-Standard-alt1.jpg",
+    "image3": ""
   },
   {
     "model": "GC06-PD65W",
@@ -1974,7 +2104,9 @@ const PRODUCTS = [
     "carton_dim": "34 x 29.3 x 49.5cm",
     "qty_carton": "50pcs/carton",
     "year": "",
-    "product_size": ""
+    "product_size": "",
+    "image2": "images/GC06-Standard-alt1.jpg",
+    "image3": ""
   },
   {
     "model": "GC11",
@@ -1999,7 +2131,9 @@ const PRODUCTS = [
     "year": "2025",
     "product_size": "130.68 x 91.2 x 38mm",
     "power": "Max 65W+18W",
-    "safety": "Intelligent Protection (short-circuit, overload, high/low voltage, over-temperature)"
+    "safety": "Intelligent Protection (short-circuit, overload, high/low voltage, over-temperature)",
+    "image2": "images/GC11-alt1.jpg",
+    "image3": ""
   },
   {
     "model": "GC11S",
@@ -2029,7 +2163,9 @@ const PRODUCTS = [
     "p_5000": "65.0",
     "year": "2025",
     "product_size": "130.68 x 91.21 x 38mm",
-    "safety": "Intelligent Protection (short-circuit, overload, high/low voltage, over-temperature)"
+    "safety": "Intelligent Protection (short-circuit, overload, high/low voltage, over-temperature)",
+    "image2": "images/GC11S-alt1.jpg",
+    "image3": ""
   },
   {
     "model": "GC11-Pro",
@@ -2057,7 +2193,9 @@ const PRODUCTS = [
     "box_gw": "257g",
     "carton_gw": "",
     "year": "",
-    "product_size": "130.68 x 91.2 x 38mm"
+    "product_size": "130.68 x 91.2 x 38mm",
+    "image2": "images/GC11-Pro-alt1.jpg",
+    "image3": ""
   },
   {
     "model": "ZNB01",
@@ -2080,7 +2218,9 @@ const PRODUCTS = [
     "box_gw": "190.0g",
     "carton_gw": "",
     "year": "",
-    "product_size": "82 x 82 x 80mm"
+    "product_size": "82 x 82 x 80mm",
+    "image2": "",
+    "image3": ""
   },
   {
     "category": "Car Charger",
@@ -2110,7 +2250,9 @@ const PRODUCTS = [
     "carton_dim": "40.5 x 35.8 x 31.8cm",
     "qty_carton": "80pcs/carton",
     "year": "",
-    "product_size": "61 x 33.5 x 153mm"
+    "product_size": "61 x 33.5 x 153mm",
+    "image2": "images/GC08-PD+L-alt2.jpg",
+    "image3": ""
   },
   {
     "category": "Car Charger",
@@ -2140,7 +2282,9 @@ const PRODUCTS = [
     "carton_dim": "40.5 x 35.8 x 31.8cm",
     "qty_carton": "80pcs/carton",
     "year": "",
-    "product_size": "61 x 33.5 x 153mm"
+    "product_size": "61 x 33.5 x 153mm",
+    "image2": "images/GC08-PD+C-alt2.jpg",
+    "image3": ""
   },
   {
     "category": "Car Charger",
@@ -2170,7 +2314,9 @@ const PRODUCTS = [
     "carton_dim": "40.5 x 35.8 x 31.8cm",
     "qty_carton": "80pcs/carton",
     "year": "",
-    "product_size": "61 x 33.5 x 153mm"
+    "product_size": "61 x 33.5 x 153mm",
+    "image2": "images/GC08-2PD-alt2.jpg",
+    "image3": ""
   },
   {
     "category": "Car Bluetooth MP3",
@@ -2203,7 +2349,9 @@ const PRODUCTS = [
     "p_2000": "53.0",
     "p_5000": "52.0",
     "year": "",
-    "product_size": ""
+    "product_size": "",
+    "image2": "",
+    "image3": ""
   },
   {
     "category": "Car Bluetooth MP3",
@@ -2236,7 +2384,9 @@ const PRODUCTS = [
     "p_2000": "53.0",
     "p_5000": "52.0",
     "year": "",
-    "product_size": ""
+    "product_size": "",
+    "image2": "",
+    "image3": ""
   },
   {
     "category": "Car Bluetooth MP3",
@@ -2269,7 +2419,9 @@ const PRODUCTS = [
     "p_2000": "53.0",
     "p_5000": "52.0",
     "year": "",
-    "product_size": ""
+    "product_size": "",
+    "image2": "",
+    "image3": ""
   },
   {
     "model": "GC32",
@@ -2311,7 +2463,7 @@ const PRODUCTS = [
     "p_500": "82",
     "p_2000": "81",
     "p_5000": "80",
-    "image2": "",
+    "image2": "images/GC32-alt1.jpg",
     "image3": "",
     "acc": "",
     "product_size": ""
@@ -2352,11 +2504,281 @@ const PRODUCTS = [
     "product_nw": "172 g",
     "weight": "",
     "box_gw": "",
-    "p_sample": "",
+    "p_sample": "6.21",
+    "p_500": "",
+    "p_2000": "",
+    "p_5000": "",
+    "image2": "images/GC33-alt1.jpg",
+    "image3": "",
+    "acc": "",
+    "product_size": ""
+  },
+  {
+    "model": "AP02",
+    "category": "Car Bluetooth MP3",
+    "type_cn": "车载FM发射器",
+    "type_en": "Car FM Transmitter",
+    "image": "images/AP02.jpg",
+    "bt": "BT 5.0",
+    "power": "Dual USB (5V/2.1A)",
+    "ports": "2x USB-A, TF Card Slot",
+    "features": "FM Transmitter, Hands-Free Calling, Voltage Display, TF Card & U-Disk Play, 10 m Range",
+    "signal": "10 m",
+    "dim": "",
+    "fm": "87.5-108.0 MHz",
+    "selling": "🎵 Dual USB + TF card - plays music from U-disk or TF card, 5V/2.1A charging while it plays\n🔊 FM transmitter - streams phone audio to any car radio, hands-free calling built in\n🔋 Voltage display - shows battery voltage on screen so you catch a weak battery early",
+    "desc": "Product Name: AP02 Car FM Transmitter MP3 Player\nBluetooth: BT 5.0\nPorts: 2x USB-A, TF Card Slot\nUSB Output: 5V/2.1A\nFM Range: 87.5-108.0 MHz\nTransmission Distance: 10 m\nDisplay: Voltage display\nFunctions: hands-free calling, U-disk / TF card playback",
+    "proto": "",
+    "carton_gw": "",
+    "product_dim": "",
+    "box_dim": "",
+    "carton_dim": "",
+    "qty_carton": "",
+    "year": "",
+    "chip": "",
+    "screen": "",
+    "input_v": "",
+    "battery": "",
+    "cable": "",
+    "material": "",
+    "color": "",
+    "cert": "",
+    "safety": "",
+    "audio": "",
+    "rxtx": "",
+    "product_nw": "",
+    "weight": "",
+    "box_gw": "",
+    "p_sample": "2.59",
     "p_500": "",
     "p_2000": "",
     "p_5000": "",
     "image2": "",
+    "image3": "",
+    "acc": "",
+    "product_size": ""
+  },
+  {
+    "model": "ER9",
+    "category": "Car Bluetooth MP3",
+    "type_cn": "便携蓝牙播放器",
+    "type_en": "Car MP3 Player",
+    "image": "images/ER9.jpg",
+    "bt": "BT 5.4",
+    "power": "",
+    "ports": "USB, TF Card",
+    "features": "Portable Media Player, Hands-Free Calling, Bluetooth FM Transmitter",
+    "signal": "10 m",
+    "dim": "",
+    "fm": "87.5-108.0 MHz",
+    "selling": "📻 BT 5.4 stable link - low latency streaming from phone to car radio\n🎧 Hands-free calling - built-in mic, answer on the road without touching the phone\n💾 Portable media player - plays from USB and TF card",
+    "desc": "Product Name: ER9 Bluetooth 5.4 Portable Media Player\nBluetooth: BT 5.4\nFunctions: hands-free calling, FM transmitter, USB / TF card playback\nPorts: USB, TF Card Slot",
+    "proto": "",
+    "carton_gw": "",
+    "product_dim": "",
+    "box_dim": "",
+    "carton_dim": "",
+    "qty_carton": "",
+    "year": "",
+    "chip": "",
+    "screen": "",
+    "input_v": "",
+    "battery": "",
+    "cable": "",
+    "material": "",
+    "color": "",
+    "cert": "",
+    "safety": "",
+    "audio": "",
+    "rxtx": "",
+    "product_nw": "",
+    "weight": "",
+    "box_gw": "",
+    "p_sample": "7.30",
+    "p_500": "",
+    "p_2000": "",
+    "p_5000": "",
+    "image2": "images/ER9-alt1.jpg",
+    "image3": "",
+    "acc": "",
+    "product_size": ""
+  },
+  {
+    "model": "G11",
+    "category": "Car Bluetooth MP3",
+    "type_cn": "车载蓝牙MP3",
+    "type_en": "Car MP3 Player",
+    "image": "images/G11.jpg",
+    "bt": "",
+    "power": "3.1A Dual USB",
+    "ports": "2x USB-A, TF Card / U-Disk",
+    "features": "Bluetooth MP3 Player, FM Transmitter, Wireless Radio Adapter",
+    "signal": "10 m",
+    "dim": "",
+    "fm": "87.5-108.0 MHz",
+    "selling": "🎵 TF card / U-disk playback - plug and play, no app needed\n⚡ 3.1A dual USB - charge two phones while streaming music\n📡 Wireless radio adapter - turns any car radio into a Bluetooth receiver",
+    "desc": "Product Name: G11 Car Bluetooth MP3 Player\nUSB Output: 3.1A dual USB\nPorts: 2x USB-A, TF Card / U-Disk\nFunctions: Bluetooth MP3 playback, FM transmitter, wireless radio adapter",
+    "proto": "",
+    "carton_gw": "",
+    "product_dim": "",
+    "box_dim": "",
+    "carton_dim": "",
+    "qty_carton": "",
+    "year": "",
+    "chip": "",
+    "screen": "",
+    "input_v": "",
+    "battery": "",
+    "cable": "",
+    "material": "",
+    "color": "",
+    "cert": "",
+    "safety": "",
+    "audio": "",
+    "rxtx": "",
+    "product_nw": "",
+    "weight": "",
+    "box_gw": "",
+    "p_sample": "5.90",
+    "p_500": "",
+    "p_2000": "",
+    "p_5000": "",
+    "image2": "",
+    "image3": "",
+    "acc": "",
+    "product_size": ""
+  },
+  {
+    "model": "G7",
+    "category": "Car Bluetooth MP3",
+    "type_cn": "车载FM发射器",
+    "type_en": "Car FM Transmitter",
+    "image": "images/G7.jpg",
+    "bt": "BT 5.0",
+    "power": "USB Charger",
+    "ports": "USB-A, TF Card",
+    "features": "FM Modulator, Hands-Free Calling, USB Charger, MP3 Player",
+    "signal": "10 m",
+    "dim": "",
+    "fm": "87.5-108.0 MHz",
+    "selling": "🎵 BT 5.0 FM modulator - streams to any FM car radio in seconds\n📞 Hands-free kit - built-in mic for calls on the road\n🔌 USB charger + TF card - charge and play at the same time",
+    "desc": "Product Name: G7 Car FM Transmitter MP3 Player\nBluetooth: BT 5.0\nFunctions: FM modulation, hands-free calling, MP3 playback, USB charging\nPorts: USB-A, TF Card Slot\nVoltage: DC 12V-24V",
+    "proto": "",
+    "carton_gw": "",
+    "product_dim": "",
+    "box_dim": "",
+    "carton_dim": "",
+    "qty_carton": "",
+    "year": "",
+    "chip": "",
+    "screen": "",
+    "input_v": "",
+    "battery": "",
+    "cable": "",
+    "material": "",
+    "color": "",
+    "cert": "",
+    "safety": "",
+    "audio": "",
+    "rxtx": "",
+    "product_nw": "",
+    "weight": "",
+    "box_gw": "",
+    "p_sample": "4.50",
+    "p_500": "",
+    "p_2000": "",
+    "p_5000": "",
+    "image2": "images/G7-alt1.jpg",
+    "image3": "",
+    "acc": "",
+    "product_size": ""
+  },
+  {
+    "model": "C9",
+    "category": "Car Bluetooth MP3",
+    "type_cn": "车载蓝牙MP3",
+    "type_en": "Car FM Transmitter",
+    "image": "images/C9.jpg",
+    "bt": "",
+    "power": "3.4A PD Fast Charging",
+    "ports": "USB-C (PD), USB-A",
+    "features": "Bluetooth MP3 Player, FM Transmitter, Hands-Free Call, PD Fast Charging",
+    "signal": "",
+    "dim": "",
+    "fm": "87.5-108.0 MHz",
+    "selling": "⚡ 3.4A PD fast charging - Type-C PD output for quick top-ups\n🎵 FM transmitter + BT MP3 - stream music and take calls hands-free\n💡 Compact plug-in body - fits any 12-24V cigarette lighter socket",
+    "desc": "Product Name: C9 Car Bluetooth MP3 Player\nOutput: 3.4A PD fast charging (USB-C), USB-A\nFunctions: Bluetooth MP3 playback, FM transmitter, hands-free call\nVoltage: DC 12V-24V",
+    "proto": "",
+    "carton_gw": "",
+    "product_dim": "",
+    "box_dim": "",
+    "carton_dim": "",
+    "qty_carton": "",
+    "year": "",
+    "chip": "",
+    "screen": "",
+    "input_v": "",
+    "battery": "",
+    "cable": "",
+    "material": "",
+    "color": "",
+    "cert": "",
+    "safety": "",
+    "audio": "",
+    "rxtx": "",
+    "product_nw": "",
+    "weight": "",
+    "box_gw": "",
+    "p_sample": "2.99",
+    "p_500": "",
+    "p_2000": "",
+    "p_5000": "",
+    "image2": "",
+    "image3": "",
+    "acc": "",
+    "product_size": ""
+  },
+  {
+    "model": "GR21",
+    "category": "Bluetooth Receiver",
+    "type_cn": "蓝牙接收发射器",
+    "type_en": "Bluetooth Transceiver",
+    "image": "images/GR21.jpg",
+    "bt": "",
+    "power": "",
+    "ports": "3.5mm AUX, TF Card",
+    "features": "Bluetooth Audio Transmitter & Receiver, 3.5mm AUX, TF Card, Long Battery Life",
+    "signal": "15 m",
+    "dim": "",
+    "fm": "",
+    "selling": "🔁 TX / RX in one - turn a wired speaker into Bluetooth, or send TV audio to BT headphones\n🎧 3.5mm AUX + TF card - works with car stereo, TV, home audio and headphones\n🔋 Long battery life - built-in battery for cable-free use on the go",
+    "desc": "Product Name: GR21 Portable Bluetooth Audio Transmitter / Receiver\nModes: TX (transmit) and RX (receive)\nPorts: 3.5mm AUX, TF Card Slot\nRange: 15 m\nBattery: built-in, long standby\nUse: car stereo, TV, home audio, headphones",
+    "proto": "",
+    "carton_gw": "",
+    "product_dim": "",
+    "box_dim": "",
+    "carton_dim": "",
+    "qty_carton": "",
+    "year": "",
+    "chip": "",
+    "screen": "",
+    "input_v": "",
+    "battery": "",
+    "cable": "",
+    "material": "",
+    "color": "",
+    "cert": "",
+    "safety": "",
+    "audio": "",
+    "rxtx": "TX/RX",
+    "product_nw": "",
+    "weight": "",
+    "box_gw": "",
+    "p_sample": "5.73",
+    "p_500": "",
+    "p_2000": "",
+    "p_5000": "",
+    "image2": "images/GR21-alt1.jpg",
     "image3": "",
     "acc": "",
     "product_size": ""
