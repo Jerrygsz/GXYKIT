@@ -1,4 +1,4 @@
-const DATA_VERSION = '2026-12-15-2250';
+const DATA_VERSION = '2026-12-15-2355';
 const QUOTE_QR = {"wechat":{"src":"","show":true},"alipay":{"src":"","show":true}};
 const PRODUCTS = [
   {
@@ -1293,7 +1293,7 @@ const PRODUCTS = [
     "rxtx": "RX",
     "selling": "🌈 Built-in RGB Lighting​ – Adds stylish visual effect while in use.\n💾 TF Card Playback​ – Plays music directly from a microSD card without a phone.\n🔋 Rechargeable Battery​ – 250mAh battery with up to 16 hours of standby time.",
     "desc": "Product Name: GR07 RGB Light Bluetooth Receiver\nBluetooth Version: 5.4\nBluetooth Profiles: A2DP, AVRCP, HFP/HSP\nAudio Codecs: SBC, AAC\n\nWireless Range: 10m (open space, line-of-sight)\nMicrophone Effective Distance: 0–1.0m\n\nWorking Voltage: DC 5V\n\nUSB-C Input: 5V / 30mA (Max)\n\n3.5mm Aux Output: 1 × 3.5mm Stereo Jack\nTF (microSD) Card Slot: 1 × Slot, supports up to 32GB\nSupported Audio Formats: MP3, WMA\nOperating Temperature: 0°C – 45°C\n\nBattery Capacity: Built-in 250mAh rechargeable lithium battery\nStandby Time: Up to 16 hours\nCharging Time: Approx. 2 hours\n\nCertifications: CE, FCC, RoHS\nOther Features: Built-in RGB lighting & TF (microSD) Card Playback",
-    "p_sample": "3.15",
+    "p_sample": "21.08",
     "p_500": "21.0",
     "p_2000": "20.0",
     "p_5000": "19.0",
@@ -1325,7 +1325,7 @@ const PRODUCTS = [
     "weight": "25.0 g",
     "cable": "1.5m",
     "p_2000": "10.0",
-    "p_5000": "8.0",
+    "p_5000": "10",
     "acc": "User Manual, 3.5mm Audio Cable",
     "proto": "SBC, A2DP, HFP, HSP",
     "p_sample": "12.0",
