@@ -4027,6 +4027,26 @@ const PI_BANK = {
 const QR_DEFAULT_FILE = { wechat: 'images/qr/wechat-pay.png', alipay: 'images/qr/alipay.png' };
 const QR_LABEL = { wechat: 'WeChat Pay', alipay: 'Alipay' };
 
+// Company seal comes from the same data.js the admin writes (QUOTE_SEAL). It is stamped over
+// the corner shared by the payment codes, small enough that both stay scannable.
+function quoteSealCfg() {
+  if (typeof QUOTE_SEAL !== 'undefined' && QUOTE_SEAL) return QUOTE_SEAL;
+  if (typeof window !== 'undefined' && window.QUOTE_SEAL) return window.QUOTE_SEAL;
+  return {};
+}
+
+// Built-in seal (images/qr/seal.png). Returned as an absolute URL so the print window, whose
+// document has no usable base URL, can still load it.
+const SEAL_DEFAULT_FILE = 'images/qr/seal.png';
+
+function quoteSealSrc() {
+  const c = quoteSealCfg() || {};
+  if (c.show === false) return '';
+  const custom = String(c.src || '').trim();
+  if (custom) return custom;
+  return location.origin + location.pathname.replace(/[^\/]*$/, '') + SEAL_DEFAULT_FILE;
+}
+
 function quoteQrCfg() {
   if (typeof QUOTE_QR !== 'undefined' && QUOTE_QR) return QUOTE_QR;
   if (typeof window !== 'undefined' && window.QUOTE_QR) return window.QUOTE_QR;
@@ -4115,6 +4135,7 @@ function buildPIHTML() {
     ? '<div class="rate">Exchange rate: 1 USD = ' + GLOBAL_RATE.toFixed(4) + ' RMB (' + piEsc(rateSourceLabel()) + ', locked ' + piEsc(rateStamp()) + ')</div>'
     : '';
   const qrKeys = quoteQrKeys();
+  const sealSrc = quoteSealSrc();
   const buyer = '<div class="box"><b>Buyer:</b> ' + piEsc(quoteCustomer.company || '\u2014')
     + '<br><b>ATTN:</b> ' + piEsc(quoteCustomer.name || '\u2014')
     + '<br><b>Tel:</b> ' + piEsc(quoteCustomer.phone || '\u2014')
@@ -4148,7 +4169,8 @@ function buildPIHTML() {
     + '.rate{font-size:6pt}'
     + '.pay{font-size:6.8pt;line-height:1.45;padding:4px 6px;margin-top:5px}'
     + '.pay h4{font-size:7.2pt;margin:0 0 2px}'
-    + '.qrs img{width:50px}'
+    + '.qrs img{height:108px;width:auto;max-width:96px}'
+    + '.qrs .seal{width:44px;top:-3px}'
     + '.terms{font-size:6.2pt;line-height:1.45;margin-top:5px}'
     + '.terms b{font-size:6.4pt}'
     + '.sign{font-size:6.6pt;margin-top:8px}'
@@ -4184,9 +4206,12 @@ function buildPIHTML() {
     + '.pay h4{margin:0 0 3px;font-size:8.6pt;letter-spacing:.5px}'
     + '.pay-flex{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}'
     + '.pay-rows{flex:1;min-width:0}'
-    + '.qrs{display:flex;gap:8px}'
+    + '.qrs{display:flex;gap:8px;position:relative}'
+    // The seal straddles the top edge of both posters: it sits on the brand/title band and the
+    // blank header strip, stopping above the code patterns so both codes stay scannable.
+    + '.qrs .seal{position:absolute;left:50%;top:-4px;transform:translateX(-50%);width:54px;height:auto;opacity:.92;pointer-events:none;z-index:2}'
     + '.qrs figure{margin:0;text-align:center}'
-    + '.qrs img{display:block;width:60px;height:auto;margin:0 auto 2px}'
+    + '.qrs img{display:block;height:132px;width:auto;max-width:118px;margin:0 auto 2px}'
     + '.qrs figcaption{font-size:6pt;line-height:1.2;color:#333}'
     + '.terms{font-size:7.4pt;line-height:1.6;margin-top:8px}'
     + '.terms b{font-size:7.8pt}'
@@ -4209,10 +4234,12 @@ function buildPIHTML() {
     + '<div><b>Account Number:</b> ' + piEsc(PI_BANK.accountNumber) + '</div>'
     + '<div><b>Bank Name:</b> ' + piEsc(PI_BANK.bankName) + '</div>'
     + '</div>'
+    // The posters carry their own brand labels, so no figcaption is repeated under them.
     + (qrKeys.length ? '<div class="qrs">' + qrKeys.map(function (k) {
-        return '<figure><img src="' + piEsc(quoteQrSrc(k)) + '" alt="">'
-          + '<figcaption>' + (k === 'wechat' ? 'WeChat Pay 微信' : 'Alipay 支付宝') + '</figcaption></figure>';
-      }).join('') + '</div>' : '')
+        return '<figure><img src="' + piEsc(quoteQrSrc(k)) + '" alt=""></figure>';
+      }).join('')
+      + (sealSrc ? '<img class="seal" src="' + piEsc(sealSrc) + '" alt="">' : '')
+      + '</div>' : '')
     + '</div></div>'
     + '<div class="terms"><b>REMARKS</b><ol>'
     + PI_TERMS.map(function (t) { return '<li><b>' + piEsc(t[0]) + ':</b> ' + piEsc(t[1]) + '</li>'; }).join('')
@@ -4350,6 +4377,27 @@ function piPictureBase64(url, w, h) {
   });
 }
 
+// The seal keeps its transparency: routing it through piPictureBase64 would paint a white
+// box over the payment code underneath.
+function piSealBase64(url, w, h) {
+  return new Promise(function (resolve) {
+    const img = new Image();
+    img.onload = function () {
+      try {
+        const c = document.createElement('canvas');
+        c.width = w; c.height = h;
+        const ctx = c.getContext('2d');
+        const r = Math.min(w / img.naturalWidth, h / img.naturalHeight);
+        const dw = img.naturalWidth * r, dh = img.naturalHeight * r;
+        ctx.drawImage(img, (w - dw) / 2, (h - dh) / 2, dw, dh);
+        resolve(c.toDataURL('image/png').split(',')[1] || '');
+      } catch (e) { resolve(''); }
+    };
+    img.onerror = function () { resolve(''); };
+    img.src = url;
+  });
+}
+
 // Same sheet as the customer's PI workbook: letterhead, Invoice/Date line, Buyer + Seller
 // blocks, ten-column detail table with category bands, two total rows, bank block, remarks.
 function exportQuoteXLSX() {
@@ -4371,17 +4419,20 @@ function exportQuoteXLSX() {
   });
   const flat = [];
   groups.forEach(function (g) { g.rows.forEach(function (r) { flat.push(r); }); });
+  const sealSrc = quoteSealSrc();
   showToast('Building the PI workbook...', 'info');
   loadExcelJS().then(function (ExcelJS) {
-    const qrKeys = quoteQrKeys();
-    const qrBox = { wechat: [109, 128], alipay: [166, 128] };
+const qrKeys = quoteQrKeys();
+  const sealSrc = quoteSealSrc();
+    const qrBox = { wechat: [156, 192], alipay: [156, 192] };
     return Promise.all(flat.map(function (r) {
       return piPictureBase64(base + webpSrc(r.p.image), 166, 120);
     }).concat(qrKeys.map(function (k) {
       return piPictureBase64(quoteQrSrc(k), qrBox[k][0], qrBox[k][1]);
-    }))).then(function (all) {
+    })).concat(sealSrc ? [piSealBase64(sealSrc, 96, 96)] : [])).then(function (all) {
       const pics = all.slice(0, flat.length);
-      const qrPics = all.slice(flat.length);
+      const qrPics = all.slice(flat.length, flat.length + qrKeys.length);
+      const sealB64 = sealSrc ? all[all.length - 1] : '';
       const wb = new ExcelJS.Workbook();
       wb.creator = PI_COMPANY;
       const ws = wb.addWorksheet('PI');
@@ -4483,7 +4534,7 @@ function exportQuoteXLSX() {
           // inside its own row, whatever renderer opens the file.
           ws.addImage(imgId, {
             tl: { col: 3, row: row - 1 },
-            br: { col: 4, row: row },
+            ext: { width: 160, height: 116 },
             editAs: 'oneCell'
           });
         }
@@ -4526,20 +4577,36 @@ function exportQuoteXLSX() {
       if (qrKeys.length) {
         const names = qrKeys.map(function (k) { return QR_LABEL[k]; }).join(' / ');
         const namesCn = qrKeys.map(function (k) { return k === 'wechat' ? '微信支付' : '支付宝'; }).join(' / ');
-        put('A' + row + ':B' + row, 'Scan to pay', { bold: true, h: 'right' });
+        put('A' + row + ':B' + row, 'Scan to pay', { bold: true, h: 'right', v: 'top' });
         put('C' + row, '', { h: 'center' });
         put('D' + row, '', { h: 'center' });
-        put('E' + row + ':I' + row, names + '\nPlease quote the PI No. in the payment remark.\n收款码：' + namesCn + '，付款时请备注 PI 号。', { size: 9, h: 'left' });
-        height(row, 96);
+        put('F' + row + ':I' + row, names + '\nPlease quote the PI No. in the payment remark.\n收款码：' + namesCn + '，付款时请备注 PI 号。', { size: 9, h: 'left', v: 'top' });
+        height(row, 172);
         qrKeys.forEach(function (k, i) {
           if (!qrPics[i]) return;
           const qrId = wb.addImage({ base64: qrPics[i], extension: 'png' });
+          // Fixed pixel size instead of a stretched cell range: viewers differ in how they map
+          // row height to pixels, and stretching made the codes print over the rows below.
           ws.addImage(qrId, {
-            tl: { col: 2 + i, row: row - 1 },
-            br: { col: 3 + i, row: row },
+            tl: { col: [2.0, 3.42][i] || (2 + i), row: row - 1 },
+            ext: { width: 156, height: 192 },
             editAs: 'oneCell'
           });
         });
+        // Seal straddles the top edge of both codes: it sits on the brand/title band of the posters
+        // and stops above the code patterns, so a single stamp covers both headers without
+        // touching either code.
+        if (sealB64 && qrKeys.length) {
+          const sealId = wb.addImage({ base64: sealB64, extension: 'png' });
+          ws.addImage(sealId, {
+            tl: { col: qrKeys.length > 1 ? 3.2 : 2.62, row: row - 1 + 0.02 },
+            ext: { width: 56, height: 56 },
+            editAs: 'oneCell'
+          });
+        }
+        row += 1;
+        // Spacer row so the code images never print over the remarks in stricter viewers.
+        height(row, 56);
         row += 1;
       }
 

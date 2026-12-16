@@ -11,6 +11,7 @@
     document.write('<script src="data.js?v=' + Date.now() + '"><\/script>');
   </script>
 <script src="https://cdn.sheetjs.com/xlsx-latest/package/dist/xlsx.full.min.js"></script>
+<script src="pi-engine.js?v=20261216c"></script>
 <style>
 /* ===== Reset & Base ===== */
 *, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
@@ -779,6 +780,13 @@ body { font-family: var(--font); background: var(--bg); color: var(--text); min-
       </summary>
       <div class="qr-cards" id="qrCards"></div>
     </details>
+    <details class="qr-panel" id="sealPanel" open>
+      <summary class="qr-panel-head">
+        <span class="qr-panel-title">Company Seal</span>
+        <span class="qr-panel-hint" id="sealPanelHint">stamped on the corner of the payment codes</span>
+      </summary>
+      <div class="qr-cards" id="sealCards"></div>
+    </details>
     <div class="quote-layout">
       <div class="selector-area">
         <div class="toolbar" style="margin-bottom:12px">
@@ -1090,6 +1098,8 @@ function initApp() {
   renderQuoteProducts();
   renderCart();
   renderQuoteQr();
+  loadSeal();
+  renderSeal();
   renderHealth();
 }
 
@@ -1862,9 +1872,10 @@ function renderQuoteQr() {
   box.innerHTML = ['wechat', 'alipay'].map(function (k) {
     const st = quoteQrState[k];
     const label = QUOTE_QR_LABEL[k];
-    const thumb = st.src
-      ? '<img class="qr-thumb" src="' + st.src + '" alt="' + label + '">'
-      : '<div class="qr-thumb empty">Built-in ' + label + ' code</div>';
+    // Always show a picture: a custom upload when present, otherwise the built-in code, so the
+    // panel never leaves you guessing what will be printed.
+    const shown = st.src || ('images/qr/' + (k === 'wechat' ? 'wechat-pay' : 'alipay') + '.png');
+    const thumb = '<img class="qr-thumb" src="' + shown + '" alt="' + label + '">';
     return '<div class="qr-card">'
       + '<div class="qr-card-head"><span>' + label + '</span><span class="qr-state">' + (st.src ? 'custom' : 'built-in') + '</span></div>'
       + thumb
@@ -1942,10 +1953,110 @@ function toggleQuoteQr(k, on) {
   persistQuoteQr();
 }
 
+// ===== Company seal (stamped on the payment-code corner of the PI) =====
+const SEAL_KEY = 'gxykit_quote_seal';
+let sealState = { src: '', show: true };
+
+function loadSeal() {
+  try {
+    const raw = localStorage.getItem(SEAL_KEY);
+    if (!raw) return;
+    const o = JSON.parse(raw) || {};
+    sealState = { src: typeof o.src === 'string' ? o.src : '', show: o.show !== false };
+  } catch (e) { sealState = { src: '', show: true }; }
+}
+
+function persistSeal(msg) {
+  try {
+    localStorage.setItem(SEAL_KEY, JSON.stringify(sealState));
+  } catch (e) {
+    showToast('Storage full - the seal was not saved', 'danger');
+    return false;
+  }
+  markDirty();
+  if (msg) showToast(msg, 'success');
+  return true;
+}
+
+function renderSeal() {
+  const box = document.getElementById('sealCards');
+  if (!box) return;
+  // The built-in seal ships with the site, so the panel always shows what will be stamped;
+  // an upload replaces it and can be removed to fall back to the built-in one.
+  const custom = !!sealState.src;
+  const shown = custom ? sealState.src : 'images/qr/seal.png';
+  box.innerHTML = '<div class="qr-card">'
+    + '<div class="qr-card-head"><span>Company seal</span><span class="qr-state">' + (custom ? 'custom default' : 'built-in') + '</span></div>'
+    + '<img class="qr-thumb" src="' + shown + '" alt="Company seal">'
+    + '<div class="qr-actions">'
+    + '<button class="btn btn-ghost btn-sm" id="sealPick">Upload</button>'
+    + '<button class="btn btn-ghost btn-sm" id="sealClear"' + (custom ? '' : ' disabled') + '>Remove</button>'
+    + '</div>'
+    + '<label class="qr-show"><input type="checkbox" id="sealShow"' + (sealState.show ? ' checked' : '') + '> Stamp on the quotation</label>'
+    + '</div>'
+    + '<input type="file" id="sealFileInput" accept="image/*" style="display:none">';
+  const pick = document.getElementById('sealPick');
+  if (pick) pick.onclick = function () {
+    const f = document.getElementById('sealFileInput');
+    if (f) { f.value = ''; f.click(); }
+  };
+  const clr = document.getElementById('sealClear');
+  if (clr) clr.onclick = clearSeal;
+  const show = document.getElementById('sealShow');
+  if (show) show.onchange = function (e) { sealState.show = !!e.target.checked; persistSeal(); };
+  const fi = document.getElementById('sealFileInput');
+  if (fi) fi.onchange = function () { handleSealFile(fi); };
+  const hint = document.getElementById('sealPanelHint');
+  if (hint) hint.textContent = custom
+    ? 'custom seal · placed beside the payment codes'
+    : 'built-in seal · upload to replace it';
+}
+
+function handleSealFile(input) {
+  const file = input.files && input.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = function (e) {
+    const img = new Image();
+    img.onload = function () {
+      // Keep transparency: a white-filled seal would hide the payment code underneath.
+      const S = 320;
+      const c = document.createElement('canvas');
+      c.width = S; c.height = S;
+      const ctx = c.getContext('2d');
+      const r = Math.min(S / img.width, S / img.height);
+      const dw = img.width * r, dh = img.height * r;
+      ctx.drawImage(img, (S - dw) / 2, (S - dh) / 2, dw, dh);
+      const dataUrl = c.toDataURL('image/png');
+      if (!confirm('Set this seal as the default company seal?')) {
+        showToast('Seal uploaded but not set as default', 'warn');
+        renderSeal();
+        return;
+      }
+      sealState.src = dataUrl;
+      sealState.show = true;
+      if (persistSeal('Default company seal saved')) renderSeal();
+    };
+    img.onerror = function () { showToast('Image load failed', 'danger'); };
+    img.src = e.target.result;
+  };
+  reader.onerror = function () { showToast('File read failed', 'danger'); };
+  reader.readAsDataURL(file);
+}
+
+function clearSeal() {
+  if (!sealState.src) return;
+  if (!confirm('Remove this seal and go back to the built-in company seal?')) return;
+  sealState.src = '';
+  persistSeal('Reverted to the built-in seal');
+  renderSeal();
+}
+
 function buildDataJS(version) {
   // Merge separated images back into products before export
   reattachImages();
   return 'const DATA_VERSION = \'' + version + '\';\n'
+    + 'const QUOTE_SEAL = ' + JSON.stringify(sealState) + ';\n'
     + 'const QUOTE_QR = ' + JSON.stringify(quoteQrState) + ';\n'
     + 'const PRODUCTS = ' + JSON.stringify(products, null, 2) + ';';
 }
@@ -2828,7 +2939,11 @@ function generateQuote() {
     '<div class="quote-note">' + custNote.replace(/\n/g, '<br>') + '</div>' +
     '</div>';
 
-  document.getElementById('quotePreviewBody').innerHTML = html;
+  // Preview renders the same PI sheet the exports produce, so what you see is what the customer gets.
+  document.getElementById('quotePreviewBody').innerHTML =
+    '<iframe id="piPreviewFrame" title="PI preview" style="width:100%;height:76vh;border:0;border-radius:10px;background:#fff"></iframe>';
+  const frame = document.getElementById('piPreviewFrame');
+  if (frame) frame.srcdoc = PI.buildPIHTML(collectPI(), { autoPrint: false });
   document.getElementById('quoteModalBg').classList.add('show');
   document.getElementById('quoteModalBox').classList.add('show');
 }
@@ -2838,24 +2953,43 @@ function closeQuoteModal() {
   document.getElementById('quoteModalBox').classList.remove('show');
 }
 
+// The sheet itself lives in pi-engine.js (shared with the catalog page) so both exports are
+// identical. This only hands the engine the admin's cart, customer fields and RMB currency.
+let piQuoteNo = '';
+function collectPI() {
+  const val = function (id) { const el = document.getElementById(id); return el ? el.value : ''; };
+  // Same numbering rule as the catalog page so both exports carry an identical PI No.
+  if (!piQuoteNo) piQuoteNo = 'PI-' + new Date().toISOString().slice(0, 10).replace(/-/g, '');
+  return {
+    buyer: {
+      company: val('custCompany'),
+      name: val('custName'),
+      email: val('custEmail'),
+      phone: '',
+      date: new Date().toISOString().slice(0, 10),
+      contract: piQuoteNo
+    },
+    lines: cart.map(function (c) {
+      const p = getCartItem(c);
+      const unit = parseFloat(p[c.priceTier] || p.p_sample || p.p_500 || 0) || 0;
+      return { p: p, qty: c.qty, unit: unit };
+    }),
+    cur: 'RMB'
+  };
+}
+
 function printQuote() {
-  const printWindow = window.open('', '_blank');
-  printWindow.document.write('<html><head><title>Quotation</title><style>' +
-    'body{font-family:Arial,sans-serif;padding:40px;max-width:800px;margin:0 auto}' +
-    'h2{text-align:center}table{width:100%;border-collapse:collapse;margin:20px 0}' +
-    'th,td{padding:10px;text-align:left;border-bottom:1px solid #ddd}' +
-    'th{background:#f5f5f7;font-weight:600}.total{text-align:right;font-size:1.5rem;font-weight:700;margin:20px 0}' +
-    '.meta{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:20px}' +
-    '.meta-item{background:#f5f5f7;padding:10px;border-radius:6px}' +
-    '.meta-item label{font-size:0.75rem;color:#666;display:block}' +
-    '.meta-item span{font-weight:600}' +
-    '</style></head><body>' + document.getElementById('quotePreviewBody').innerHTML + '</body></html>');
-  printWindow.document.close();
-  printWindow.print();
+  if (cart.length === 0) { showToast('Please select at least one product', 'warn'); return; }
+  const w = window.open('', '_blank');
+  if (!w) { showToast('Allow pop-ups to open the PI sheet', 'warn'); return; }
+  w.document.open();
+  w.document.write(PI.buildPIHTML(collectPI(), { autoPrint: true }));
+  w.document.close();
+  showToast('Pick "Save as PDF" in the print dialog', 'info');
 }
 
 // ===== EXCEL EXPORT =====
-function exportQuoteExcel() {
+function exportQuoteExcelLegacy() {
   if (cart.length === 0) {
     showToast('Please select at least one product', 'warn');
     return;
@@ -2913,6 +3047,30 @@ function exportQuoteExcel() {
   XLSX.utils.book_append_sheet(wb, ws, 'Quotation');
   XLSX.writeFile(wb, 'Quotation_' + custName.replace(/\s+/g, '_') + '_' + dateStr.replace(/\//g, '-') + '.xlsx');
   showToast('Excel exported!', 'success');
+}
+
+// ===== PI EXPORT (identical sheet to the catalog page) =====
+function exportQuoteExcel() {
+  if (cart.length === 0) {
+    showToast('Please select at least one product', 'warn');
+    return;
+  }
+  const out = collectPI();
+  showToast('Building the PI workbook...', 'info');
+  PI.exportPIWorkbook(out).then(function (res) {
+    const blob = new Blob([res.buf], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+    const link = document.createElement('a');
+    const safe = String(res.piNo).replace(/[^A-Za-z0-9._-]+/g, '-');
+    link.href = URL.createObjectURL(blob);
+    link.download = safe + '.xlsx';
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    setTimeout(function () { URL.revokeObjectURL(link.href); }, 5000);
+    showToast('PI workbook exported', 'success');
+  }).catch(function (e) {
+    showToast('Excel export failed: ' + (e && e.message ? e.message : e), 'danger');
+  });
 }
 
 // ===== TOAST =====
