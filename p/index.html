@@ -436,41 +436,7 @@ body {
   box-shadow: 0 2px 8px rgba(0,0,0,0.12);
 }
 
-/* ===== Compare Checkbox ===== */
-.compare-check {
-  position: absolute;
-  top: 12px;
-  left: 12px;
-  z-index: 3;
-  width: 24px;
-  height: 24px;
-  border-radius: 6px;
-  border: 2px solid rgba(255,255,255,0.6);
-  background: rgba(255,255,255,0.9);
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  transition: all 0.2s;
-  opacity: 0;
-}
-.product-card:hover .compare-check,
-.compare-check.checked {
-  opacity: 1;
-}
-.compare-check.checked {
-  background: var(--accent-blue);
-  border-color: var(--accent-blue);
-  color: #fff;
-}
-.compare-check svg {
-  width: 14px; height: 14px;
-  stroke: currentColor;
-  stroke-width: 2.5;
-  fill: none;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
+
 
 /* ===== Compare Bar ===== */
 .compare-bar {
@@ -636,11 +602,10 @@ body {
   line-height: 1.4;
   white-space: nowrap;
 }
-.sell-bt { background: rgba(0,113,227,0.1); color: #0071e3; }
-.sell-power { background: rgba(255,149,0,0.1); color: #ff9500; }
-.sell-ports { background: rgba(94,92,230,0.1); color: #5e5ce6; }
-.sell-screen { background: rgba(175,82,222,0.1); color: #af52de; }
-.sell-year { background: rgba(52,199,89,0.1); color: #34c759; }
+.sell-bt, .sell-power, .sell-ports, .sell-screen, .sell-year {
+  background: var(--bg-tertiary);
+  color: var(--text-secondary);
+}
 
 /* ===== Card price range + key specs ===== */
 .card-price {
@@ -651,15 +616,15 @@ body {
   font-weight: 700;
 }
 .card-price .cur {
-  font-size: 0.7rem;
+  font-size: 0.64rem;
   font-weight: 600;
-  color: var(--text-secondary);
+  color: var(--text-tertiary);
   letter-spacing: 0.02em;
 }
 .card-price .range {
-  font-size: 1rem;
+  font-size: 1.14rem;
   color: var(--text-primary);
-  letter-spacing: -0.01em;
+  letter-spacing: -0.02em;
 }
 .card-price.na .range {
   font-size: 0.78rem;
@@ -697,14 +662,14 @@ body {
 .product-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
-  gap: 16px;
-  padding: 18px 20px 110px;
+  gap: 20px;
+  padding: 24px 28px 110px;
   max-width: 1680px;
   margin: 0 auto;
 }
 .product-card {
   background: var(--bg-secondary);
-  border-radius: var(--radius-lg);
+  border-radius: 20px;
   overflow: hidden;
   cursor: pointer;
   transition: transform 0.4s var(--ease), box-shadow 0.4s var(--ease);
@@ -715,8 +680,8 @@ body {
   contain-intrinsic-size: 268px 352px;
 }
 .product-card:hover {
-  transform: translateY(-6px);
-  box-shadow: var(--shadow-float);
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-md);
 }
 .product-card:active {
   transform: scale(0.98);
@@ -738,6 +703,9 @@ body {
 .product-card:hover .card-img-wrap img {
   transform: scale(1.1);
 }
+/* Badges are neutral by default: one glass pill reads as a label, whereas four
+   saturated tags made the photo look busy. Blue/orange remain available for the
+   rare badge that must stand out. */
 .card-badge {
   position: absolute;
   top: 12px; right: 12px;
@@ -745,14 +713,14 @@ body {
   border-radius: 100px;
   font-size: 0.7rem;
   font-weight: 600;
-  color: #fff;
+  color: var(--text-primary);
+  background: rgba(255,255,255,0.88);
+  box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
   z-index: 2;
 }
-.badge-bt { background: var(--accent-blue); }
-.badge-power { background: var(--accent-orange); }
-.badge-fm { background: var(--accent-purple); }
-.badge-new { background: var(--accent-green); }
-.badge-options { background: var(--accent-purple); }
+.badge-bt, .badge-power, .badge-fm, .badge-new, .badge-options { background: rgba(255,255,255,0.88); }
 .card-img-wrap .card-badge:nth-of-type(1) { top: 12px; right: 12px; }
 .card-img-wrap .card-badge:nth-of-type(2) { top: 40px; right: 12px; }
 .card-img-wrap .card-badge:nth-of-type(3) { top: 68px; right: 12px; }
@@ -766,12 +734,11 @@ body {
   flex-direction: column;
   gap: 6px;
   padding: 8px 4px;
-  background: rgba(255,255,255,0.7);
-  width: 48px;
-  min-width: 48px;
+  background: transparent;
+  width: 44px;
+  min-width: 44px;
   align-items: center;
   justify-content: center;
-  border-right: 1px solid rgba(0,0,0,0.04);
 }
 .card-thumb {
   width: 36px;
@@ -798,7 +765,7 @@ body {
   object-fit: cover;
 }
 
-.card-body { padding: 10px 12px 12px; }
+.card-body { padding: 12px 14px 14px; }
 .card-model {
   font-size: 1.12rem; font-weight: 700;
   letter-spacing: -0.01em;
@@ -1372,10 +1339,26 @@ body {
   cursor: pointer;
   box-shadow: 0 3px 12px rgba(0,113,227,0.35);
   z-index: 5;
-  transition: all 0.3s var(--ease);
+/* Hidden at rest: the add-to-quote action is the only per-card control, so it
+     should fade in with the hover instead of competing with the product photo.
+     Cards already in the quotation keep it visible as a green tick, and touch
+     devices (hover: none) show it permanently so it stays tappable. */
+  opacity: 0;
+  transform: translateY(6px) scale(0.92);
+  pointer-events: none;
+  transition: opacity 0.22s var(--ease), transform 0.22s var(--ease), background 0.3s var(--ease), box-shadow 0.3s var(--ease);
+}
+.product-card:hover .quote-btn,
+.product-card:focus-within .quote-btn,
+.quote-btn.added {
+  opacity: 1;
+  transform: none;
+  pointer-events: auto;
+}
+@media (hover: none) {
+  .quote-btn { opacity: 1; transform: none; pointer-events: auto; }
 }
 .quote-btn:hover {
-  transform: scale(1.15) translateY(-2px);
   box-shadow: 0 6px 20px rgba(0,113,227,0.45);
 }
 .quote-btn.added {
@@ -2122,8 +2105,7 @@ details.quote-customer { display: block; padding: 0; }
   .card-badge { font-size: 12px; }
   .sell-point { font-size: 12px; }
   .quote-btn { width: 44px; height: 44px; font-size: 20px; }
-  .compare-check { width: 34px; height: 34px; }
-  .compare-check::after { content: ''; position: absolute; inset: -5px; border-radius: 12px; }
+  
   .quote-panel-close, .modal-close { width: 44px; height: 44px; font-size: 20px; }
   .quote-currency-toggle { height: 36px; font-size: 13px; }
   .quote-item-tier, .quote-tier-select { height: 34px; font-size: 12px; }
@@ -2777,16 +2759,7 @@ function createCard(p) {
   const card = document.createElement('div');
   card.className = 'product-card';
   card.dataset.model = p.model;
-  card.onclick = (e) => {
-    if (e.target.closest('.compare-check')) return;
-    openModal(p);
-  };
-
-  // Compare checkbox
-  const isCompared = compareList.includes(p.model);
-  const compareHTML = `<div class="compare-check ${isCompared ? 'checked' : ''}" onclick="event.stopPropagation();toggleCompare('${p.model}', this)">
-    <svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
-  </div>`;
+  card.onclick = () => openModal(p);
 
   // Badges
   let badges = '';
@@ -2823,7 +2796,6 @@ function createCard(p) {
   const thumbImg = webpSrc(mainImg, true);
   const imgCount = imgs.length;
   card.innerHTML = `
-    ${compareHTML}
     <div class="card-gallery">
       ${imgCount > 1 ? thumbsHTML : ''}
       <div class="card-img-wrap">
@@ -2845,7 +2817,14 @@ function createCard(p) {
     thumbs.forEach((thumb, idx) => {
       thumb.addEventListener('click', function(e) {
         e.stopPropagation();
-        if (mainImgEl) { mainImgEl.dataset.fb = ''; mainImgEl.src = webpSrc(imgs[idx], false); }
+        if (mainImgEl) {
+          // srcset has to move together with src: with the old srcset still in place the
+          // browser keeps picking the original main image and the card looks frozen.
+          mainImgEl.dataset.fb = '';
+          mainImgEl.dataset.orig = imgs[idx];
+          mainImgEl.srcset = webpSrc(imgs[idx], true) + ' 480w, ' + webpSrc(imgs[idx], 'mid') + ' 720w, ' + webpSrc(imgs[idx], false) + ' 1200w';
+          mainImgEl.src = webpSrc(imgs[idx], false);
+        }
         thumbs.forEach(t => t.classList.remove('active'));
         thumb.classList.add('active');
       });
@@ -3141,7 +3120,7 @@ paramsHTML += '<div class="modal-section"><div class="modal-section-title">Prici
   // Collect product images
   const imgs = [p.image, p.image2, p.image3].filter(Boolean);
   const thumbsHTML = imgs.length > 1 ? '<div class="modal-thumbs">' + imgs.map((src, i) =>
-    '<div class="modal-thumb' + (i === 0 ? ' active' : '') + '" onclick="switchModalImg(' + i + ')"><img src="' + src + '" onerror="this.parentElement.style.display=\'none\'"></div>'
+    '<div class="modal-thumb' + (i === 0 ? ' active' : '') + '" onclick="switchModalImg(' + i + ')"><img src="' + webpSrc(src, true) + '" onerror="this.parentElement.style.display=\'none\'"></div>'
   ).join('') + '</div>' : '';
 
   content.innerHTML = `
@@ -3201,7 +3180,9 @@ function openLightbox(startIdx) {
 }
 
 function updateLightbox() {
-  document.getElementById('lightboxImg').src = currentLightboxImages[currentLightboxIdx];
+  // Only webp derivatives exist for the gallery images; the original .jpg names are kept
+  // in data.js for reference, so resolve through webpSrc() before loading.
+  document.getElementById('lightboxImg').src = webpSrc(currentLightboxImages[currentLightboxIdx], false);
   var counter = document.getElementById('lbCounter');
   var prevBtn = document.getElementById('lbPrev');
   var nextBtn = document.getElementById('lbNext');
