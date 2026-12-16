@@ -765,6 +765,89 @@ body {
   object-fit: cover;
 }
 
+/* ===== Series cards: models sharing one base name stack like a deck of cards ===== */
+.series-card { position: relative; }
+.series-plus { font-size: 0.78rem; font-weight: 600; color: var(--text-tertiary); margin-left: 3px; }
+.series-card .card-img-wrap.series-stack { display: block; padding: 0; background: #fff; }
+/* Plain cards reserve 44px for the thumbnail rail; the deck card reserves the same 44px with
+   an empty rail so its picture frame keeps exactly the same size as a single-product card. */
+.series-thumb-gap { display: block; width: 44px; min-width: 44px; padding: 0; }
+@media (max-width: 480px) { .series-thumb-gap { display: none; } }
+.series-card .series-layer {
+  position: absolute;
+  top: 0;
+  height: 100%;
+  left: calc(var(--peek, 0%) * var(--k, 0));
+  width: calc(100% - var(--space, 0%));
+  object-fit: contain;
+  background: #fff;
+  border-radius: 10px;
+  box-shadow: 2px 0 10px rgba(0,0,0,0.10), 0 0 0 1px rgba(0,0,0,0.05);
+  pointer-events: none;
+  transition: left 0.4s var(--ease), width 0.4s var(--ease);
+}
+.series-card:hover .series-layer {
+  box-shadow: 2px 0 14px rgba(0,0,0,0.15), 0 0 0 1px rgba(0,0,0,0.06);
+}
+.series-card .card-badge { z-index: 20; }
+.badge-variants { top: 12px; right: 12px; }
+.series-hint {
+  position: absolute; left: 10px; bottom: 10px;
+  display: flex; align-items: center; gap: 4px;
+  padding: 3px 9px; border-radius: 100px;
+  font-size: 0.66rem; font-weight: 600; color: var(--text-secondary);
+  background: rgba(255,255,255,0.9);
+  box-shadow: 0 1px 3px rgba(0,0,0,0.07);
+  z-index: 21;
+}
+.series-caret { display: inline-block; transition: transform 0.3s var(--ease); }
+.series-card.is-expanded { box-shadow: var(--shadow-md); }
+.series-card.is-expanded .series-caret { transform: rotate(90deg); }
+
+/* Fanned-out row: full grid width, one compact card per variant, scrolls sideways on phones */
+.variant-row {
+  grid-column: 1 / -1;
+  display: flex; flex-direction: column; gap: 10px;
+  padding: 12px 14px 14px;
+  background: var(--bg-tertiary);
+  border-radius: 20px;
+  animation: variantRowIn 0.34s var(--ease) both;
+}
+@keyframes variantRowIn {
+  from { opacity: 0; transform: translateY(-10px); }
+  to { opacity: 1; transform: none; }
+}
+.variant-row-head {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 2px;
+  font-size: 0.78rem; font-weight: 600; color: var(--text-secondary);
+}
+.variant-row-close {
+  border: 0; cursor: pointer;
+  padding: 4px 12px; border-radius: 100px;
+  background: rgba(255,255,255,0.92);
+  font-size: 0.72rem; font-weight: 600; color: var(--text-secondary);
+}
+.variant-row-inner {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 12px;
+}
+.variant-item {
+  content-visibility: visible;
+  animation: variantCardIn 0.4s var(--ease) both;
+}
+@keyframes variantCardIn {
+  from { opacity: 0; transform: translateY(10px) scale(0.97); }
+  to { opacity: 1; transform: none; }
+}
+@media (max-width: 768px) {
+  
+  .variant-row { padding: 10px 10px 12px; border-radius: 18px; }
+  .variant-row-inner { grid-template-columns: repeat(2, 1fr); gap: 8px; }
+  .variant-item .card-thumb-strip { display: none; }
+}
+
 .card-body { padding: 12px 14px 14px; }
 .card-model {
   font-size: 1.12rem; font-weight: 700;
@@ -2699,10 +2782,29 @@ function renderProducts(cat, series) {
     return;
   }
 
-  // Stagger animation
-  filteredProducts.forEach((p, i) => {
-    const card = createCard(p);
-    card.style.animationDelay = (i * 0.04) + 's';
+  // Models that share one base name (G32 / G32-PD / G32-QC / G32-Uni) collapse into a single
+  // stacked "deck" card; everything else keeps one card each.
+  const seriesGroups = {};
+  filteredProducts.forEach(function (p) {
+    const k = modelSeriesKey(p);
+    (seriesGroups[k] = seriesGroups[k] || []).push(p);
+  });
+
+  let cardIndex = 0;
+  const seriesDone = {};
+  filteredProducts.forEach(function (p) {
+    const k = modelSeriesKey(p);
+    const group = seriesGroups[k];
+    let card;
+    if (group.length > 1) {
+      if (seriesDone[k]) return;
+      seriesDone[k] = true;
+      card = createSeriesCard(group);
+    } else {
+      card = createCard(p);
+    }
+    card.style.animationDelay = (cardIndex * 0.04) + 's';
+    cardIndex++;
     grid.appendChild(card);
   });
 }
@@ -2753,6 +2855,114 @@ function toggleDisplayCurrency() {
   syncCurrencyButton();
   renderProducts(currentCategory, currentSeries);
   if (currentModalProduct) openModal(currentModalProduct);
+}
+
+// ===== Series (variant) deck cards =====
+// A "series" here is the base model name: G32, G32-PD, G32-QC and G32-Uni all start with
+// "G32-", so they share one card stacked like a deck of playing cards. Every member keeps its
+// own price tier, photo and interface differences, and the quotation sheet still writes each
+// variant as its own row under its own model name.
+function modelSeriesKey(p) {
+  return String((p && p.model) || '').split('-')[0].toUpperCase();
+}
+
+function seriesPriceRangeHTML(members) {
+  let min = Infinity, max = -Infinity, any = false;
+  members.forEach(function (m) {
+    const r = priceRange(m);
+    if (r) { any = true; if (r.min < min) min = r.min; if (r.max > max) max = r.max; }
+  });
+  if (!any) return '<div class="card-price na"><span class="range">Price on request</span></div>';
+  const cur = DISPLAY_CURRENCY;
+  const a = fmtMoney(min, cur), b = fmtMoney(max, cur);
+  const body = (a === b) ? a : (a + '\u2013' + b);
+  return '<div class="card-price"><span class="cur">' + (cur === 'USD' ? '$' : '\u00a5') + '</span>' +
+         '<span class="range">' + body + '</span><span class="cur">' + cur + '</span></div>';
+}
+
+function createSeriesCard(members) {
+  const head = members[0];
+  const card = document.createElement('div');
+  card.className = 'product-card series-card';
+  card.dataset.series = modelSeriesKey(head);
+  card.dataset.count = String(members.length);
+
+  // One card per variant, each shifted right by a fixed share of the frame width so only its
+  // right-hand edge peeks out behind the cover model. The cover image shrinks by exactly the
+  // room the hidden cards need - the frame keeps the same fixed size as a plain product card.
+  const deck = members.filter(function (m) { return m.image; });
+  const coverModels = deck.length > 1 ? deck : members;
+  const peek = 8;                                  // % of frame width per hidden card
+  const space = (coverModels.length - 1) * peek;
+  let layersHTML = '';
+  for (let i = coverModels.length - 1; i >= 0; i--) {
+    const m = coverModels[i];
+    const thumb = webpSrc(m.image, true);
+    layersHTML += '<img class="series-layer" style="--k:' + i + ';z-index:' + (12 - i) + '" ' +
+      'src="' + thumb + '" srcset="' + thumb + ' 480w, ' + webpSrc(m.image, 'mid') + ' 720w" ' +
+      'data-orig="' + m.image + '" alt="' + m.model + '" loading="lazy" ' +
+      'onerror="if(this.dataset.fb){this.style.display=\'none\';}else{this.dataset.fb=\'1\';this.src=this.dataset.orig;}">';
+  }
+
+  card.innerHTML = `
+    <div class="card-gallery">
+      <div class="card-thumb-strip series-thumb-gap" aria-hidden="true"></div>
+      <div class="card-img-wrap series-stack" style="--peek:${peek}%;--space:${space}%">
+        ${layersHTML}
+        <div class="card-badge badge-variants">${members.length} variants</div>
+        <div class="series-hint"><span class="series-caret">\u25b8</span> Fan out</div>
+      </div>
+    </div>
+    <div class="card-body">
+      <div class="card-model">${head.model}<span class="series-plus">+${members.length - 1}</span></div>
+      <div class="card-type">${head.type_en || head.type_cn || head.category}</div>
+      ${seriesPriceRangeHTML(members)}
+    </div>
+  `;
+
+  card.onclick = function () { toggleSeriesRow(card, members); };
+  return card;
+}
+
+let expandedSeriesRow = null;
+
+function toggleSeriesRow(card, members) {
+  const wasOpen = card.classList.contains('is-expanded');
+  // Only one deck stays fanned out at a time.
+  document.querySelectorAll('.series-card.is-expanded').forEach(function (c) { c.classList.remove('is-expanded'); });
+  document.querySelectorAll('.variant-row').forEach(function (r) { r.remove(); });
+  expandedSeriesRow = null;
+  if (wasOpen) return;
+
+  card.classList.add('is-expanded');
+
+  const row = document.createElement('div');
+  row.className = 'variant-row';
+  row.innerHTML =
+    '<div class="variant-row-head"><span>' + modelSeriesKey(members[0]) + ' series \u00b7 ' +
+    members.length + ' variants</span><button class="variant-row-close" type="button">Close</button></div>' +
+    '<div class="variant-row-inner"></div>';
+
+  const inner = row.querySelector('.variant-row-inner');
+  members.forEach(function (m, i) {
+    const item = createCard(m);
+    item.classList.add('variant-item');
+    item.style.animationDelay = (i * 0.05) + 's';
+    inner.appendChild(item);
+  });
+
+  row.querySelector('.variant-row-close').onclick = function (e) {
+    e.stopPropagation();
+    card.classList.remove('is-expanded');
+    row.remove();
+    expandedSeriesRow = null;
+  };
+
+  card.insertAdjacentElement('afterend', row);
+  expandedSeriesRow = row;
+  setTimeout(function () {
+    row.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }, 80);
 }
 
 function createCard(p) {
