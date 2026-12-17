@@ -2904,11 +2904,14 @@ function seriesPriceRangeHTML(members) {
 
 function createSeriesCard(members) {
   const head = members[0];
+  // The badge counts variants only — the main product itself is not a variant.
+  const variantCount = members.length - 1;
+  const variantLabel = variantCount + ' ' + (variantCount === 1 ? 'variant' : 'variants');
   const card = document.createElement('div');
   card.className = 'product-card series-card';
   card.dataset.model = head.model;
   card.dataset.series = modelSeriesKey(head);
-  card.dataset.count = String(members.length);
+  card.dataset.count = String(variantCount);
 
   // One card per variant, each shifted right by a fixed share of the frame width so only its
   // right-hand edge peeks out behind the cover model. The cover image shrinks by exactly the
@@ -2934,7 +2937,7 @@ function createSeriesCard(members) {
       <div class="card-thumb-strip series-thumb-gap" aria-hidden="true"></div>
       <div class="card-img-wrap series-stack" style="--peek:${peek}%;--space:${space}%">
         ${layersHTML}
-        <button type="button" class="card-badge badge-variants" aria-expanded="false" title="Show variants"><span class="series-badge-label">${members.length} variants</span><span class="series-caret">\u25b8</span></button>
+        <button type="button" class="card-badge badge-variants" aria-expanded="false" title="Show variants"><span class="series-badge-label">${variantLabel}</span><span class="series-caret">\u25b8</span></button>
       </div>
     </div>
     <div class="card-body">
