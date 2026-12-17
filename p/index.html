@@ -786,8 +786,9 @@ body {
   border-radius: 10px;
   box-shadow: 2px 0 10px rgba(0,0,0,0.10), 0 0 0 1px rgba(0,0,0,0.05);
   pointer-events: none;
-transition: left 0.4s var(--ease), width 0.4s var(--ease), opacity 0.3s var(--ease);
+transition: left 0.5s var(--ease), width 0.5s var(--ease), opacity 0.3s var(--ease);
 }
+.series-card.is-expanded .series-layer { transition-duration: 1s, 1s, 0.3s; }
 .series-card:hover .series-layer {
   box-shadow: 2px 0 14px rgba(0,0,0,0.15), 0 0 0 1px rgba(0,0,0,0.06);
 }
@@ -813,11 +814,22 @@ transition: left 0.4s var(--ease), width 0.4s var(--ease), opacity 0.3s var(--ea
    re-filtering) folds the variants back into the deck. */
 .variant-card {
   content-visibility: visible;
-  animation: variantCardIn 0.4s var(--ease) both;
+  animation: variantCardIn 1s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 @keyframes variantCardIn {
-  from { opacity: 0; transform: translateY(10px) scale(0.97); }
-  to { opacity: 1; transform: none; }
+  0% { opacity: 0; transform: translateY(-18px) scale(0.86); }
+  55% { opacity: 1; }
+  100% { opacity: 1; transform: none; }
+}
+/* Folding the deck back: shrink the variant cards away over 0.5s before removing them. */
+.variant-card.is-collapsing {
+  animation: variantCardOut 0.5s var(--ease) forwards !important;
+  animation-delay: 0s !important;
+  pointer-events: none;
+}
+@keyframes variantCardOut {
+  from { opacity: 1; transform: none; }
+  to { opacity: 0; transform: translateY(-18px) scale(0.86); }
 }
 /* What this variant changes against the cover model - edited in the admin panel. */
 .variant-diff {
@@ -2990,7 +3002,15 @@ const expandedSeries = new Set();
 function expandSeries(card, members) {
   const key = card.dataset.series;
   if (expandedSeries.has(key) || card.classList.contains('is-expanded')) return;
-expandedSeries.add(key);
+  // If a fold animation is still in progress, clean up its leftover cards first.
+  if (card._collapseTimer) {
+    clearTimeout(card._collapseTimer);
+    card._collapseTimer = null;
+  }
+  document.querySelectorAll('.variant-card[data-series="' + key + '"]').forEach(function (el) {
+    if (el.classList.contains('is-collapsing')) el.remove();
+  });
+  expandedSeries.add(key);
   card.classList.add('is-expanded');
   applyExpandedLook(card, true);          // the cards are out on the grid, so the deck is gone
   insertVariants(card, members, true);
@@ -3019,6 +3039,7 @@ function insertVariants(anchorCard, members, animate) {
   });
 if (animate) {
     setTimeout(function () {
+      if (!anchorCard.classList.contains('is-expanded')) return;
       const first = anchorCard.nextElementSibling;
       if (first) first.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
     }, 80);
@@ -3032,9 +3053,15 @@ function collapseSeries(card) {
   expandedSeries.delete(key);
   card.classList.remove('is-expanded');
   applyExpandedLook(card, false);
-  document.querySelectorAll('.variant-card[data-series="' + key + '"]').forEach(function (el) {
-    el.remove();
+  const variants = Array.from(document.querySelectorAll('.variant-card[data-series="' + key + '"]'));
+  variants.forEach(function (el) {
+    el.classList.add('is-collapsing');
   });
+  if (card._collapseTimer) clearTimeout(card._collapseTimer);
+  card._collapseTimer = setTimeout(function () {
+    variants.forEach(function (el) { el.remove(); });
+    card._collapseTimer = null;
+  }, 500);
 }
 
 // Once the variants sit on the grid the cover card looks like a plain card again: the hidden
