@@ -1,4 +1,4 @@
-const DATA_VERSION = '2026-12-17-1444';
+const DATA_VERSION = '2026-12-17-1520';
 const QUOTE_SEAL = {"src":"","show":true};
 const QUOTE_QR = {"wechat":{"src":"","show":true},"alipay":{"src":"","show":true}};
 const PRODUCTS = [
@@ -384,10 +384,10 @@ const PRODUCTS = [
     "box_dim": "70.5 x 46 x 98mm",
     "carton_dim": "50 x 21.5 x 38cm",
     "qty_carton": "100pcs/carton",
-    "p_sample": "22.0",
-    "p_500": "21.0",
-    "p_2000": "20.0",
-    "p_5000": "19.0",
+    "p_sample": "23",
+    "p_500": "22",
+    "p_2000": "21",
+    "p_5000": "20",
     "year": "",
     "product_size": "44.65 x 51 x 80.9mm",
     "box_gw": "55.4 g",
@@ -651,7 +651,7 @@ const PRODUCTS = [
     "product_size": "35 x 40 x 71.5mm",
     "image2": "images/GC03-Standard-alt1.jpg",
     "image3": "images/GC03-Standard-alt2.jpg",
-    "p_sample": "24.69"
+    "p_sample": "28"
   },
   {
     "model": "GC03C",
@@ -678,7 +678,7 @@ const PRODUCTS = [
     "product_size": "",
     "image2": "images/GC03-Standard-alt1.jpg",
     "image3": "images/GC03-Standard-alt2.jpg",
-    "p_sample": "24.69"
+    "p_sample": "31"
   },
   {
     "model": "GC03S",
@@ -849,10 +849,10 @@ const PRODUCTS = [
     "safety": "OCP, OVP, OTP, Short Circuit Protection",
     "selling": "🔌 Dual 65W PD Retractable Cables​ - Features two built-in 78cm USB-C cables, with one supporting up to 65W PD fast charging.\n⚡ 83W High-Power Output​ - Delivers a combined 65W + 18W output for charging laptops, tablets, and phones simultaneously.\n🛡 Safe & Smart Design​ - Combines fireproof PC+ABS, comprehensive safety protections, ambient lighting, and a car battery voltage display.",
     "desc": "Total Output: Max 83W\nOutput Ports: 4\nPD Retractable Cable Output: 5V/3.0A,9V/3.0A,12V/3.0A,15V/3.0A,20V/3.25A(Max Power 65W),\nof which 15Vand 20VOutput only for 24Vvehicles\nUSB-C/iOS Retractable Cable + USB-C2 + USB-A Output: 5V/3.6A(Max Power 18W)\nTotal Output Power: Max 65W+18W\nRetractable Cable Length: Total Length 80cm\n(Effective Length 78cm ± 1cm)\nCar Charger Material: PC+ABS\n7-Color LED Light: One-Touch Switch",
-    "p_sample": "50.0",
-    "p_500": "39.0",
-    "p_2000": "36.0",
-    "p_5000": "35.0",
+    "p_sample": "42",
+    "p_500": "41",
+    "p_2000": "40",
+    "p_5000": "39",
     "acc": "User Manual x1",
     "product_dim": "41.3 x 53 x 156.4mm",
     "box_dim": "75 x 45 x 182mm",
@@ -883,10 +883,10 @@ const PRODUCTS = [
     "safety": "OCP, OVP, OTP, Short Circuit Protection",
     "selling": "🔌 1-to-1 Cigarette Lighter Adapter with PD Spring Cable​ - Integrates a plug-in cigarette lighter socket and a retractable PD cable​ in a single, space-saving unit.\n⚡ 120W High Power & 65W PD​ - Delivers up to 120W​ through the socket and 65W​ via the retractable USB-C PD port for fast charging laptops and other high-power devices.\n🛡 Safe & Smart​ - Built-in car battery voltage display and comprehensive safety protections ensure reliable, worry-free use.",
     "desc": "Spring Cable USB-C Output: 5V 3.0A,9V 3.0A,12V 3.0A,15V 3.0A,20V 3.25A\n(24V vehicles support 15V/20V 65W Max, e.g. trucks, buses)\nUSB-C Output: 5V 3.0A, 9V 3.0A, 12V 3.0A ,15V 3.0A,20V 3.25A\n(24V vehicles support 15V/20V 65W Max, e.g. trucks, buses)\nUSB-A Output: 5V 3.0A, 9V 2.0A, 12V 1.5A QC18W\nTotal Output: Max PD 65W+Max PD 65W+QC18W\nWorking Temperature: -40℃~85℃\nFast Charging Protocol: AFC PPS PD3.0 QC2.0 SCP QC4.0 QC3.0",
-    "p_sample": "29.0",
-    "p_500": "28.0",
-    "p_2000": "27.0",
-    "p_5000": "26.0",
+    "p_sample": "31",
+    "p_500": "30",
+    "p_2000": "29",
+    "p_5000": "28",
     "acc": "User Manual x1",
     "product_dim": "97.5 x 59 x 36mm",
     "box_dim": "85 x 40 x 116.5mm",
@@ -1553,10 +1553,10 @@ const PRODUCTS = [
     "color": "Black",
     "selling": "⚡️ Charge 3 Devices at Once with 2A1C Turbo Power\n💡 Smart Ambient Lighting\n📊 Shows FM + Battery Voltage simultaneously\nBonus: Bluetooth 5.3 (10m) + TF/USB/FM playback",
     "desc": "Product Name: GZ01 Car FM Transmitter\nBluetooth Version: V5.3\nWorking Voltage: 12V-24V\nLimit Voltage: 9-26V\nLED Display: FM/Car battery Voltage display\nTransmission Distance: 10-15m\nOutput ports: 3\nUSB-A1 output: 5V/1A(Supports u-disk media playback)\nUSB-A2 output: 5V/3.0A\nUSB-C1 output: 5V/3.0A\nMusic Format: MP3/WMA\nFM frequency: 87.5-108.0MHz\nMicrophone Effective Distance: 0-1.0 meters\nBluetooth Effective Distance: 10 meters\nFM Effective Distance: 2-3 meters\nOthers Features: Built-in ambient lighting",
-    "p_sample": "26.0",
-    "p_500": "25.0",
-    "p_2000": "24.0",
-    "p_5000": "23.0",
+    "p_sample": "23",
+    "p_500": "22",
+    "p_2000": "21",
+    "p_5000": "20",
     "acc": "User Manual",
     "product_nw": "40.4 g",
     "box_gw": "64.4 g",
@@ -1695,10 +1695,10 @@ const PRODUCTS = [
     "box_dim": "70.5 x 46 x 98mm",
     "carton_dim": "50 x 21.5 x 38cm",
     "qty_carton": "100pcs/carton",
-    "p_sample": "25.0",
-    "p_500": "24.0",
-    "p_2000": "23.0",
-    "p_5000": "22.0",
+    "p_sample": "29",
+    "p_500": "28",
+    "p_2000": "27",
+    "p_5000": "26",
     "year": "",
     "product_size": "46 x 54 x 76.5mm",
     "image2": "images/GZ08-DualPD35W-alt1.jpg",
@@ -2288,7 +2288,9 @@ const PRODUCTS = [
     "year": "",
     "product_size": "61 x 33.5 x 153mm",
     "image2": "images/GC08-PD+C-alt2.jpg",
-    "image3": ""
+    "image3": "",
+    "variant_of": "GC08 PD+L",
+    "variant_diff": ""
   },
   {
     "category": "Car Charger",
@@ -2307,7 +2309,7 @@ const PRODUCTS = [
     "input_v": "DC 12V-24V",
     "desc": "Output Ports: 4\nTotal Output: Max 90W\nInput: DC 12V-24V Max 5.0A\nPD Retractable Cable Output: 5V/3A,9V/3A,12V/3A,15V/3A,20V/3.25A(Max 65W)\nPD Retractable Cable 2 Output: 5V/3A,9V/3A,12V/3A,15V/3A,20V/3.25A (Max 65W)\nUSB + Type-C Simultaneous Output: 5V/3.2A\nSolo Use Max Output: 5V/3A\nRetractable Cable Length: Total Length 80cm\n(Effective Length 78cm ± 1cm)\nCar Charger Material: Aluminum Alloy + PC + ABS\n7-Color LED Light: One-Touch Switch",
     "features": "Colorful Lights, Smart Protection, 360° Rotation, Universal for Cars",
-    "model": "GC08 2PD",
+    "model": "GC08-2PD",
     "power": "Total 65W+65W",
     "ports": "Dual PD 65W | Retractable Cable",
     "product_nw": "143.8 g",
@@ -2320,7 +2322,9 @@ const PRODUCTS = [
     "year": "",
     "product_size": "61 x 33.5 x 153mm",
     "image2": "images/GC08-2PD-alt2.jpg",
-    "image3": ""
+    "image3": "",
+    "variant_of": "GC08 PD+L",
+    "variant_diff": ""
   },
   {
     "category": "Car Bluetooth MP3",
