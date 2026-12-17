@@ -534,6 +534,22 @@ body { font-family: var(--font); background: var(--bg); color: var(--text); min-
   font-size: 0.68rem; font-weight: 600; background: rgba(0,113,227,0.1); color: var(--accent);
 }
 .variant-tag.draft { background: rgba(255,149,0,0.14); color: #c77700; }
+/* Merge as Variants modal */
+.merge-table-wrap { overflow-x: auto; margin-top: 10px; }
+.merge-table { width: 100%; border-collapse: collapse; font-size: 0.82rem; }
+.merge-table th {
+  text-align: left; font-size: 0.72rem; font-weight: 600; color: var(--text-sec);
+  padding: 6px 8px; border-bottom: 1px solid rgba(0,0,0,0.08); white-space: nowrap;
+}
+.merge-table td { padding: 8px; border-bottom: 1px solid rgba(0,0,0,0.05); vertical-align: top; }
+.merge-table .merge-old { font-weight: 600; white-space: nowrap; }
+.merge-table .merge-old small { display: block; font-weight: 400; color: var(--text-sec); margin-top: 2px; }
+.merge-table input {
+  width: 100%; min-width: 150px; padding: 6px 8px; border: 1px solid rgba(0,0,0,0.12);
+  border-radius: 7px; font-family: var(--font); font-size: 0.8rem; box-sizing: border-box;
+}
+.merge-table input:focus { outline: none; border-color: var(--accent); }
+.merge-note { font-size: 0.72rem; color: var(--text-sec); line-height: 1.4; margin-top: 5px; }
 /* Table Thumbnail (Product List) */
 .table-thumb {
   width: 48px; height: 48px; object-fit: contain; border-radius: 6px;
@@ -785,6 +801,7 @@ body { font-family: var(--font); background: var(--bg); color: var(--text); min-
       <button class="btn btn-primary btn-sm" onclick="batchChangeCategory()">Apply</button>
       <input id="batchPriceAdj" class="batch-select" style="width:118px" placeholder="+2% or -0.5" title="Adjust the four price tiers of the selected rows: +2% or -0.5">
       <button class="btn btn-primary btn-sm" onclick="batchAdjustPrices()">Adjust Prices</button>
+      <button class="btn btn-primary btn-sm" onclick="openMergeVariantsModal()" title="Merge selected products into a main product as variants">Merge as Variants</button>
       <button class="btn btn-ghost btn-sm" onclick="clearSelection()">Clear</button>
     </div>
     <div class="table-wrap">
@@ -903,6 +920,38 @@ body { font-family: var(--font); background: var(--bg); color: var(--text); min-
   <div class="modal-footer">
     <button class="btn btn-ghost" onclick="closeModal()">Cancel</button>
     <button class="btn btn-primary" id="saveBtn" onclick="saveProduct()">Save</button>
+  </div>
+</div>
+
+<!-- Merge as Variants Modal -->
+<div class="modal-bg" id="mergeModalBg" onclick="closeMergeModal()"></div>
+<div class="modal-box" id="mergeModalBox" style="max-width:820px">
+  <div class="modal-header">
+    <div class="modal-title">Merge as Variants</div>
+    <button class="modal-close" onclick="closeMergeModal()">&times;</button>
+  </div>
+  <div class="modal-body">
+    <div class="form-field" style="margin-bottom:10px">
+      <label>Main product (variants will belong to this product)</label>
+      <select id="mergeMainSelect" class="batch-select" style="width:100%;max-width:none" onchange="renderMergeRows()"></select>
+    </div>
+    <div class="variants-hint" id="mergeHint"></div>
+    <div class="merge-table-wrap">
+      <table class="merge-table">
+        <thead>
+          <tr>
+            <th>Product to merge</th>
+            <th>New model name (must be &lt;main&gt;-&lt;suffix&gt;)</th>
+            <th>Core difference (optional)</th>
+          </tr>
+        </thead>
+        <tbody id="mergeRows"></tbody>
+      </table>
+    </div>
+  </div>
+  <div class="modal-footer">
+    <button class="btn btn-ghost" onclick="closeMergeModal()">Cancel</button>
+    <button class="btn btn-primary" onclick="applyMergeVariants()">Merge</button>
   </div>
 </div>
 
@@ -2923,6 +2972,243 @@ function setAsDefault() {
   if (!requireAuth('set default')) return;
   localStorage.setItem(STORAGE_KEY + '_default', JSON.stringify(products));
   showToast('Current data saved as new default! Reset will use this.', 'success');
+}
+
+// ===== MERGE AS VARIANTS =====
+// Products become variants of a main product by sharing its base model name (G32 -> G32-XX),
+// the same rule the catalog and the series editor use. Members of a merged product that itself
+// owns a series are renamed along with it so the whole group stays under the target main.
+let _mergeSelectedIdx = [];
+
+function seriesChildrenIdx(idx) {
+  const p = products[idx];
+  if (!p || !p.model) return [];
+  const base = modelBaseKey(p.model);
+  if (seriesMainIndex(base) !== idx) return [];
+  const out = [];
+  products.forEach(function(q, i) {
+    if (i !== idx && q && q.model && modelBaseKey(q.model) === base) out.push(i);
+  });
+  return out;
+}
+
+function mergeDefaultModel(mainBase, oldModel, usedUpper) {
+  const old = String(oldModel || '').trim();
+  if (modelBaseKey(old) === mainBase && old.indexOf('-') > 0 && old.toUpperCase() !== mainBase) {
+    if (!usedUpper[old.toUpperCase()]) { usedUpper[old.toUpperCase()] = 1; return old; }
+  }
+  let suffix = old;
+  const dash = old.indexOf('-');
+  if (dash > 0) suffix = old.slice(dash + 1);
+  suffix = suffix.replace(/\s+/g, '-').replace(/^-+|-+$/g, '');
+  if (!suffix) suffix = 'V';
+  let cand = mainBase + '-' + suffix;
+  let n = 2;
+  while (usedUpper[cand.toUpperCase()]) cand = mainBase + '-' + suffix + '-' + (n++);
+  usedUpper[cand.toUpperCase()] = 1;
+  return cand;
+}
+
+function openMergeVariantsModal() {
+  if (!requireAuth('merge variants')) return;
+  const checked = Array.from(document.querySelectorAll('.row-check:checked'));
+  if (!checked.length) { showToast('Tick the product(s) you want to merge first', 'warn'); return; }
+  _mergeSelectedIdx = checked.map(function(cb) { return parseInt(cb.dataset.idx, 10); })
+    .filter(function(i) { return products[i]; });
+  if (!_mergeSelectedIdx.length) { showToast('No valid product selected', 'warn'); return; }
+  const candidates = [];
+  products.forEach(function(p, idx) {
+    if (p && p.model && seriesMainIndex(modelBaseKey(p.model)) === idx) candidates.push(idx);
+  });
+  if (!candidates.length) { showToast('No main products available', 'warn'); return; }
+  let def = -1;
+  for (let i = 0; i < _mergeSelectedIdx.length; i++) {
+    if (candidates.indexOf(_mergeSelectedIdx[i]) >= 0) { def = _mergeSelectedIdx[i]; break; }
+  }
+  if (def < 0) {
+    const first = products[_mergeSelectedIdx[0]];
+    const ownMain = seriesMainIndex(modelBaseKey(first.model));
+    if (ownMain >= 0 && candidates.indexOf(ownMain) >= 0) def = ownMain;
+  }
+  if (def < 0) {
+    const cat = products[_mergeSelectedIdx[0]].category;
+    const sameCat = candidates.filter(function(i) { return products[i].category === cat; });
+    def = sameCat.length ? sameCat[0] : candidates[0];
+  }
+  candidates.sort(function(a, b) {
+    const pa = products[a], pb = products[b];
+    return String(pa.category || '').localeCompare(String(pb.category || '')) ||
+      String(pa.model || '').localeCompare(String(pb.model || ''));
+  });
+  const sel = document.getElementById('mergeMainSelect');
+  sel.innerHTML = candidates.map(function(idx) {
+    const p = products[idx];
+    const n = seriesMembers(modelBaseKey(p.model)).length;
+    return '<option value="' + idx + '"' + (idx === def ? ' selected' : '') + '>' +
+      escapeHtml(p.model || '(no model)') + ' — ' + escapeHtml(p.category || '') +
+      (n > 1 ? ' (' + n + ' in series)' : '') + '</option>';
+  }).join('');
+  document.getElementById('mergeModalBg').classList.add('show');
+  document.getElementById('mergeModalBox').classList.add('show');
+  renderMergeRows();
+}
+
+function closeMergeModal() {
+  document.getElementById('mergeModalBg').classList.remove('show');
+  document.getElementById('mergeModalBox').classList.remove('show');
+}
+
+function renderMergeRows() {
+  const sel = document.getElementById('mergeMainSelect');
+  const mainIdx = parseInt(sel.value, 10);
+  const main = products[mainIdx];
+  const tbody = document.getElementById('mergeRows');
+  const hint = document.getElementById('mergeHint');
+  if (!main) { tbody.innerHTML = ''; hint.textContent = 'Select a main product.'; return; }
+  const mainBase = modelBaseKey(main.model);
+  const variants = _mergeSelectedIdx.filter(function(i) { return i !== mainIdx; });
+  if (!variants.length) {
+    hint.textContent = 'Only "' + main.model + '" is selected. Tick at least one other product in the list to merge, or choose a different main product above.';
+    tbody.innerHTML = '';
+    return;
+  }
+  const used = {};
+  products.forEach(function(p, i) {
+    if (i === mainIdx || variants.indexOf(i) >= 0) return;
+    if (p && p.model) used[String(p.model).toUpperCase()] = 1;
+  });
+  hint.innerHTML = 'Merging <b>' + variants.length + '</b> product(s) as variants of <b>' + escapeHtml(main.model) + '</b>. ' +
+    'Model names must start with <b>' + escapeHtml(mainBase) + '-</b> so the catalog groups them under the main product. ' +
+    'Category is aligned to the main product; prices, images and specs are kept. Existing variants of a merged product move with it.';
+  tbody.innerHTML = variants.map(function(idx) {
+    const p = products[idx];
+    const oldModel = p.model || '';
+    const newModel = mergeDefaultModel(mainBase, oldModel, used);
+    const kids = seriesChildrenIdx(idx);
+    let kidNote = '';
+    if (kids.length) {
+      const oldBase = modelBaseKey(oldModel);
+      kidNote = '<div class="merge-note">Existing variants also move: ' + kids.map(function(ci) {
+        const cm = products[ci].model || '';
+        const suffix = cm.toUpperCase().indexOf(oldBase + '-') === 0 ? cm.slice(oldBase.length) : ('-' + cm);
+        const next = newModel + (suffix.indexOf('-') === 0 ? suffix : '-' + suffix);
+        return escapeHtml(cm) + ' &rarr; ' + escapeHtml(next);
+      }).join(', ') + '</div>';
+    }
+    return '<tr data-idx="' + idx + '">' +
+      '<td><div class="merge-old">' + escapeHtml(oldModel) + '</div><small>' + escapeHtml(p.category || '') +
+        (p.type_en ? ' · ' + escapeHtml(p.type_en) : '') + '</small></td>' +
+      '<td><input class="merge-model-input" value="' + escapeHtml(newModel) + '" placeholder="' + escapeHtml(mainBase) + '-..."></td>' +
+      '<td><input class="merge-diff-input" value="' + escapeHtml(p.variant_diff || '') + '" placeholder="Core difference vs ' + escapeHtml(main.model) + '"></td>' +
+      '</tr>';
+  }).join('');
+}
+
+function applyMergeVariants() {
+  if (!requireAuth('merge variants')) return;
+  const mainIdx = parseInt(document.getElementById('mergeMainSelect').value, 10);
+  const main = products[mainIdx];
+  if (!main || !main.model) { showToast('Main product not found', 'warn'); return; }
+  const mainBase = modelBaseKey(main.model);
+  const rows = Array.from(document.querySelectorAll('#mergeRows tr[data-idx]'));
+  if (!rows.length) { showToast('Tick at least one other product to merge as a variant', 'warn'); return; }
+  const entries = rows.map(function(tr) {
+    return {
+      idx: parseInt(tr.dataset.idx, 10),
+      newModel: (tr.querySelector('.merge-model-input').value || '').trim(),
+      diff: (tr.querySelector('.merge-diff-input').value || '').trim()
+    };
+  });
+  const rowSet = {};
+  entries.forEach(function(e) { rowSet[e.idx] = 1; });
+  const target = {};
+  const meta = {};
+  for (let k = 0; k < entries.length; k++) {
+    const e = entries[k];
+    const p = products[e.idx];
+    if (!p) { showToast('Selected product no longer exists - close and try again', 'warn'); return; }
+    if (e.idx === mainIdx) { showToast('The main product cannot be merged into itself', 'warn'); return; }
+    if (!e.newModel) { showToast('Enter a new model name for ' + (p.model || 'product'), 'warn'); return; }
+    if (e.newModel.toUpperCase() === String(main.model).toUpperCase()) {
+      showToast('Variant model cannot equal the main model ' + main.model, 'warn'); return;
+    }
+    const firstDash = e.newModel.indexOf('-');
+    if (modelBaseKey(e.newModel) !== mainBase || firstDash < 0 || !e.newModel.slice(firstDash + 1).trim()) {
+      showToast('"' + e.newModel + '" must look like ' + mainBase + '-<suffix> so it groups under ' + main.model, 'warn');
+      return;
+    }
+    if (target[e.idx] !== undefined) { showToast('Duplicate selection for ' + p.model, 'warn'); return; }
+    target[e.idx] = e.newModel;
+    meta[e.idx] = { diff: e.diff, setDiff: true };
+    // Cascade: if this product currently owns a series, rename its members into the new group.
+    const kids = seriesChildrenIdx(e.idx);
+    const oldBase = modelBaseKey(p.model);
+    for (let j = 0; j < kids.length; j++) {
+      const ci = kids[j];
+      if (rowSet[ci]) {
+        showToast(products[ci].model + ' is the variant of ' + p.model + ' and also ticked separately - untick one of them', 'warn');
+        return;
+      }
+      const cm = products[ci].model || '';
+      const suffix = cm.toUpperCase().indexOf(oldBase + '-') === 0 ? cm.slice(oldBase.length) : ('-' + cm);
+      target[ci] = e.newModel + (suffix.indexOf('-') === 0 ? suffix : '-' + suffix);
+      meta[ci] = { diff: '', setDiff: false };
+    }
+  }
+  // Uniqueness: renamed names must not collide with untouched products or with each other.
+  const reserved = {};
+  products.forEach(function(p, i) {
+    if (target[i] !== undefined) return;
+    if (p && p.model) reserved[String(p.model).toUpperCase()] = 1;
+  });
+  const changedIdx = Object.keys(target).map(Number);
+  const seen = {};
+  for (let i = 0; i < changedIdx.length; i++) {
+    const idx = changedIdx[i];
+    const nm = target[idx];
+    const up = nm.toUpperCase();
+    if (reserved[up] || seen[up]) {
+      showToast('Model name "' + nm + '" is already used - edit it to a unique name', 'warn');
+      return;
+    }
+    seen[up] = 1;
+  }
+  const summary = entries.map(function(e) {
+    return (products[e.idx].model || '') + ' -> ' + target[e.idx];
+  });
+  if (!confirm('Merge ' + entries.length + ' product(s) as variants of ' + main.model + '?\n\n' + summary.join('\n'))) return;
+  changedIdx.forEach(function(idx) {
+    const p = products[idx];
+    const oldModel = p.model;
+    const newModel = target[idx];
+    if (oldModel && oldModel !== newModel) {
+      [0, 1, 2].forEach(function(im) {
+        try {
+          const oldKey = IMG_PREFIX + oldModel + '_' + im;
+          const val = localStorage.getItem(oldKey);
+          if (val) {
+            localStorage.setItem(IMG_PREFIX + newModel + '_' + im, val);
+            localStorage.removeItem(oldKey);
+          }
+        } catch (e) {}
+      });
+    }
+    p.model = newModel;
+    if (meta[idx].setDiff) p.variant_diff = meta[idx].diff;
+    else if (!p.variant_diff) p.variant_diff = '';
+    p.category = main.category;
+  });
+  saveData();
+  markDirty(changedIdx.length);
+  expandedGroups.add(mainBase);
+  clearSelection();
+  closeMergeModal();
+  renderTable();
+  renderQuoteProducts();
+  renderCart();
+  renderFilterChips();
+  populateBatchCategories();
+  showToast('Merged ' + entries.length + ' product(s) under ' + main.model, 'success');
 }
 
 // ===== BATCH OPERATIONS =====
