@@ -489,8 +489,22 @@ body { font-family: var(--font); background: var(--bg); color: var(--text); min-
 .variant-body.open { display: block; }
 .variant-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
 .variant-grid .form-field { gap: 3px; }
+.variant-grid .form-field.full { grid-column: 1 / -1; }
 .variant-grid .form-field label { font-size: 0.7rem; }
-.variant-grid .form-field input, .variant-grid .form-field textarea { padding: 6px 8px; font-size: 0.8rem; }
+.variant-grid .form-field input, .variant-grid .form-field textarea, .variant-grid .form-field select { padding: 6px 8px; font-size: 0.8rem; }
+.variant-grid .form-field.variant-diff-field {
+  background: rgba(0,113,227,0.05);
+  border: 1px solid rgba(0,113,227,0.2);
+  border-radius: 8px;
+  padding: 8px;
+}
+.variant-grid .form-field.variant-diff-field label { color: var(--accent); font-weight: 700; }
+.variants-hint { font-size: 0.78rem; color: var(--text-sec); line-height: 1.5; margin: -4px 0 10px; }
+.variant-tag {
+  display: inline-block; margin-left: 6px; padding: 1px 7px; border-radius: 100px;
+  font-size: 0.68rem; font-weight: 600; background: rgba(0,113,227,0.1); color: var(--accent);
+}
+.variant-tag.draft { background: rgba(255,149,0,0.14); color: #c77700; }
 /* Table Thumbnail (Product List) */
 .table-thumb {
   width: 48px; height: 48px; object-fit: contain; border-radius: 6px;
@@ -853,6 +867,7 @@ body { font-family: var(--font); background: var(--bg); color: var(--text); min-
         <label>Variants</label>
         <button class="btn btn-primary btn-sm" onclick="addVariant()">+ Add Variant</button>
       </div>
+      <div class="variants-hint" id="variantsHint"></div>
       <div id="variantsContainer"></div>
     </div>
   </div>
@@ -909,7 +924,12 @@ function cartKey(c) {
 }
 
 let _batchImages = [];
-let _batchVariants = [];
+// Series variants are real product entries sharing the base model name (G32 / G32-PD ...),
+// the same grouping the catalog page uses, and are edited inside the main product's modal.
+// Each entry: { origIdx: index in products or null for a new draft, data: product object }.
+let _variantEntries = [];
+let _pendingVariantDeletes = [];
+let _variantsBaseModel = '';
 
 function reattachImages() {
   products.forEach(function(p) {
@@ -968,9 +988,8 @@ function clearAllImageStorage() {
     { key: 'power', label: 'Power/Charging', type: 'text' },
     { key: 'ports', label: 'Ports', type: 'text' },
     { key: 'features', label: 'Features', type: 'textarea' },
-    // Variant-only line: what this model changes against its base model. Rendered on the
-    // storefront's variant cards as "vs <base> · <text>"; leave empty for non-variants.
-    { key: 'variant_diff', label: 'Core Difference vs Base Model', type: 'text', placeholder: 'e.g. PD 30W fast charge instead of QC3.0' },
+    // variant_diff is edited inside each variant card of the main product's modal, not on the
+    // main product form: it only makes sense against a base model.
     { key: 'screen', label: 'Screen', type: 'text' },
     { key: 'signal', label: 'Signal Distance', type: 'text' },
     { key: 'fm', label: 'FM Frequency', type: 'text' },
@@ -1367,6 +1386,14 @@ function showAddModal() {
 }
 
 function editProduct(idx) {
+  var p = products[idx];
+  if (!p) return;
+  // A variant is not edited on its own: open its main product's modal, where the variant
+  // cards live beside the base parameters. The main product is the exact base model (G32)
+  // when present, otherwise the first member of that base-name group (e.g. GC08-FM(...)).
+  var baseKey = modelBaseKey(p.model);
+  var mainIdx = seriesMainIndex(baseKey);
+  if (mainIdx >= 0 && mainIdx !== idx) idx = mainIdx;
   editingId = idx;
   document.getElementById('modalTitle').textContent = 'Edit Product: ' + products[idx].model;
   buildForm(products[idx]);
@@ -1417,145 +1444,228 @@ function buildForm(data) {
   // After all fields rendered, update image previews if batch images exist
   if (_batchImages && _batchImages.length > 0) updateImagePreviews();
 
-  // Build variants editor section
-  buildVariantsEditor(data.options || []);
+  // Variants are grouped by the same base model name rule as the catalog page and edited here.
+  var baseModel = (editingId !== null && products[editingId]) ? (products[editingId].model || '') : (data.model || '');
+  buildVariantsEditor(baseModel);
 }
 
-/* ===== VARIANTS EDITOR ===== */
-function buildVariantsEditor(existing) {
-  const container = document.getElementById('variantsContainer');
-  if (!container) return;
-  _batchVariants = existing.slice();
+/* ===== SERIES VARIANTS EDITOR ===== */
+// Base model key: everything before the first dash, upper-cased — identical to the catalog
+// page's modelSeriesKey(), so admin and storefront group G32 / G32-PD / G32-QC the same way.
+function modelBaseKey(model) {
+  return String(model || '').split('-')[0].toUpperCase();
+}
+
+function seriesMembers(baseKey) {
+  var out = [];
+  products.forEach(function(p, idx) {
+    if (modelBaseKey(p.model) === baseKey) out.push({ p: p, idx: idx });
+  });
+  return out;
+}
+
+// The main product of a series owns the variant editor: exact base-model match when it exists,
+// otherwise the first member of that base-name group.
+function seriesMainIndex(baseKey) {
+  var members = seriesMembers(baseKey);
+  if (!members.length) return -1;
+  for (var i = 0; i < members.length; i++) {
+    if (members[i].p.model === baseKey) return members[i].idx;
+  }
+  return members[0].idx;
+}
+
+function isVariantProduct(p, baseModel) {
+  var m = String((p && p.model) || '');
+  return m !== baseModel && m.indexOf('-') > 0 && modelBaseKey(m) === modelBaseKey(baseModel);
+}
+
+function variantFieldDefs() {
+  // Full parameter set of a variant product, with the catalog-visible core difference first.
+  var skip = { model: 1, image: 1, image2: 1, image3: 1, variant_diff: 1 };
+  var list = [{
+    key: 'variant_diff', label: 'Core Difference vs Base Model', type: 'textarea',
+    full: true, highlight: true,
+    placeholder: 'Shown on the catalog variant card as "vs <base> · <text>"'
+  }, { key: 'model', label: 'Model *', type: 'text', placeholder: 'e.g. G32-PD' }];
+  FIELDS.forEach(function(f) {
+    if (skip[f.key]) return;
+    list.push({ key: f.key, label: f.label, type: f.type, options: f.options, placeholder: f.placeholder });
+  });
+  list.push({ key: 'image2', label: 'Image 2 (path/URL)', type: 'text' });
+  list.push({ key: 'image3', label: 'Image 3 (path/URL)', type: 'text' });
+  return list;
+}
+
+function buildVariantsEditor(baseModel) {
+  _variantEntries = [];
+  _pendingVariantDeletes = [];
+  _variantsBaseModel = baseModel || '';
+  if (editingId !== null && products[editingId]) {
+    var mainModel = products[editingId].model || '';
+    products.forEach(function(p, idx) {
+      if (idx === editingId) return;
+      if (isVariantProduct(p, mainModel)) {
+        _variantEntries.push({ origIdx: idx, data: Object.assign({}, p) });
+      }
+    });
+  }
   renderVariantsList();
 }
 
-function renderVariantsList() {
-  const container = document.getElementById('variantsContainer');
-  if (!container) return;
-  let html = '';
-  _batchVariants.forEach(function(opt, idx) {
-    html += buildVariantCard(idx, opt);
-  });
-  container.innerHTML = html;
+function updateVariantsHint() {
+  var label = document.querySelector('.variants-header label');
+  var hint = document.getElementById('variantsHint');
+  var n = _variantEntries.length;
+  if (label) label.textContent = 'Variants' + (n ? ' (' + n + ')' : '');
+  if (!hint) return;
+  if (_variantsBaseModel) {
+    var baseKey = modelBaseKey(_variantsBaseModel);
+    hint.textContent = 'Models sharing the base name "' + baseKey + '" (named ' + baseKey +
+      '-...), edited here under the main product "' + _variantsBaseModel +
+      '". Their parameters and core difference are saved together with the main product and shown as the variant cards on the catalog page.';
+  } else {
+    hint.textContent = 'Variants share the main model name with a dash suffix (e.g. G32-PD). They are saved together with the main product.';
+  }
 }
 
-function buildVariantCard(idx, opt) {
-  // Same parameter set the catalog page can render as variant differences
-  // (index.html diffLabels), so nothing shown on the storefront is uneditable here.
-  const fields = [
-    { key: 'model', label: 'Model' },
-    { key: 'bt', label: 'Bluetooth' },
-    { key: 'chip', label: 'Chip' },
-    { key: 'power', label: 'Power' },
-    { key: 'ports', label: 'Ports' },
-    { key: 'features', label: 'Features' },
-    { key: 'signal', label: 'Signal' },
-    { key: 'fm', label: 'FM' },
-    { key: 'screen', label: 'Screen' },
-    { key: 'proto', label: 'Protocols' },
-    { key: 'audio', label: 'Audio Codecs' },
-    { key: 'rxtx', label: 'RX/TX' },
-    { key: 'cert', label: 'Certifications' },
-    { key: 'safety', label: 'Safety' },
-    { key: 'input_v', label: 'Input Voltage' },
-    { key: 'battery', label: 'Battery' },
-    { key: 'cable', label: 'Cable' },
-    { key: 'dim', label: 'Dimensions' },
-    { key: 'weight', label: 'Weight' },
-    { key: 'color', label: 'Color' },
-    { key: 'material', label: 'Material' },
-    { key: 'acc', label: 'Accessories' },
-    { key: 'year', label: 'Year' },
-    { key: 'p_sample', label: 'Sample Price (RMB)' },
-    { key: 'p_500', label: '500pcs Price (RMB)' },
-    { key: 'p_2000', label: '2000pcs Price (RMB)' },
-    { key: 'p_5000', label: 'MOQ 5K Price (RMB)' }
-  ];
-  
-  // Build image section with fallback
-  let variantImage = opt.image || '';
-  if (!variantImage) {
-    variantImage = getFallbackImage(opt.model || '');
-  }
-  const hasImage = variantImage.trim() !== '';
-  let imageSection = '';
-  if (hasImage) {
-    imageSection = '<img src="' + webpSrc(variantImage, true) + '" class="variant-thumb" onclick="openVariantLightbox(\'' + escapeHtml(variantImage) + '\')" title="Click to enlarge">';
-  } else {
-    imageSection = '<div class="variant-thumb-placeholder">No Image</div>';
-  }
-  
-  let inputsHTML = '';
-  fields.forEach(function(f) {
-    const val = opt[f.key] || '';
-    const isTextarea = (f.key === 'features');
-    const safeId = 'v_' + f.key + '_' + idx;
-    const safeKey = f.key;
-    const safeLabel = f.label;
-    const safeVal = escapeHtml(val);
-    let inputHTML = '';
-    if (isTextarea) {
-      inputHTML = '<textarea rows="2" id="' + safeId + '" data-vkey="' + safeKey + '" placeholder="' + safeLabel + '" class="variant-input">' + safeVal + '</textarea>';
-    } else {
-      inputHTML = '<input type="text" id="' + safeId + '" data-vkey="' + safeKey + '" value="' + safeVal + '" placeholder="' + safeLabel + '" class="variant-input" />';
-    }
-    inputsHTML += '<div class="form-field"><label>' + safeLabel + '</label>' + inputHTML + '</div>';
+function renderVariantsList() {
+  var container = document.getElementById('variantsContainer');
+  if (!container) return;
+  var html = '';
+  _variantEntries.forEach(function(entry, idx) {
+    html += buildVariantCard(idx, entry);
   });
-  
-  // Image input row (separate from grid) - keep original value empty for shared images
-  const imageInputHTML = 
-    '<div class="variant-image-section">' +
-      imageSection +
-      '<div class="variant-image-inputs">' +
-        '<input type="text" id="v_image_' + idx + '" data-vkey="image" value="' + escapeHtml(opt.image || '') + '" placeholder="' + (variantImage ? 'Fallback: ' + escapeHtml(variantImage) : 'Image path or URL') + '" class="variant-input" />' +
-        '<label class="variant-file-btn" onclick="document.getElementById(\'variantUpload_' + idx + '\').click()">&#128247; Upload</label>' +
-        '<input type="file" id="variantUpload_' + idx + '" accept="image/*" style="display:none" onchange="handleVariantImageUpload(this, ' + idx + ')">' +
-      '</div>' +
-    '</div>';
-  
+  container.innerHTML = html;
+  updateVariantsHint();
+}
+
+function variantInputHTML(f, val, idx) {
+  var raw = (val === undefined || val === null) ? '' : String(val);
+  var esc = escapeHtml(raw);
+  var ph = escapeHtml(f.placeholder || f.label || '');
+  var id = 'v_' + f.key + '_' + idx;
+  if (f.type === 'select') {
+    var opts = (f.options || []).slice();
+    if (raw && opts.indexOf(raw) < 0) opts.push(raw);
+    return '<select id="' + id + '" data-vkey="' + f.key + '" class="variant-input">' +
+      opts.map(function(o) {
+        return '<option value="' + escapeHtml(o) + '"' + (o === raw ? ' selected' : '') + '>' + escapeHtml(o) + '</option>';
+      }).join('') + '</select>';
+  }
+  if (f.type === 'textarea') {
+    return '<textarea rows="2" id="' + id + '" data-vkey="' + f.key + '" placeholder="' + ph + '" class="variant-input">' + esc + '</textarea>';
+  }
+  return '<input type="text" id="' + id + '" data-vkey="' + f.key + '" value="' + esc + '" placeholder="' + ph + '" class="variant-input" />';
+}
+
+function buildVariantCard(idx, entry) {
+  var opt = entry.data || {};
+  var isDraft = entry.origIdx === null || entry.origIdx === undefined;
+  var variantImage = String(opt.image || '').trim();
+  var imageSection = '<div class="variant-image-section">' +
+    (variantImage
+      ? '<img id="variantThumb_' + idx + '" src="' + escapeHtml(webpSrc(variantImage, true)) + '" class="variant-thumb" onclick="openVariantLightbox(\'' + escapeHtml(variantImage) + '\')" onerror="this.style.display=\'none\'" title="Click to enlarge">'
+      : '<div class="variant-thumb-placeholder">No Image</div>') +
+    '<div class="variant-image-inputs">' +
+      '<input type="text" id="v_image_' + idx + '" data-vkey="image" value="' + escapeHtml(opt.image || '') + '" placeholder="Image path or URL (e.g. images/G32-Standard.jpg)" class="variant-input" />' +
+      '<label class="variant-file-btn" onclick="document.getElementById(\'variantUpload_' + idx + '\').click()">&#128247; Upload</label>' +
+      '<input type="file" id="variantUpload_' + idx + '" accept="image/*" style="display:none" onchange="handleVariantImageUpload(this, ' + idx + ')">' +
+    '</div>' +
+  '</div>';
+
+  var inputsHTML = '';
+  variantFieldDefs().forEach(function(f) {
+    var cls = 'form-field' + ((f.full || f.type === 'textarea') ? ' full' : '') + (f.highlight ? ' variant-diff-field' : '');
+    inputsHTML += '<div class="' + cls + '"><label>' + escapeHtml(f.label) + '</label>' + variantInputHTML(f, opt[f.key], idx) + '</div>';
+  });
+
   return '<div class="variant-card" data-vidx="' + idx + '">' +
     '<div class="variant-header" onclick="toggleVariantBody(this)">' +
-      '<span class="variant-title">Variant #' + (idx + 1) + ' &mdash; ' + (opt.model || 'Untitled') + '</span>' +
+      '<span class="variant-title">Variant #' + (idx + 1) + ' &mdash; ' + escapeHtml(opt.model || 'Untitled') +
+        '<span class="variant-tag' + (isDraft ? ' draft' : '') + '">' + (isDraft ? 'New' : 'Saved') + '</span></span>' +
       '<span class="variant-toggle">&#9662;</span>' +
       '<button class="variant-del" onclick="event.stopPropagation();removeVariant(' + idx + ')">Delete</button>' +
     '</div>' +
     '<div class="variant-body open">' +
-      imageInputHTML +
+      imageSection +
       '<div class="variant-grid">' + inputsHTML + '</div>' +
     '</div>' +
   '</div>';
 }
 
+// Copy what is currently typed in the cards back into _variantEntries before adding/removing or saving.
+function syncVariantEntriesFromDOM() {
+  document.querySelectorAll('#variantsContainer .variant-card').forEach(function(card) {
+    var idx = parseInt(card.getAttribute('data-vidx'), 10);
+    var entry = _variantEntries[idx];
+    if (!entry) return;
+    card.querySelectorAll('[data-vkey]').forEach(function(inp) {
+      entry.data[inp.getAttribute('data-vkey')] = inp.value.trim();
+    });
+  });
+}
+
+function mainFormData() {
+  var data = {};
+  FIELDS.forEach(function(f) {
+    var el = document.getElementById('f_' + f.key);
+    data[f.key] = el ? el.value.trim() : '';
+  });
+  return data;
+}
+
 function toggleVariantBody(header) {
-  const body = header.nextElementSibling;
+  var body = header.nextElementSibling;
   if (body) body.classList.toggle('open');
 }
 
 function addVariant() {
-  _batchVariants.push({ model: '' });
+  syncVariantEntriesFromDOM();
+  var current = mainFormData();
+  var baseModel = _variantsBaseModel || current.model || '';
+  var baseKey = modelBaseKey(baseModel);
+  // Start the new variant from the main product's current values so only the difference has
+  // to be typed; images follow the pending uploads rather than the hidden inputs.
+  var draft = Object.assign({}, current);
+  draft.image = _batchImages[0] || '';
+  draft.image2 = _batchImages[1] || '';
+  draft.image3 = _batchImages[2] || '';
+  draft.model = baseKey ? (baseKey + '-') : '';
+  draft.variant_diff = '';
+  _variantEntries.push({ origIdx: null, data: draft });
   renderVariantsList();
+  var container = document.getElementById('variantsContainer');
+  if (container && container.lastElementChild) container.lastElementChild.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
 }
 
 function removeVariant(idx) {
-  if (!confirm('Delete variant #' + (idx + 1) + '?')) return;
-  _batchVariants.splice(idx, 1);
+  syncVariantEntriesFromDOM();
+  var entry = _variantEntries[idx];
+  if (!entry) return;
+  var label = entry.data.model || ('variant #' + (idx + 1));
+  var msg = (entry.origIdx !== null && entry.origIdx !== undefined)
+    ? 'Delete variant "' + label + '"? It will be removed when you click Save.'
+    : 'Remove the new variant draft?';
+  if (!confirm(msg)) return;
+  if (entry.origIdx !== null && entry.origIdx !== undefined) {
+    _pendingVariantDeletes.push(entry.origIdx);
+  }
+  _variantEntries.splice(idx, 1);
   renderVariantsList();
 }
 
 function handleVariantImageUpload(input, idx) {
-  const file = input.files[0];
+  var file = input.files && input.files[0];
   if (!file) return;
-  if (!file.type.startsWith('image/')) {
+  if (!file.type || file.type.indexOf('image/') !== 0) {
     showToast('Please select an image file', 'warn');
     return;
   }
-  // Suggest path instead of converting to base64
-  const suggestedPath = 'images/' + file.name;
-  if (_batchVariants[idx]) {
-    _batchVariants[idx].image = suggestedPath;
-  }
-  const imgInput = document.getElementById('v_image_' + idx);
-  if (imgInput) imgInput.value = suggestedPath;
+  // Same convention as the main product form: only suggest the path; copy the file to images/.
+  var suggestedPath = 'images/' + file.name;
+  syncVariantEntriesFromDOM();
+  if (_variantEntries[idx]) _variantEntries[idx].data.image = suggestedPath;
   renderVariantsList();
   showToast('Image path set: ' + suggestedPath + ' (copy file to images/ folder)', 'success');
 }
@@ -1707,64 +1817,96 @@ function saveProduct() {
   if (hiddenImg2) hiddenImg2.value = _batchImages[1] || '';
   if (hiddenImg3) hiddenImg3.value = _batchImages[2] || '';
 
-  const data = {};
-  FIELDS.forEach(f => {
-    const el = document.getElementById('f_' + f.key);
-    data[f.key] = el ? el.value.trim() : '';
-  });
-  // Collect variants
-  const opts = collectVariantData();
-  if (opts && opts.length > 0) {
-    data.options = opts;
-  } else {
-    delete data.options;
-  }
+  const data = mainFormData();
+  data.image = _batchImages[0] || '';
+  data.image2 = _batchImages[1] || '';
+  data.image3 = _batchImages[2] || '';
   if (!data.model) {
     showToast('Model is required', 'warn');
     return;
   }
+
+  // ---- Variants (series products edited inside this modal) ----
+  syncVariantEntriesFromDOM();
+  var mainModel = data.model;
+  var mainBaseKey = modelBaseKey(mainModel);
+  // Validate everything before touching products so a failed check changes nothing.
+  for (var i = 0; i < _variantEntries.length; i++) {
+    var entry = _variantEntries[i];
+    var vm = String(entry.data.model || '').trim();
+    if (!vm) { showToast('Variant #' + (i + 1) + ': model is required', 'warn'); return; }
+    if (vm === mainModel) { showToast('Variant #' + (i + 1) + ': model must differ from the main model', 'warn'); return; }
+    var dash = vm.indexOf('-');
+    if (dash < 0 || modelBaseKey(vm) !== mainBaseKey || vm.slice(dash + 1).trim() === '') {
+      showToast('Variant #' + (i + 1) + ': model must start with "' + mainBaseKey + '-"', 'warn');
+      return;
+    }
+    var origIdx = entry.origIdx;
+    var duplicate = products.some(function(p, idx) {
+      if (origIdx !== null && origIdx !== undefined && idx === origIdx) return false;
+      if (_pendingVariantDeletes.indexOf(idx) >= 0) return false;
+      return p.model === vm;
+    });
+    if (duplicate) { showToast('Model "' + vm + '" already exists', 'warn'); return; }
+  }
+
+  // Save the main product first.
+  var mainIdx;
   if (editingId !== null) {
     products[editingId] = { ...products[editingId], ...data };
+    mainIdx = editingId;
     showToast('Product updated', 'success');
   } else {
     data.id = Date.now();
     products.push(data);
+    mainIdx = products.length - 1;
     showToast('Product added', 'success');
   }
+
+  // Existing variants: merge into their product entry so untouched keys (id, legacy options,
+  // etc.) survive. New drafts: inherit the main product's type fields and are appended.
+  var newVariants = [];
+  _variantEntries.forEach(function(entry) {
+    var clean = {};
+    Object.keys(entry.data).forEach(function(k) {
+      if (k === 'id' || k === 'options') return;
+      clean[k] = entry.data[k];
+    });
+    if (entry.origIdx !== null && entry.origIdx !== undefined && products[entry.origIdx]) {
+      products[entry.origIdx] = Object.assign({}, products[entry.origIdx], clean);
+    } else {
+      var base = products[mainIdx] || data;
+      var vp = {};
+      ['category', 'type_cn', 'type_en'].forEach(function(k) {
+        if (base[k] !== undefined) vp[k] = base[k];
+      });
+      Object.assign(vp, clean);
+      vp.id = Date.now() + newVariants.length + 1;
+      newVariants.push(vp);
+    }
+  });
+  newVariants.forEach(function(vp) { products.push(vp); });
+
+  // Remove variants deleted in this modal session (descending so indexes stay valid).
+  _pendingVariantDeletes.slice().sort(function(a, b) { return b - a; }).forEach(function(idx) {
+    if (idx !== editingId && products[idx]) {
+      removeProductImages(products[idx].model);
+      products.splice(idx, 1);
+    }
+  });
+
   // Clear batch arrays after save to prevent leakage to next edit
   _batchImages = [];
-  _batchVariants = [];
+  _variantEntries = [];
+  _pendingVariantDeletes = [];
+  _variantsBaseModel = '';
   if (!saveData()) return;
   closeModal();
   renderTable();
   renderQuoteProducts();
   renderFilterChips();
   populateBatchCategories();
-}
-
-function collectVariantData() {
-  const container = document.getElementById('variantsContainer');
-  if (!container) return [];
-  const cards = container.querySelectorAll('.variant-card');
-  const opts = [];
-  cards.forEach(function(card) {
-    const inputs = card.querySelectorAll('input, select, textarea');
-    const opt = {};
-    inputs.forEach(function(inp) {
-      if (inp.id && inp.id.indexOf('v_') === 0) {
-        const key = inp.id.replace('v_', '').replace(/_\d+$/, '');
-        let val = '';
-        if (inp.tagName === 'TEXTAREA') {
-          val = inp.value.trim();
-        } else {
-          val = inp.value.trim();
-        }
-        if (val) opt[key] = val;
-      }
-    });
-    if (Object.keys(opt).length > 0) opts.push(opt);
-  });
-  return opts;
+  renderHealth();
 }
 
 function deleteProduct(idx) {
@@ -1785,7 +1927,9 @@ function closeModal() {
   document.getElementById('modalBox').classList.remove('show');
   editingId = null;
   _batchImages = [];
-  _batchVariants = [];
+  _variantEntries = [];
+  _pendingVariantDeletes = [];
+  _variantsBaseModel = '';
   // Reset any variant image upload inputs that may still be in DOM
   document.querySelectorAll('input[id^="variantUpload_"]').forEach(function(el) { el.value = ''; });
 }
