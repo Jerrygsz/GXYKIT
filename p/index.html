@@ -792,26 +792,24 @@ transition: left 0.4s var(--ease), width 0.4s var(--ease), opacity 0.3s var(--ea
   box-shadow: 2px 0 14px rgba(0,0,0,0.15), 0 0 0 1px rgba(0,0,0,0.06);
 }
 .series-card .card-badge { z-index: 20; }
-.badge-variants { top: 12px; right: 12px; }
-.series-hint {
-  position: absolute; left: 10px; bottom: 10px;
-  display: flex; align-items: center; gap: 4px;
-  padding: 3px 9px; border-radius: 100px;
+/* The top-right variants badge doubles as the deck toggle: tap to fan out, tap again to fold. */
+.badge-variants {
+  top: 12px; right: 12px;
+  display: inline-flex; align-items: center; gap: 5px;
   border: none; font-family: inherit; cursor: pointer;
-  font-size: 0.66rem; font-weight: 600; color: var(--text-secondary);
-  background: rgba(255,255,255,0.9);
-  box-shadow: 0 1px 3px rgba(0,0,0,0.07);
-  z-index: 21;
-  transition: background 0.2s var(--ease), color 0.2s var(--ease);
+  color: var(--text-primary);
+  transition: background 0.2s var(--ease), color 0.2s var(--ease), transform 0.2s var(--ease);
 }
-.series-hint:hover { background: #fff; color: var(--accent-blue); }
-.series-caret { display: inline-block; transition: transform 0.3s var(--ease); }
+.badge-variants:hover { background: #fff; color: var(--accent-blue); }
+.badge-variants:active { transform: scale(0.96); }
 .series-card.is-expanded { box-shadow: var(--shadow-md); }
+.series-card.is-expanded .badge-variants,
+.series-card.is-expanded .badge-variants:hover { background: var(--accent-blue); color: #fff; }
+.series-caret { display: inline-block; font-size: 0.62rem; line-height: 1; transition: transform 0.3s var(--ease); }
 .series-card.is-expanded .series-caret { transform: rotate(90deg); }
-.series-card.is-expanded .series-hint { color: var(--accent-blue); }
 
 /* Fanning a deck out drops full-size variant cards into the same grid, right after the cover
-   card, so they wrap exactly like ordinary cards. Tapping Fold on the cover card (or
+   card, so they wrap exactly like ordinary cards. Tapping the variants badge again (or
    re-filtering) folds the variants back into the deck. */
 .variant-card {
   content-visibility: visible;
@@ -2910,8 +2908,7 @@ function createSeriesCard(members) {
       <div class="card-thumb-strip series-thumb-gap" aria-hidden="true"></div>
       <div class="card-img-wrap series-stack" style="--peek:${peek}%;--space:${space}%">
         ${layersHTML}
-        <div class="card-badge badge-variants">${members.length} variants</div>
-        <button type="button" class="series-hint" title="Show variants"><span class="series-caret">\u25b8</span><span class="series-hint-label">Fan out</span></button>
+        <button type="button" class="card-badge badge-variants" aria-expanded="false" title="Show variants"><span class="series-badge-label">${members.length} variants</span><span class="series-caret">\u25b8</span></button>
       </div>
     </div>
     <div class="card-body">
@@ -2922,16 +2919,16 @@ function createSeriesCard(members) {
   `;
 
   // The picture frame is the deck: first tap fans the variants out beside it, a second tap
-  // opens the cover model. The info block always opens the cover model's detail. The hint
-  // pill toggles the deck itself (Fan out / Fold) without opening the detail modal.
+  // opens the cover model. The info block always opens the cover model's detail. The
+  // top-right variants badge toggles the deck itself (expand / collapse) without opening detail.
   const stackEl = card.querySelector('.series-stack');
   stackEl.onclick = function (e) {
     e.stopPropagation();
     if (card.classList.contains('is-expanded')) { openModal(head); return; }
     expandSeries(card, members);
   };
-  const hintEl = card.querySelector('.series-hint');
-  hintEl.onclick = function (e) {
+  const badgeEl = card.querySelector('.badge-variants');
+  badgeEl.onclick = function (e) {
     e.stopPropagation();
     if (card.classList.contains('is-expanded')) collapseSeries(card);
     else expandSeries(card, members);
@@ -3008,8 +3005,8 @@ function collapseSeries(card) {
 }
 
 // Once the variants sit on the grid the cover card looks like a plain card again: the hidden
-// layers are dropped, the cover image takes the whole frame back, and the hint pill that said
-// "Fan out" now says "Fold" to fold the variants back into the deck.
+// layers are dropped, the cover image takes the whole frame back, and the top-right variants
+// badge switches to its expanded state (caret rotated, click folds the variants back).
 function applyExpandedLook(card, expanded) {
   const stack = card.querySelector('.series-stack');
   if (stack) {
@@ -3021,12 +3018,10 @@ function applyExpandedLook(card, expanded) {
     if (l.style.getPropertyValue('--k') === '0') return;
     l.style.display = expanded ? 'none' : '';
   });
-  const hint = card.querySelector('.series-hint');
-  if (hint) {
-    const label = hint.querySelector('.series-hint-label');
-    if (label) label.textContent = expanded ? 'Fold' : 'Fan out';
-    else hint.innerHTML = '<span class="series-caret">\u25b8</span> ' + (expanded ? 'Fold' : 'Fan out');
-    hint.title = expanded ? 'Collapse variants' : 'Show variants';
+  const badge = card.querySelector('.badge-variants');
+  if (badge) {
+    badge.setAttribute('aria-expanded', expanded ? 'true' : 'false');
+    badge.title = expanded ? 'Collapse variants' : 'Show variants';
   }
 }
 
