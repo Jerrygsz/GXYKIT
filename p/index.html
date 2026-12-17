@@ -784,7 +784,7 @@ body {
   border-radius: 10px;
   box-shadow: 2px 0 10px rgba(0,0,0,0.10), 0 0 0 1px rgba(0,0,0,0.05);
   pointer-events: none;
-  transition: left 0.4s var(--ease), width 0.4s var(--ease);
+transition: left 0.4s var(--ease), width 0.4s var(--ease), opacity 0.3s var(--ease);
 }
 .series-card:hover .series-layer {
   box-shadow: 2px 0 14px rgba(0,0,0,0.15), 0 0 0 1px rgba(0,0,0,0.06);
@@ -2787,8 +2787,9 @@ function renderProducts(cat, series) {
       cardIndex++;
       grid.appendChild(card);
       // A deck fanned out before a filter/sort change stays fanned out.
-      if (expandedSeries.has(k)) {
+if (expandedSeries.has(k)) {
         card.classList.add('is-expanded');
+        applyExpandedLook(card, true);
         insertVariants(card, group, false);
       }
       return;
@@ -2930,8 +2931,9 @@ const expandedSeries = new Set();
 function expandSeries(card, members) {
   const key = card.dataset.series;
   if (expandedSeries.has(key) || card.classList.contains('is-expanded')) return;
-  expandedSeries.add(key);
+expandedSeries.add(key);
   card.classList.add('is-expanded');
+  applyExpandedLook(card, true);          // the cards are out on the grid, so the deck is gone
   insertVariants(card, members, true);
 }
 
@@ -2955,11 +2957,30 @@ function insertVariants(anchorCard, members, animate) {
     anchor.insertAdjacentElement('afterend', c);
     anchor = c;
   });
-  if (animate) {
+if (animate) {
     setTimeout(function () {
       const first = anchorCard.nextElementSibling;
       if (first) first.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
     }, 80);
+  }
+}
+
+// Once the variants sit on the grid the cover card looks like a plain card again: the hidden
+// layers are dropped, the cover image takes the whole frame back, and the hint that said
+// "Fan out" now says "Detail" (a second tap opens the cover model).
+function applyExpandedLook(card, expanded) {
+  const stack = card.querySelector('.series-stack');
+  if (stack) {
+    if (expanded) stack.style.setProperty('--space', '0%');
+    else stack.style.removeProperty('--space');
+  }
+  card.querySelectorAll('.series-layer').forEach(function (l) {
+    if (l.style.getPropertyValue('--k') === '0') return;
+    l.style.display = expanded ? 'none' : '';
+  });
+  const hint = card.querySelector('.series-hint');
+  if (hint) {
+    hint.innerHTML = '<span class="series-caret">\u25b8</span> ' + (expanded ? 'Detail' : 'Fan out');
   }
 }
 
