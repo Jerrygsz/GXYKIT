@@ -1901,8 +1901,16 @@ function updateImagePreviews() {
   if (!grid) return;
   let html = '';
   _batchImages.forEach((img, idx) => {
+    // Product photos are stored as WebP derivatives under images/webp/ (the raw images/x.jpg
+    // paths in data.js no longer exist), so previews must resolve through webpSrc just like
+    // the catalog and the table thumbnails do. Fall back to the raw path if no WebP exists.
+    const previewSrc = webpSrc(img, true);
+    const orig = /^images\//i.test(img) ? escapeHtml(img) : '';
+    const fallback = orig && previewSrc !== img
+      ? ' onerror="if(!this.dataset.fb && this.dataset.orig){this.dataset.fb=1;this.src=this.dataset.orig}else{this.style.display=\'none\'}" data-orig="' + orig + '"'
+      : ' onerror="this.style.display=\'none\'"';
     html += '<div class="img-preview-card">' +
-      '<img src="' + img + '" class="img-preview-thumb">' +
+      '<img src="' + escapeHtml(previewSrc) + '"' + fallback + ' class="img-preview-thumb" title="' + escapeHtml(img) + '">' +
       '<button class="img-preview-del" onclick="removeBatchImage(' + idx + ')" title="Remove">×</button>' +
       '</div>';
   });
