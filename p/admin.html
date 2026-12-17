@@ -169,6 +169,34 @@ body { font-family: var(--font); background: var(--bg); color: var(--text); min-
 .data-table .td-category { color: var(--text-sec); }
 .data-table .td-price { font-weight: 600; color: var(--accent); }
 .data-table .td-dim { color: var(--text-sec); font-size: 0.8rem; max-width: 120px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* Nested variant rows: variants stay attributed under their main product and expand on demand */
+.data-table .td-model { white-space: nowrap; }
+.group-toggle {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 20px; height: 20px; padding: 0; margin-right: 4px;
+  border: none; border-radius: 5px; background: var(--bg); color: var(--text-sec);
+  cursor: pointer; font-size: 0.72rem; line-height: 1; vertical-align: middle;
+  transition: background 0.2s, color 0.2s;
+}
+.group-toggle:hover { background: rgba(0,113,227,0.1); color: var(--accent); }
+.variant-count-badge {
+  display: inline-flex; align-items: center; margin-left: 6px; padding: 2px 8px;
+  border: none; border-radius: 100px; background: rgba(0,113,227,0.1); color: var(--accent);
+  font-size: 0.7rem; font-weight: 600; cursor: pointer; vertical-align: middle;
+  font-family: var(--font); transition: background 0.2s;
+}
+.variant-count-badge:hover { background: rgba(0,113,227,0.2); }
+.data-table tr.group-main.expanded td { background: #f6faff; }
+.data-table tr.variant-row td { background: #fbfcff; }
+.data-table tr.variant-row:hover td { background: #f1f7ff; }
+.variant-row .td-model { padding-left: 26px; }
+.variant-elbow { color: var(--text-ter); margin-right: 5px; font-size: 0.85rem; }
+.variant-pill {
+  display: inline-block; margin-left: 6px; padding: 1px 7px; border-radius: 100px;
+  font-size: 0.66rem; font-weight: 600; background: rgba(94,92,230,0.1); color: #5e5ce6;
+}
+.variant-row .table-thumb { width: 36px; height: 36px; }
+.variant-row .table-thumb-placeholder { width: 36px; height: 36px; }
 .data-table .td-edit input, .data-table .td-edit select, .data-table .td-edit textarea {
   width: 100%; padding: 6px 8px; border: 1px solid var(--accent); border-radius: 6px;
   font-size: 0.85rem; font-family: var(--font); background: #fff;
@@ -478,7 +506,8 @@ body { font-family: var(--font); background: var(--bg); color: var(--text); min-
 .variants-section { margin-top: 16px; border-top: 2px solid var(--bg); padding-top: 16px; }
 .variants-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
 .variants-header label { font-size: 0.85rem; font-weight: 600; color: var(--text-sec); text-transform: uppercase; }
-.variant-card { background: var(--bg); border-radius: 10px; margin-bottom: 10px; overflow: hidden; border: 1px solid rgba(0,0,0,0.06); }
+.variant-card { background: var(--bg); border-radius: 10px; margin-bottom: 10px; overflow: hidden; border: 1px solid rgba(0,0,0,0.06); transition: box-shadow 0.3s; }
+.variant-card.is-focus { box-shadow: 0 0 0 2px var(--accent), 0 6px 18px rgba(0,113,227,0.18); }
 .variant-header { display: flex; align-items: center; justify-content: space-between; padding: 10px 14px; cursor: pointer; background: var(--bg-card); transition: background 0.2s; }
 .variant-header:hover { background: rgba(0,113,227,0.04); }
 .variant-title { font-weight: 600; font-size: 0.9rem; }
@@ -1278,20 +1307,121 @@ function filterTable() {
   renderTable();
 }
 
-function getFiltered() {
-  let list = products;
-  if (currentFilter !== 'all') {
-    list = list.filter(p => p.category === currentFilter);
+function tableSearchText(p) {
+  return (p.model + ' ' + (p.type_en || '') + ' ' + (p.type_cn || '') + ' ' + (p.category || '') + ' ' +
+    (p.bt || '') + ' ' + (p.power || '') + ' ' + (p.ports || '') + ' ' + (p.features || '')).toLowerCase();
+}
+
+function tableMemberMatches(p) {
+  if (currentFilter !== 'all' && p.category !== currentFilter) return false;
+  if (searchQuery && tableSearchText(p).indexOf(searchQuery) < 0) return false;
+  return true;
+}
+
+// Groups the catalog the same way the storefront does: the base model before the first dash
+// owns the row, every sibling sharing that base key is its variant.
+function buildTableGroups() {
+  var groups = [];
+  var byKey = {};
+  products.forEach(function(p, idx) {
+    var key = modelBaseKey(p.model);
+    if (!byKey[key]) {
+      var g = { key: key, mainIdx: seriesMainIndex(key), all: [] };
+      byKey[key] = g;
+      groups.push(g);
+    }
+    byKey[key].all.push(idx);
+  });
+  groups.forEach(function(g) {
+    if (g.mainIdx < 0 || g.all.indexOf(g.mainIdx) < 0) g.mainIdx = g.all[0];
+    g.variants = g.all.filter(function(i) { return i !== g.mainIdx; }).sort(function(a, b) { return a - b; });
+  });
+  return groups;
+}
+
+// Expanded series keys in the manage table (collapsed by default; preserved across re-renders).
+const expandedGroups = new Set();
+
+function toggleGroup(key) {
+  if (expandedGroups.has(key)) expandedGroups.delete(key);
+  else expandedGroups.add(key);
+  renderTable();
+}
+
+function renderTable() {
+  const groups = buildTableGroups().filter(function(g) {
+    return g.all.some(function(i) { return tableMemberMatches(products[i]); });
+  });
+  const totalPages = Math.max(1, Math.ceil(groups.length / pageSize));
+  if (currentPage > totalPages) currentPage = totalPages;
+  const start = (currentPage - 1) * pageSize;
+  const pageGroups = groups.slice(start, start + pageSize);
+  const tbody = document.getElementById('tableBody');
+  tbody.innerHTML = '';
+  pageGroups.forEach(function(g) {
+    // While searching, open every matched series so the matching variant row is visible.
+    const expanded = g.variants.length > 0 && (searchQuery ? true : expandedGroups.has(g.key));
+    appendProductRow(tbody, g.mainIdx, { groupKey: g.key, variantCount: g.variants.length, expanded: expanded });
+    if (expanded) {
+      g.variants.forEach(function(vIdx) {
+        appendProductRow(tbody, vIdx, { isVariantRow: true });
+      });
+    }
+  });
+  renderPagination(groups.length);
+}
+
+function appendProductRow(tbody, realIdx, opts) {
+  opts = opts || {};
+  const p = products[realIdx];
+  if (!p) return;
+  const tr = document.createElement('tr');
+  if (opts.isVariantRow) tr.className = 'variant-row';
+  else if (opts.variantCount > 0) tr.className = 'group-main' + (opts.expanded ? ' expanded' : '');
+  if (opts.isVariantRow && p.variant_diff) tr.title = p.variant_diff;
+
+  // Image fallback: if p.image is empty, try base model image
+  let imgSrc = p.image || '';
+  if (!imgSrc) imgSrc = getFallbackImage(p.model);
+  const thumbHtml = imgSrc ?
+    '<img src="' + webpSrc(imgSrc, true) + '" class="table-thumb" onclick="openVariantLightbox(\'' + imgSrc + '\')" alt="">' :
+    '<div class="table-thumb-placeholder">--</div>';
+
+  let modelHtml;
+  if (opts.isVariantRow) {
+    modelHtml = '<span class="variant-elbow">&#9492;</span>' +
+      '<span class="model-name">' + (p.model || '') + '</span>' +
+      '<span class="variant-pill">Variant</span>';
+  } else if (opts.variantCount > 0) {
+    const keyAttr = escapeHtml(String(opts.groupKey).replace(/\\/g, '\\\\').replace(/'/g, "\\'"));
+    const action = "toggleGroup('" + keyAttr + "')";
+    modelHtml = '<button class="group-toggle" onclick="' + action + '" title="' + (opts.expanded ? 'Collapse variants' : 'Expand variants') + '">' + (opts.expanded ? '&#9662;' : '&#9656;') + '</button>' +
+      '<span class="model-name">' + (p.model || '') + '</span>' +
+      '<button class="variant-count-badge" onclick="' + action + '" title="' + (opts.expanded ? 'Collapse' : 'Expand') + ' variants">' +
+      opts.variantCount + ' variant' + (opts.variantCount > 1 ? 's' : '') + '</button>';
+  } else {
+    modelHtml = '<span class="model-name">' + (p.model || '') + '</span>';
   }
-  if (searchQuery) {
-    list = list.filter(p => {
-      // Same searchable parameter set as the catalog page (index.html renderProducts)
-      const text = (p.model + ' ' + (p.type_en || '') + ' ' + (p.type_cn || '') + ' ' + (p.category || '') + ' ' +
-        (p.bt || '') + ' ' + (p.power || '') + ' ' + (p.ports || '') + ' ' + (p.features || '')).toLowerCase();
-      return text.includes(searchQuery);
-    });
-  }
-  return list;
+
+  tr.innerHTML = '<td><input type="checkbox" class="row-check" data-idx="' + realIdx + '" onchange="updateBatchInfo()"></td>' +
+    '<td>' + thumbHtml + '</td>' +
+    '<td class="td-model">' + modelHtml + '</td>' +
+    '<td class="td-category">' + (p.category || '') + '</td>' +
+    '<td>' + (p.type_en || p.type_cn || '') + '</td>' +
+    '<td class="td-series">' + seriesLabel(p) + '</td>' +
+    '<td>' + (p.bt || '') + '</td>' +
+    '<td>' + (p.power || '') + '</td>' +
+    '<td>' + (p.ports || '') + '</td>' +
+    '<td class="td-dim">' + (p.dim || p.product_dim || '') + '</td>' +
+    '<td class="td-price">' + priceCell(realIdx, 'p_sample', p.p_sample) + '</td>' +
+    '<td class="td-price">' + priceCell(realIdx, 'p_500', p.p_500) + '</td>' +
+    '<td class="td-price">' + priceCell(realIdx, 'p_2000', p.p_2000) + '</td>' +
+    '<td class="td-price">' + priceCell(realIdx, 'p_5000', p.p_5000) + '</td>' +
+    '<td><div class="actions">' +
+    '<button class="action-btn edit" onclick="editProduct(' + realIdx + ')">Edit</button>' +
+    '<button class="action-btn delete" onclick="deleteProduct(' + realIdx + ')">Del</button>' +
+    '</div></td>';
+  tbody.appendChild(tr);
 }
 
 // ===== IMAGE FALLBACK: share base-model image for variants =====
@@ -1315,48 +1445,8 @@ function getFallbackImage(model) {
   return '';
 }
 
-function renderTable() {
-  const list = getFiltered();
-  const start = (currentPage - 1) * pageSize;
-  const pageItems = list.slice(start, start + pageSize);
-  const tbody = document.getElementById('tableBody');
-  tbody.innerHTML = '';
-  pageItems.forEach((p, idx) => {
-    const realIdx = products.indexOf(p);
-    const tr = document.createElement('tr');
-    // Image fallback: if p.image is empty, try base model image
-    let imgSrc = p.image || '';
-    if (!imgSrc) {
-      imgSrc = getFallbackImage(p.model);
-    }
-    const thumbHtml = imgSrc ?
-      '<img src="' + webpSrc(imgSrc, true) + '" class="table-thumb" onclick="openVariantLightbox(\'' + imgSrc + '\')" alt="">' :
-      '<div class="table-thumb-placeholder">--</div>';
-    tr.innerHTML = '<td><input type="checkbox" class="row-check" data-idx="' + realIdx + '" onchange="updateBatchInfo()"></td>' +
-      '<td>' + thumbHtml + '</td>' +
-      '<td class="td-model">' + (p.model || '') + '</td>' +
-      '<td class="td-category">' + (p.category || '') + '</td>' +
-      '<td>' + (p.type_en || p.type_cn || '') + '</td>' +
-      '<td class="td-series">' + seriesLabel(p) + '</td>' +
-      '<td>' + (p.bt || '') + '</td>' +
-      '<td>' + (p.power || '') + '</td>' +
-      '<td>' + (p.ports || '') + '</td>' +
-      '<td class="td-dim">' + (p.dim || p.product_dim || '') + '</td>' +
-      '<td class="td-price">' + priceCell(realIdx, 'p_sample', p.p_sample) + '</td>' +
-      '<td class="td-price">' + priceCell(realIdx, 'p_500', p.p_500) + '</td>' +
-      '<td class="td-price">' + priceCell(realIdx, 'p_2000', p.p_2000) + '</td>' +
-      '<td class="td-price">' + priceCell(realIdx, 'p_5000', p.p_5000) + '</td>' +
-      '<td><div class="actions">' +
-      '<button class="action-btn edit" onclick="editProduct(' + realIdx + ')">Edit</button>' +
-      '<button class="action-btn delete" onclick="deleteProduct(' + realIdx + ')">Del</button>' +
-      '</div></td>';
-    tbody.appendChild(tr);
-  });
-  renderPagination(list.length);
-}
-
 function renderPagination(total) {
-  const totalPages = Math.ceil(total / pageSize) || 1;
+  const totalPages = Math.max(1, Math.ceil(total / pageSize) || 1);
   const container = document.getElementById('pagination');
   let html = '';
   html += '<button class="page-btn" ' + (currentPage === 1 ? 'disabled' : '') + ' onclick="goPage(' + (currentPage - 1) + ')">&lt;</button>';
@@ -1388,6 +1478,7 @@ function showAddModal() {
 function editProduct(idx) {
   var p = products[idx];
   if (!p) return;
+  var origIdx = idx;
   // A variant is not edited on its own: open its main product's modal, where the variant
   // cards live beside the base parameters. The main product is the exact base model (G32)
   // when present, otherwise the first member of that base-name group (e.g. GC08-FM(...)).
@@ -1399,6 +1490,22 @@ function editProduct(idx) {
   buildForm(products[idx]);
   document.getElementById('modalBg').classList.add('show');
   document.getElementById('modalBox').classList.add('show');
+  if (origIdx !== idx) focusVariantCard(origIdx);
+}
+
+// Scroll the redirected variant card into view and highlight it briefly, so clicking Edit on a
+// nested variant row lands directly on that variant's editor inside the main product modal.
+function focusVariantCard(origIdx) {
+  requestAnimationFrame(function() {
+    var entryIdx = -1;
+    _variantEntries.forEach(function(e, i) { if (e.origIdx === origIdx) entryIdx = i; });
+    if (entryIdx < 0) return;
+    var card = document.querySelector('.variant-card[data-vidx="' + entryIdx + '"]');
+    if (!card) return;
+    card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    card.classList.add('is-focus');
+    setTimeout(function() { card.classList.remove('is-focus'); }, 2400);
+  });
 }
 
 function buildForm(data) {
@@ -1894,6 +2001,11 @@ function saveProduct() {
       products.splice(idx, 1);
     }
   });
+
+  // Keep the edited series open in the manage table so the saved variants are visible.
+  if (products.some(function(p) { return modelBaseKey(p.model) === mainBaseKey && p.model !== mainModel; })) {
+    expandedGroups.add(mainBaseKey);
+  }
 
   // Clear batch arrays after save to prevent leakage to next edit
   _batchImages = [];
