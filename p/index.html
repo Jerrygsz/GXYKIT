@@ -797,18 +797,22 @@ transition: left 0.4s var(--ease), width 0.4s var(--ease), opacity 0.3s var(--ea
   position: absolute; left: 10px; bottom: 10px;
   display: flex; align-items: center; gap: 4px;
   padding: 3px 9px; border-radius: 100px;
+  border: none; font-family: inherit; cursor: pointer;
   font-size: 0.66rem; font-weight: 600; color: var(--text-secondary);
   background: rgba(255,255,255,0.9);
   box-shadow: 0 1px 3px rgba(0,0,0,0.07);
   z-index: 21;
+  transition: background 0.2s var(--ease), color 0.2s var(--ease);
 }
+.series-hint:hover { background: #fff; color: var(--accent-blue); }
 .series-caret { display: inline-block; transition: transform 0.3s var(--ease); }
 .series-card.is-expanded { box-shadow: var(--shadow-md); }
 .series-card.is-expanded .series-caret { transform: rotate(90deg); }
+.series-card.is-expanded .series-hint { color: var(--accent-blue); }
 
 /* Fanning a deck out drops full-size variant cards into the same grid, right after the cover
-   card, so they wrap exactly like ordinary cards. No overlay row, no close button: only a
-   page refresh folds them back in. */
+   card, so they wrap exactly like ordinary cards. Tapping Fold on the cover card (or
+   re-filtering) folds the variants back into the deck. */
 .variant-card {
   content-visibility: visible;
   animation: variantCardIn 0.4s var(--ease) both;
@@ -2878,6 +2882,7 @@ function createSeriesCard(members) {
   const head = members[0];
   const card = document.createElement('div');
   card.className = 'product-card series-card';
+  card.dataset.model = head.model;
   card.dataset.series = modelSeriesKey(head);
   card.dataset.count = String(members.length);
 
@@ -2888,6 +2893,8 @@ function createSeriesCard(members) {
   const coverModels = deck.length > 1 ? deck : members;
   const peek = 8;                                  // % of frame width per hidden card
   const space = (coverModels.length - 1) * peek;
+  // Remember the collapsed deck spacing so folding back can restore the layers exactly.
+  card.dataset.stackSpace = String(space) + '%';
   let layersHTML = '';
   for (let i = coverModels.length - 1; i >= 0; i--) {
     const m = coverModels[i];
@@ -2904,7 +2911,7 @@ function createSeriesCard(members) {
       <div class="card-img-wrap series-stack" style="--peek:${peek}%;--space:${space}%">
         ${layersHTML}
         <div class="card-badge badge-variants">${members.length} variants</div>
-        <div class="series-hint"><span class="series-caret">\u25b8</span> Fan out</div>
+        <button type="button" class="series-hint" title="Show variants"><span class="series-caret">\u25b8</span><span class="series-hint-label">Fan out</span></button>
       </div>
     </div>
     <div class="card-body">
@@ -2915,15 +2922,35 @@ function createSeriesCard(members) {
   `;
 
   // The picture frame is the deck: first tap fans the variants out beside it, a second tap
-  // opens the cover model. The info block always opens the cover model's detail.
+  // opens the cover model. The info block always opens the cover model's detail. The hint
+  // pill toggles the deck itself (Fan out / Fold) without opening the detail modal.
   const stackEl = card.querySelector('.series-stack');
   stackEl.onclick = function (e) {
     e.stopPropagation();
     if (card.classList.contains('is-expanded')) { openModal(head); return; }
     expandSeries(card, members);
   };
+  const hintEl = card.querySelector('.series-hint');
+  hintEl.onclick = function (e) {
+    e.stopPropagation();
+    if (card.classList.contains('is-expanded')) collapseSeries(card);
+    else expandSeries(card, members);
+  };
   const bodyEl = card.querySelector('.card-body');
   bodyEl.onclick = function (e) { e.stopPropagation(); openModal(head); };
+
+  // Main product keeps the same add-to-quote control and behaviour as any plain card.
+  const isQuoted = isInQuote(head.model);
+  const quoteBtn = document.createElement('button');
+  quoteBtn.className = 'quote-btn' + (isQuoted ? ' added' : '');
+  quoteBtn.textContent = isQuoted ? '\u2713' : '+';
+  quoteBtn.onclick = function (e) {
+    e.stopPropagation();
+    if (isInQuote(head.model)) { removeFromQuote(head.model); this.classList.remove('added'); this.textContent = '+'; }
+    else { addToQuote(head.model); this.classList.add('added'); this.textContent = '\u2713'; }
+  };
+  card.appendChild(quoteBtn);
+
   return card;
 }
 
@@ -2947,6 +2974,7 @@ function insertVariants(anchorCard, members, animate) {
   members.slice(1).forEach(function (m, i) {
     const c = createCard(m);
     c.classList.add('variant-card');
+    c.dataset.series = anchorCard.dataset.series;
     if (animate) c.style.animationDelay = (i * 0.05) + 's';
     const typeEl = c.querySelector('.card-type');
     const diffText = (m.variant_diff || '').trim();
@@ -2967,13 +2995,26 @@ if (animate) {
   }
 }
 
+// Fold a fanned-out deck back into its stacked cover card: drop this series' variant cards
+// and restore the hidden cover layers / deck spacing.
+function collapseSeries(card) {
+  const key = card.dataset.series;
+  expandedSeries.delete(key);
+  card.classList.remove('is-expanded');
+  applyExpandedLook(card, false);
+  document.querySelectorAll('.variant-card[data-series="' + key + '"]').forEach(function (el) {
+    el.remove();
+  });
+}
+
 // Once the variants sit on the grid the cover card looks like a plain card again: the hidden
-// layers are dropped, the cover image takes the whole frame back, and the hint that said
-// "Fan out" now says "Detail" (a second tap opens the cover model).
+// layers are dropped, the cover image takes the whole frame back, and the hint pill that said
+// "Fan out" now says "Fold" to fold the variants back into the deck.
 function applyExpandedLook(card, expanded) {
   const stack = card.querySelector('.series-stack');
   if (stack) {
     if (expanded) stack.style.setProperty('--space', '0%');
+    else if (card.dataset.stackSpace) stack.style.setProperty('--space', card.dataset.stackSpace);
     else stack.style.removeProperty('--space');
   }
   card.querySelectorAll('.series-layer').forEach(function (l) {
@@ -2982,7 +3023,10 @@ function applyExpandedLook(card, expanded) {
   });
   const hint = card.querySelector('.series-hint');
   if (hint) {
-    hint.innerHTML = '<span class="series-caret">\u25b8</span> ' + (expanded ? 'Detail' : 'Fan out');
+    const label = hint.querySelector('.series-hint-label');
+    if (label) label.textContent = expanded ? 'Fold' : 'Fan out';
+    else hint.innerHTML = '<span class="series-caret">\u25b8</span> ' + (expanded ? 'Fold' : 'Fan out');
+    hint.title = expanded ? 'Collapse variants' : 'Show variants';
   }
 }
 
