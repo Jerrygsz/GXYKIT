@@ -2700,7 +2700,7 @@ function renderProducts(cat, series) {
   // Search filter
   if (searchQuery && searchQuery.trim()) {
     const q = searchQuery.trim().toLowerCase();
-    filteredProducts = filteredProducts.filter(p => {
+    const matchesQuery = function(p) {
       return (p.model && p.model.toLowerCase().includes(q)) ||
              (p.type_cn && p.type_cn.toLowerCase().includes(q)) ||
              (p.type_en && p.type_en.toLowerCase().includes(q)) ||
@@ -2709,6 +2709,12 @@ function renderProducts(cat, series) {
              (p.power && p.power.toLowerCase().includes(q)) ||
              (p.ports && p.ports.toLowerCase().includes(q)) ||
              (p.features && p.features.toLowerCase().includes(q));
+    };
+    filteredProducts = filteredProducts.filter(function(p) {
+      if (matchesQuery(p)) return true;
+      // Custom-named variants keep their deck together when the main model itself matches.
+      const key = modelSeriesKey(p);
+      return PRODUCTS.some(function(m) { return modelSeriesKey(m) === key && matchesQuery(m); });
     });
   }
 
@@ -2775,6 +2781,23 @@ function renderProducts(cat, series) {
   filteredProducts.forEach(function (p) {
     const k = modelSeriesKey(p);
     (seriesGroups[k] = seriesGroups[k] || []).push(p);
+  });
+  // Keep the main product first in each deck: the exact base model, else the product other
+  // members point to via variant_of, else the existing order. Merging a product that sits
+  // earlier in the data array must not turn the variant into the cover card.
+  Object.keys(seriesGroups).forEach(function (k) {
+    const arr = seriesGroups[k];
+    if (arr.length < 2) return;
+    let head = arr.findIndex(function (m) { return String(m.model || '').toUpperCase() === k; });
+    if (head < 0) {
+      head = arr.findIndex(function (m) {
+        const mm = String(m.model || '').toUpperCase();
+        return arr.some(function (q) {
+          return q.variant_of && String(q.variant_of).toUpperCase() === mm;
+        });
+      });
+    }
+    if (head > 0) arr.unshift(arr.splice(head, 1)[0]);
   });
 
   let cardIndex = 0;
@@ -2859,6 +2882,9 @@ function toggleDisplayCurrency() {
 // own price tier, photo and interface differences, and the quotation sheet still writes each
 // variant as its own row under its own model name.
 function modelSeriesKey(p) {
+  // Explicit variant_of links a custom-named variant (e.g. model "GT99" merged under G45)
+  // into its main product's deck; prefix-style variants keep the old base-name rule.
+  if (p && p.variant_of) return String(p.variant_of).split('-')[0].toUpperCase();
   return String((p && p.model) || '').split('-')[0].toUpperCase();
 }
 

@@ -941,7 +941,7 @@ body { font-family: var(--font); background: var(--bg); color: var(--text); min-
         <thead>
           <tr>
             <th>Product to merge</th>
-            <th>New model name (must be &lt;main&gt;-&lt;suffix&gt;)</th>
+            <th>New model name (editable — custom name allowed)</th>
             <th>Core difference (optional)</th>
           </tr>
         </thead>
@@ -1373,7 +1373,7 @@ function buildTableGroups() {
   var groups = [];
   var byKey = {};
   products.forEach(function(p, idx) {
-    var key = modelBaseKey(p.model);
+    var key = productSeriesKey(p);
     if (!byKey[key]) {
       var g = { key: key, mainIdx: seriesMainIndex(key), all: [] };
       byKey[key] = g;
@@ -1531,7 +1531,7 @@ function editProduct(idx) {
   // A variant is not edited on its own: open its main product's modal, where the variant
   // cards live beside the base parameters. The main product is the exact base model (G32)
   // when present, otherwise the first member of that base-name group (e.g. GC08-FM(...)).
-  var baseKey = modelBaseKey(p.model);
+  var baseKey = productSeriesKey(p);
   var mainIdx = seriesMainIndex(baseKey);
   if (mainIdx >= 0 && mainIdx !== idx) idx = mainIdx;
   editingId = idx;
@@ -1612,28 +1612,45 @@ function modelBaseKey(model) {
   return String(model || '').split('-')[0].toUpperCase();
 }
 
+// Grouping key of a product: prefix-style variants use the model before the first dash;
+// custom-named variants carry variant_of (the main product's model) and join its group.
+function productSeriesKey(p) {
+  if (p && p.variant_of) return modelBaseKey(p.variant_of);
+  return modelBaseKey(p && p.model);
+}
+
 function seriesMembers(baseKey) {
   var out = [];
   products.forEach(function(p, idx) {
-    if (modelBaseKey(p.model) === baseKey) out.push({ p: p, idx: idx });
+    if (productSeriesKey(p) === baseKey) out.push({ p: p, idx: idx });
   });
   return out;
 }
 
 // The main product of a series owns the variant editor: exact base-model match when it exists,
-// otherwise the first member of that base-name group.
+// else the member that custom variants point to via variant_of, else the first member.
 function seriesMainIndex(baseKey) {
   var members = seriesMembers(baseKey);
   if (!members.length) return -1;
   for (var i = 0; i < members.length; i++) {
-    if (members[i].p.model === baseKey) return members[i].idx;
+    if (String(members[i].p.model || '').toUpperCase() === baseKey) return members[i].idx;
+  }
+  for (var j = 0; j < members.length; j++) {
+    var mm = String(members[j].p.model || '').toUpperCase();
+    for (var k = 0; k < members.length; k++) {
+      if (members[k].p.variant_of && String(members[k].p.variant_of).toUpperCase() === mm) return members[j].idx;
+    }
   }
   return members[0].idx;
 }
 
 function isVariantProduct(p, baseModel) {
-  var m = String((p && p.model) || '');
-  return m !== baseModel && m.indexOf('-') > 0 && modelBaseKey(m) === modelBaseKey(baseModel);
+  if (!p) return false;
+  var bm = String(baseModel || '');
+  if (!bm) return false;
+  var m = String(p.model || '');
+  if (p.variant_of) return String(p.variant_of).toUpperCase() === bm.toUpperCase();
+  return m !== bm && m.indexOf('-') > 0 && modelBaseKey(m) === modelBaseKey(bm);
 }
 
 function variantFieldDefs() {
@@ -1678,10 +1695,10 @@ function updateVariantsHint() {
   if (_variantsBaseModel) {
     var baseKey = modelBaseKey(_variantsBaseModel);
     hint.textContent = 'Models sharing the base name "' + baseKey + '" (named ' + baseKey +
-      '-...), edited here under the main product "' + _variantsBaseModel +
+      '-...) are variants; you can also type any custom model name and it stays linked to the main product "' + _variantsBaseModel +
       '". Their parameters and core difference are saved together with the main product and shown as the variant cards on the catalog page.';
   } else {
-    hint.textContent = 'Variants share the main model name with a dash suffix (e.g. G32-PD). They are saved together with the main product.';
+    hint.textContent = 'Variants usually share the main model name with a dash suffix (e.g. G32-PD); custom model names are also allowed and stay linked to the main product.';
   }
 }
 
@@ -2001,8 +2018,8 @@ function saveProduct() {
     if (!vm) { showToast('Variant #' + (i + 1) + ': model is required', 'warn'); return; }
     if (vm === mainModel) { showToast('Variant #' + (i + 1) + ': model must differ from the main model', 'warn'); return; }
     var dash = vm.indexOf('-');
-    if (dash < 0 || modelBaseKey(vm) !== mainBaseKey || vm.slice(dash + 1).trim() === '') {
-      showToast('Variant #' + (i + 1) + ': model must start with "' + mainBaseKey + '-"', 'warn');
+    if (vm.toUpperCase().indexOf(mainBaseKey + '-') === 0 && (!vm.slice(dash + 1).trim())) {
+      showToast('Variant #' + (i + 1) + ': add a suffix after "' + mainBaseKey + '-" or use any custom model name', 'warn');
       return;
     }
     var origIdx = entry.origIdx;
@@ -2012,6 +2029,11 @@ function saveProduct() {
       return p.model === vm;
     });
     if (duplicate) { showToast('Model "' + vm + '" already exists', 'warn'); return; }
+    // Prefix-style names (G32-PD) group naturally; any other custom model is linked to this
+    // main product explicitly through variant_of so it stays a variant everywhere.
+    var isPrefixVariant = dash > 0 && modelBaseKey(vm) === mainBaseKey && vm.slice(dash + 1).trim() !== '';
+    if (isPrefixVariant) delete entry.data.variant_of;
+    else entry.data.variant_of = mainModel;
   }
 
   // Save the main product first.
@@ -2060,7 +2082,7 @@ function saveProduct() {
   });
 
   // Keep the edited series open in the manage table so the saved variants are visible.
-  if (products.some(function(p) { return modelBaseKey(p.model) === mainBaseKey && p.model !== mainModel; })) {
+  if (products.some(function(p) { return productSeriesKey(p) === mainBaseKey && p.model !== mainModel; })) {
     expandedGroups.add(mainBaseKey);
   }
 
@@ -2982,14 +3004,22 @@ let _mergeSelectedIdx = [];
 
 function seriesChildrenIdx(idx) {
   const p = products[idx];
-  if (!p || !p.model) return [];
-  const base = modelBaseKey(p.model);
-  if (seriesMainIndex(base) !== idx) return [];
+  if (!p) return [];
+  const base = productSeriesKey(p);
+  if (!base || seriesMainIndex(base) !== idx) return [];
   const out = [];
   products.forEach(function(q, i) {
-    if (i !== idx && q && q.model && modelBaseKey(q.model) === base) out.push(i);
+    if (i !== idx && q && productSeriesKey(q) === base) out.push(i);
   });
   return out;
+}
+
+// Prefix-style names (G45-X) stay grouped by the base name; any other custom model is tied
+// to the main product explicitly with variant_of so it still displays as its variant.
+function mergeVariantOfFor(modelName, mainBase, mainModel) {
+  const dash = String(modelName || '').indexOf('-');
+  const isPrefix = dash > 0 && modelBaseKey(modelName) === mainBase && String(modelName).slice(dash + 1).trim() !== '';
+  return isPrefix ? '' : mainModel;
 }
 
 function mergeDefaultModel(mainBase, oldModel, usedUpper) {
@@ -3018,7 +3048,7 @@ function openMergeVariantsModal() {
   if (!_mergeSelectedIdx.length) { showToast('No valid product selected', 'warn'); return; }
   const candidates = [];
   products.forEach(function(p, idx) {
-    if (p && p.model && seriesMainIndex(modelBaseKey(p.model)) === idx) candidates.push(idx);
+    if (p && p.model && seriesMainIndex(productSeriesKey(p)) === idx) candidates.push(idx);
   });
   if (!candidates.length) { showToast('No main products available', 'warn'); return; }
   let def = -1;
@@ -3027,7 +3057,7 @@ function openMergeVariantsModal() {
   }
   if (def < 0) {
     const first = products[_mergeSelectedIdx[0]];
-    const ownMain = seriesMainIndex(modelBaseKey(first.model));
+    const ownMain = seriesMainIndex(productSeriesKey(first));
     if (ownMain >= 0 && candidates.indexOf(ownMain) >= 0) def = ownMain;
   }
   if (def < 0) {
@@ -3043,7 +3073,7 @@ function openMergeVariantsModal() {
   const sel = document.getElementById('mergeMainSelect');
   sel.innerHTML = candidates.map(function(idx) {
     const p = products[idx];
-    const n = seriesMembers(modelBaseKey(p.model)).length;
+    const n = seriesMembers(productSeriesKey(p)).length;
     return '<option value="' + idx + '"' + (idx === def ? ' selected' : '') + '>' +
       escapeHtml(p.model || '(no model)') + ' — ' + escapeHtml(p.category || '') +
       (n > 1 ? ' (' + n + ' in series)' : '') + '</option>';
@@ -3078,7 +3108,7 @@ function renderMergeRows() {
     if (p && p.model) used[String(p.model).toUpperCase()] = 1;
   });
   hint.innerHTML = 'Merging <b>' + variants.length + '</b> product(s) as variants of <b>' + escapeHtml(main.model) + '</b>. ' +
-    'Model names must start with <b>' + escapeHtml(mainBase) + '-</b> so the catalog groups them under the main product. ' +
+    'Default names start with <b>' + escapeHtml(mainBase) + '-</b>; you can type any custom model name in the editable field and it will still be linked to the main product as a variant. ' +
     'Category is aligned to the main product; prices, images and specs are kept. Existing variants of a merged product move with it.';
   tbody.innerHTML = variants.map(function(idx) {
     const p = products[idx];
@@ -3089,7 +3119,9 @@ function renderMergeRows() {
     if (kids.length) {
       const oldBase = modelBaseKey(oldModel);
       kidNote = '<div class="merge-note">Existing variants also move: ' + kids.map(function(ci) {
-        const cm = products[ci].model || '';
+        const childP = products[ci];
+        const cm = childP.model || '';
+        if (childP.variant_of) return escapeHtml(cm) + ' (keeps custom name, linked to ' + escapeHtml(main.model) + ')';
         const suffix = cm.toUpperCase().indexOf(oldBase + '-') === 0 ? cm.slice(oldBase.length) : ('-' + cm);
         const next = newModel + (suffix.indexOf('-') === 0 ? suffix : '-' + suffix);
         return escapeHtml(cm) + ' &rarr; ' + escapeHtml(next);
@@ -3133,14 +3165,14 @@ function applyMergeVariants() {
       showToast('Variant model cannot equal the main model ' + main.model, 'warn'); return;
     }
     const firstDash = e.newModel.indexOf('-');
-    if (modelBaseKey(e.newModel) !== mainBase || firstDash < 0 || !e.newModel.slice(firstDash + 1).trim()) {
-      showToast('"' + e.newModel + '" must look like ' + mainBase + '-<suffix> so it groups under ' + main.model, 'warn');
+    if (e.newModel.toUpperCase().indexOf(mainBase + '-') === 0 && !e.newModel.slice(firstDash + 1).trim()) {
+      showToast('"' + e.newModel + '" needs a suffix after ' + mainBase + '- (or type a custom model name)', 'warn');
       return;
     }
     if (target[e.idx] !== undefined) { showToast('Duplicate selection for ' + p.model, 'warn'); return; }
     target[e.idx] = e.newModel;
-    meta[e.idx] = { diff: e.diff, setDiff: true };
-    // Cascade: if this product currently owns a series, rename its members into the new group.
+    meta[e.idx] = { diff: e.diff, setDiff: true, newVariantOf: mergeVariantOfFor(e.newModel, mainBase, main.model) };
+    // Cascade: if this product currently owns a series, move its members into the new group.
     const kids = seriesChildrenIdx(e.idx);
     const oldBase = modelBaseKey(p.model);
     for (let j = 0; j < kids.length; j++) {
@@ -3149,10 +3181,18 @@ function applyMergeVariants() {
         showToast(products[ci].model + ' is the variant of ' + p.model + ' and also ticked separately - untick one of them', 'warn');
         return;
       }
-      const cm = products[ci].model || '';
-      const suffix = cm.toUpperCase().indexOf(oldBase + '-') === 0 ? cm.slice(oldBase.length) : ('-' + cm);
-      target[ci] = e.newModel + (suffix.indexOf('-') === 0 ? suffix : '-' + suffix);
-      meta[ci] = { diff: '', setDiff: false };
+      const childP = products[ci];
+      const cm = childP.model || '';
+      let cmNew;
+      if (childP.variant_of) {
+        // Custom-named child keeps its model; it is relinked to the target main product.
+        cmNew = cm;
+      } else {
+        const suffix = cm.toUpperCase().indexOf(oldBase + '-') === 0 ? cm.slice(oldBase.length) : ('-' + cm);
+        cmNew = e.newModel + (suffix.indexOf('-') === 0 ? suffix : '-' + suffix);
+      }
+      target[ci] = cmNew;
+      meta[ci] = { diff: '', setDiff: false, newVariantOf: mergeVariantOfFor(cmNew, mainBase, main.model) };
     }
   }
   // Uniqueness: renamed names must not collide with untouched products or with each other.
@@ -3176,6 +3216,12 @@ function applyMergeVariants() {
   const summary = entries.map(function(e) {
     return (products[e.idx].model || '') + ' -> ' + target[e.idx];
   });
+  changedIdx.forEach(function(idx) {
+    if (rowSet[idx]) return;
+    const old = products[idx].model || '';
+    if (old !== target[idx]) summary.push(old + ' -> ' + target[idx]);
+    else summary.push(old + ' (keeps custom name, linked to ' + main.model + ')');
+  });
   if (!confirm('Merge ' + entries.length + ' product(s) as variants of ' + main.model + '?\n\n' + summary.join('\n'))) return;
   changedIdx.forEach(function(idx) {
     const p = products[idx];
@@ -3194,13 +3240,15 @@ function applyMergeVariants() {
       });
     }
     p.model = newModel;
+    if (meta[idx].newVariantOf) p.variant_of = meta[idx].newVariantOf;
+    else delete p.variant_of;
     if (meta[idx].setDiff) p.variant_diff = meta[idx].diff;
     else if (!p.variant_diff) p.variant_diff = '';
     p.category = main.category;
   });
   saveData();
   markDirty(changedIdx.length);
-  expandedGroups.add(mainBase);
+  expandedGroups.add(productSeriesKey(main));
   clearSelection();
   closeMergeModal();
   renderTable();
