@@ -804,36 +804,10 @@ body {
 .series-card.is-expanded { box-shadow: var(--shadow-md); }
 .series-card.is-expanded .series-caret { transform: rotate(90deg); }
 
-/* Fanned-out row: full grid width, one compact card per variant, scrolls sideways on phones */
-.variant-row {
-  grid-column: 1 / -1;
-  display: flex; flex-direction: column; gap: 10px;
-  padding: 12px 14px 14px;
-  background: var(--bg-tertiary);
-  border-radius: 20px;
-  animation: variantRowIn 0.34s var(--ease) both;
-}
-@keyframes variantRowIn {
-  from { opacity: 0; transform: translateY(-10px); }
-  to { opacity: 1; transform: none; }
-}
-.variant-row-head {
-  display: flex; align-items: center; justify-content: space-between;
-  padding: 0 2px;
-  font-size: 0.78rem; font-weight: 600; color: var(--text-secondary);
-}
-.variant-row-close {
-  border: 0; cursor: pointer;
-  padding: 4px 12px; border-radius: 100px;
-  background: rgba(255,255,255,0.92);
-  font-size: 0.72rem; font-weight: 600; color: var(--text-secondary);
-}
-.variant-row-inner {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
-  gap: 12px;
-}
-.variant-item {
+/* Fanning a deck out drops full-size variant cards into the same grid, right after the cover
+   card, so they wrap exactly like ordinary cards. No overlay row, no close button: only a
+   page refresh folds them back in. */
+.variant-card {
   content-visibility: visible;
   animation: variantCardIn 0.4s var(--ease) both;
 }
@@ -841,11 +815,20 @@ body {
   from { opacity: 0; transform: translateY(10px) scale(0.97); }
   to { opacity: 1; transform: none; }
 }
-@media (max-width: 768px) {
-  
-  .variant-row { padding: 10px 10px 12px; border-radius: 18px; }
-  .variant-row-inner { grid-template-columns: repeat(2, 1fr); gap: 8px; }
-  .variant-item .card-thumb-strip { display: none; }
+/* What this variant changes against the cover model - edited in the admin panel. */
+.variant-diff {
+  display: flex; gap: 5px; align-items: baseline;
+  margin: 4px 0 6px;
+  font-size: 0.72rem; font-weight: 600;
+  color: var(--text-secondary);
+  line-height: 1.35;
+}
+.variant-diff::before {
+  content: '';
+  width: 5px; height: 5px; border-radius: 50%;
+  background: var(--accent-blue);
+  flex: 0 0 auto;
+  transform: translateY(-2px);
 }
 
 .card-body { padding: 12px 14px 14px; }
@@ -2800,9 +2783,17 @@ function renderProducts(cat, series) {
       if (seriesDone[k]) return;
       seriesDone[k] = true;
       card = createSeriesCard(group);
-    } else {
-      card = createCard(p);
+      card.style.animationDelay = (cardIndex * 0.04) + 's';
+      cardIndex++;
+      grid.appendChild(card);
+      // A deck fanned out before a filter/sort change stays fanned out.
+      if (expandedSeries.has(k)) {
+        card.classList.add('is-expanded');
+        insertVariants(card, group, false);
+      }
+      return;
     }
+    card = createCard(p);
     card.style.animationDelay = (cardIndex * 0.04) + 's';
     cardIndex++;
     grid.appendChild(card);
@@ -2920,49 +2911,56 @@ function createSeriesCard(members) {
     </div>
   `;
 
-  card.onclick = function () { toggleSeriesRow(card, members); };
+  // The picture frame is the deck: first tap fans the variants out beside it, a second tap
+  // opens the cover model. The info block always opens the cover model's detail.
+  const stackEl = card.querySelector('.series-stack');
+  stackEl.onclick = function (e) {
+    e.stopPropagation();
+    if (card.classList.contains('is-expanded')) { openModal(head); return; }
+    expandSeries(card, members);
+  };
+  const bodyEl = card.querySelector('.card-body');
+  bodyEl.onclick = function (e) { e.stopPropagation(); openModal(head); };
   return card;
 }
 
-let expandedSeriesRow = null;
+// Decks stay fanned out for the whole page session; a refresh folds every one of them back.
+const expandedSeries = new Set();
 
-function toggleSeriesRow(card, members) {
-  const wasOpen = card.classList.contains('is-expanded');
-  // Only one deck stays fanned out at a time.
-  document.querySelectorAll('.series-card.is-expanded').forEach(function (c) { c.classList.remove('is-expanded'); });
-  document.querySelectorAll('.variant-row').forEach(function (r) { r.remove(); });
-  expandedSeriesRow = null;
-  if (wasOpen) return;
-
+function expandSeries(card, members) {
+  const key = card.dataset.series;
+  if (expandedSeries.has(key) || card.classList.contains('is-expanded')) return;
+  expandedSeries.add(key);
   card.classList.add('is-expanded');
+  insertVariants(card, members, true);
+}
 
-  const row = document.createElement('div');
-  row.className = 'variant-row';
-  row.innerHTML =
-    '<div class="variant-row-head"><span>' + modelSeriesKey(members[0]) + ' series \u00b7 ' +
-    members.length + ' variants</span><button class="variant-row-close" type="button">Close</button></div>' +
-    '<div class="variant-row-inner"></div>';
-
-  const inner = row.querySelector('.variant-row-inner');
-  members.forEach(function (m, i) {
-    const item = createCard(m);
-    item.classList.add('variant-item');
-    item.style.animationDelay = (i * 0.05) + 's';
-    inner.appendChild(item);
+// Drops the variant cards into the grid right after the cover card, same size as any plain
+// card, so a longer series simply wraps onto the next rows.
+function insertVariants(anchorCard, members, animate) {
+  const base = members[0];
+  let anchor = anchorCard;
+  members.slice(1).forEach(function (m, i) {
+    const c = createCard(m);
+    c.classList.add('variant-card');
+    if (animate) c.style.animationDelay = (i * 0.05) + 's';
+    const typeEl = c.querySelector('.card-type');
+    const diffText = (m.variant_diff || '').trim();
+    if (typeEl && diffText) {
+      const diff = document.createElement('div');
+      diff.className = 'variant-diff';
+      diff.textContent = 'vs ' + base.model + ' \u00b7 ' + diffText;
+      typeEl.insertAdjacentElement('afterend', diff);
+    }
+    anchor.insertAdjacentElement('afterend', c);
+    anchor = c;
   });
-
-  row.querySelector('.variant-row-close').onclick = function (e) {
-    e.stopPropagation();
-    card.classList.remove('is-expanded');
-    row.remove();
-    expandedSeriesRow = null;
-  };
-
-  card.insertAdjacentElement('afterend', row);
-  expandedSeriesRow = row;
-  setTimeout(function () {
-    row.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-  }, 80);
+  if (animate) {
+    setTimeout(function () {
+      const first = anchorCard.nextElementSibling;
+      if (first) first.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }, 80);
+  }
 }
 
 function createCard(p) {

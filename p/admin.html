@@ -968,6 +968,9 @@ function clearAllImageStorage() {
     { key: 'power', label: 'Power/Charging', type: 'text' },
     { key: 'ports', label: 'Ports', type: 'text' },
     { key: 'features', label: 'Features', type: 'textarea' },
+    // Variant-only line: what this model changes against its base model. Rendered on the
+    // storefront's variant cards as "vs <base> · <text>"; leave empty for non-variants.
+    { key: 'variant_diff', label: 'Core Difference vs Base Model', type: 'text', placeholder: 'e.g. PD 30W fast charge instead of QC3.0' },
     { key: 'screen', label: 'Screen', type: 'text' },
     { key: 'signal', label: 'Signal Distance', type: 'text' },
     { key: 'fm', label: 'FM Frequency', type: 'text' },

@@ -1,4 +1,4 @@
-const DATA_VERSION = '2026-12-16-1645';
+const DATA_VERSION = '2026-12-17-1105';
 const QUOTE_SEAL = {"src":"","show":true};
 const QUOTE_QR = {"wechat":{"src":"","show":true},"alipay":{"src":"","show":true}};
 const PRODUCTS = [
@@ -155,6 +155,7 @@ const PRODUCTS = [
   },
   {
     "model": "G32-PD",
+    "variant_diff": "PD fast charge on USB-C; base G32 is a 5V/3.1A charger",
     "category": "Car Bluetooth MP3",
     "type_cn": "车载蓝牙MP3",
     "type_en": "Car MP3 Player",
@@ -183,6 +184,7 @@ const PRODUCTS = [
   },
   {
     "model": "G32-QC",
+    "variant_diff": "QC3.0 fast charge on USB-A; base G32 is a 5V/3.1A charger",
     "category": "Car Bluetooth MP3",
     "type_cn": "车载蓝牙MP3",
     "type_en": "Car MP3 Player",
@@ -211,6 +213,7 @@ const PRODUCTS = [
   },
   {
     "model": "G32-Uni",
+    "variant_diff": "BT 5.3 (base G32 is BT 5.4), 5V/3.1A charger",
     "category": "Car Bluetooth MP3",
     "type_cn": "车载蓝牙MP3",
     "type_en": "Car MP3 Player",
