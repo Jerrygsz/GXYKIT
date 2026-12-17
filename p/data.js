@@ -1,4 +1,4 @@
-const DATA_VERSION = '2026-12-17-1622';
+const DATA_VERSION = '2026-12-17-1640';
 const QUOTE_SEAL = {"src":"","show":true};
 const QUOTE_QR = {"wechat":{"src":"","show":true},"alipay":{"src":"","show":true}};
 const PRODUCTS = [
