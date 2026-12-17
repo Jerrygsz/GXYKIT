@@ -1,14 +1,21 @@
 /* PI engine — the single source of the proforma-invoice sheet.
  *
- * The catalog page (index.html) and the admin page must export the exact same document, so the
- * admin builds its Excel workbook and print sheet through this file instead of its old plain
- * table. Layout, column slots, category bands, bank block, remarks, payment codes and the company
- * seal are all defined once here.
+ * Both the catalog page (index.html) and the admin page (admin.html) build their print sheet
+ * and Excel workbook through this file, so both export the exact same document. Layout,
+ * column slots, category bands, bank block, remarks, payment codes and the company seal are
+ * all defined once here.
  *
- * Usage from admin.html:
- *   var out = PI.collect();                 // reads cart + customer fields from the page
+ * Usage from admin.html / index.html:
  *   PI.buildPIHTML(out, { autoPrint:false })// standalone HTML for print / iframe preview
- *   PI.exportPIWorkbook(out)                // ExcelJS .xlsx download
+ *   PI.exportPIWorkbook(out)                // ExcelJS .xlsx buffer + PI No.
+ *
+ * out = {
+ *   buyer: { company, name, phone, email, date, contract },
+ *   lines: [{ p, qty, unit }],
+ *   cur: 'RMB' | 'USD',
+ *   rate, rateLabel, rateStamp,            // USD exchange-rate caption (optional)
+ *   config: { qr, seal }                   // optional; defaults to the admin localStorage keys
+ * }
  */
 (function (global) {
   'use strict';
@@ -97,30 +104,39 @@
     try { return JSON.parse(localStorage.getItem(key) || 'null'); } catch (e) { return null; }
   }
 
-  function qrState() {
-    var o = readStore(QR_KEY) || {};
+  // QR / seal configuration comes from the caller when supplied (the catalog page passes the
+  // QUOTE_QR / QUOTE_SEAL constants published in data.js), otherwise from the admin's
+  // localStorage keys. Both sides therefore share one normalization rule.
+  function normQr(o) {
     var out = {};
     ['wechat', 'alipay'].forEach(function (k) {
-      var v = o[k] || {};
-      out[k] = { src: String(v.src || ''), show: v.show !== false };
+      var v = (o && o[k]) || {};
+      out[k] = { src: typeof v.src === 'string' ? v.src : '', show: v.show !== false };
     });
     return out;
   }
 
-  function qrKeys() {
-    var st = qrState();
+  function qrState(cfg) {
+    var raw = (cfg && cfg.qr && typeof cfg.qr === 'object') ? cfg.qr : readStore(QR_KEY);
+    return normQr(raw);
+  }
+
+  function qrKeys(cfg) {
+    var st = qrState(cfg);
     return ['wechat', 'alipay'].filter(function (k) { return st[k].show; });
   }
 
-  function qrSrc(kind) {
-    var st = qrState()[kind] || {};
-    if (String(st.src || '').trim()) return st.src;
-    return QR_DEFAULT_FILE[kind] || '';
+  function qrSrc(kind, cfg) {
+    var st = qrState(cfg)[kind] || {};
+    var custom = String(st.src || '').trim();
+    if (custom) return toAbs(custom);
+    return toAbs(QR_DEFAULT_FILE[kind] || '');
   }
 
-  function sealState() {
-    var o = readStore(SEAL_KEY) || {};
-    return { src: String(o.src || ''), show: o.show !== false };
+  function sealState(cfg) {
+    var raw = (cfg && cfg.seal && typeof cfg.seal === 'object') ? cfg.seal : readStore(SEAL_KEY);
+    raw = raw || {};
+    return { src: typeof raw.src === 'string' ? raw.src : '', show: raw.show !== false };
   }
 
   var SEAL_DEFAULT_FILE = 'images/qr/seal.png';
@@ -129,12 +145,33 @@
     try { return new URL(p, global.location.href).href; } catch (e) { return p; }
   }
 
+  // Relative image URLs must be absolute: the print window and ExcelJS canvas load them
+  // outside the page's own document base. Data/remote URLs are already usable as-is.
+  function toAbs(url) {
+    var s = String(url || '').trim();
+    if (!s) return '';
+    if (/^(data:|https?:|blob:)/i.test(s)) return s;
+    return absPath(s);
+  }
+
   // Built-in seal when nothing was uploaded; absolute so the print window can load it too.
-  function sealSrc() {
-    var st = sealState();
+  function sealSrc(cfg) {
+    var st = sealState(cfg);
     if (st.show === false) return '';
     var custom = String(st.src || '').trim();
-    return custom || absPath(SEAL_DEFAULT_FILE);
+    return custom ? toAbs(custom) : absPath(SEAL_DEFAULT_FILE);
+  }
+
+  // Exchange-rate caption shared by the HTML sheet and the workbook. withLock mirrors the
+  // original catalog wording ("market reference, locked 2026-12-17" in the sheet and rate
+  // row; the Excel remark drops the word "locked").
+  function rateLine(data, withLock) {
+    var rate = Number(data && data.rate) || 0;
+    if (!(rate > 0)) return '';
+    var parts = [];
+    if (data.rateLabel) parts.push(String(data.rateLabel));
+    if (data.rateStamp) parts.push((withLock === false ? '' : 'locked ') + String(data.rateStamp));
+    return '1 USD = ' + rate.toFixed(4) + ' RMB' + (parts.length ? ' (' + parts.join(', ') + ')' : '');
   }
 
   // The site ships webp derivatives; data.js keeps the original .jpg names for reference.
@@ -206,6 +243,7 @@
     var cur = data.cur || 'RMB';
     var date = buyerInfo.date || new Date().toISOString().slice(0, 10);
     var piNo = String(buyerInfo.contract || '').trim() || ('PI-' + date.replace(/-/g, ''));
+    var cfg = data.config || {};
     var budget = function (n) { return Number(n || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); };
 
     var groups = [];
@@ -234,7 +272,7 @@
           + '<td class="c">' + seq + '</td>'
           + '<td class="c">' + esc(p.type_en || p.category) + '</td>'
           + '<td class="c strong">' + esc(p.model) + '</td>'
-          + '<td class="c"><img src="' + esc(webpUrl(p.image)) + '" alt=""></td>'
+          + '<td class="c"><img src="' + esc(toAbs(webpUrl(p.image))) + '" alt=""></td>'
           + '<td class="spec-cell">' + specHTML + '</td>'
           + '<td class="r">' + (unit > 0 ? budget(unit) : 'TBA') + '</td>'
           + '<td class="c">' + esc(ln.qty) + '</td>'
@@ -249,12 +287,13 @@
       + '<tr><td class="k">Amount (' + esc(cur) + ')</td><td class="v">' + budget(total) + '</td></tr>'
       + '</table>';
 
-    var rateNote = (cur === 'USD' && Number(data.rate) > 0)
-      ? '<div class="rate">Exchange rate: 1 USD = ' + Number(data.rate).toFixed(4) + ' RMB</div>'
+    var rateDesc = (cur === 'USD') ? rateLine(data) : '';
+    var rateNote = rateDesc
+      ? '<div class="rate">Exchange rate: ' + esc(rateDesc) + '</div>'
       : '';
 
-    var keys = qrKeys();
-    var seal = sealSrc();
+    var keys = qrKeys(cfg);
+    var seal = sealSrc(cfg);
 
     var buyer = '<div class="box"><b>Buyer:</b> ' + esc(buyerInfo.company || '\u2014')
       + '<br><b>ATTN:</b> ' + esc(buyerInfo.name || '\u2014')
@@ -343,7 +382,7 @@
 
     var qrsHTML = keys.length
       ? '<div class="qrs">' + keys.map(function (k) {
-          return '<figure><img src="' + esc(qrSrc(k)) + '" alt=""></figure>';
+          return '<figure><img src="' + esc(qrSrc(k, cfg)) + '" alt=""></figure>';
         }).join('')
         + (seal ? '<img class="seal" src="' + esc(seal) + '" alt="">' : '')
         + '</div>'
@@ -391,15 +430,17 @@
     var cur = data.cur || 'RMB';
     var date = buyerInfo.date || new Date().toISOString().slice(0, 10);
     var piNo = String(buyerInfo.contract || '').trim() || ('PI-' + date.replace(/-/g, ''));
-    var keys = qrKeys();
-    var seal = sealSrc();
+    var cfg = data.config || {};
+    var keys = qrKeys(cfg);
+    var seal = sealSrc(cfg);
+    var rateDesc = (cur === 'USD') ? rateLine(data) : '';
     var qrBox = { wechat: [156, 192], alipay: [156, 192] };
 
     return loadExcelJS().then(function (ExcelJS) {
       var picsPromise = Promise.all(lines.map(function (ln) {
-        return pictureBase64(webpUrl(ln.p.image), 166, 120);
+        return pictureBase64(toAbs(webpUrl(ln.p.image)), 166, 120);
       }).concat(keys.map(function (k) {
-        return pictureBase64(qrSrc(k), qrBox[k][0], qrBox[k][1]);
+        return pictureBase64(qrSrc(k, cfg), qrBox[k][0], qrBox[k][1]);
       })).concat(seal ? [sealBase64(seal, 96, 96)] : []));
       return picsPromise.then(function (all) {
         var pics = all.slice(0, lines.length);
@@ -522,6 +563,11 @@
         put('I' + row, '', { b: { top: THIN, bottom: THIN, left: THIN, right: MED } });
         height(row, 21);
         row += 1;
+        if (rateDesc) {
+          put('A' + row + ':I' + row, 'Exchange rate: ' + rateDesc, { size: 9, h: 'right', b: {} });
+          height(row, 18);
+          row += 1;
+        }
 
         put('A' + row + ':I' + row, 'Payment Information', { size: 14, bold: true, h: 'left', b: { top: MED, left: MED, right: MED } });
         height(row, 24);
@@ -574,6 +620,7 @@
         var remarks = ['Remarks / 备注'];
         PI_TERMS.forEach(function (t, i) { remarks.push((i + 1) + '. ' + t[0] + '：\n' + t[1]); });
         remarks.push('5. Tax / 税费：Prices are exclusive of tax. （价格未税。）');
+        if (rateDesc) remarks.push('Exchange rate：' + rateLine(data, false));
         put('A' + row + ':I' + row, remarks.join('\n'), { size: 10, h: 'left', v: 'top' });
         height(row, 186);
 

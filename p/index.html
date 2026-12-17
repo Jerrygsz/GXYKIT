@@ -9,6 +9,8 @@
   <script>
     document.write('<script src="data.js?v=' + Date.now() + '"><\/script>');
   </script>
+  <!-- Shared PI engine: the catalog page and admin.html export the exact same sheet/workbook -->
+  <script src="pi-engine.js?v=20261217"></script>
 <style>
 /* ===== Reset & Base ===== */
 *, *::before, *::after { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
@@ -4176,104 +4178,18 @@ function printQuotePDF() {
   const win = window.open('', '_blank');
   if (!win) { showToast('Allow pop-ups to open the PI sheet', 'warn'); return; }
   win.document.open();
-  win.document.write(buildPIHTML());
+  win.document.write(PI.buildPIHTML(collectQuotePI(), { autoPrint: true }));
   win.document.close();
   showToast('Pick "Save as PDF" in the print dialog', 'info');
 }
 
-function piEsc(v) {
-  return String(v === null || v === undefined ? '' : v)
-    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-}
-
-// One standard value writer for every parameter slot: trims, unifies separators, tightens
-// units (5V/2.4 A -> 5V/2.4A), folds the "x" between numbers into the dimension sign, drops
-// duplicates and placeholder values. Keeps the column short and consistent across SKUs.
-function piSpecValue(value) {
-  let s = String(value === null || value === undefined ? '' : value).replace(/\s+/g, ' ').trim();
-  if (!s || /^(none|n\/?a|null|-+|—+)$/i.test(s)) return '';
-  s = s.replace(/\s*\u2022\s*/g, ', ').replace(/\s*\|\s*/g, ', ').replace(/\s*[;；/]{1}\s*(?=[A-Za-z])/g, ', ');
-  s = s.replace(/(\d)\s*[xX]\s*(?=\d)/g, '$1\u00D7');
-  s = s.replace(/(\d)\s*[xX]\s*(?=[A-Za-z])/g, '$1\u00D7 ');
-  s = s.replace(/(\d)\s+(?=(?:V|A|W|mAh|mA|Hz|KHz|MHz|GHz|cm|mm|kg|g|pcs|inch|in)\b)/g, '$1');
-  s = s.replace(/\s*,\s*/g, ', ').replace(/(,\s*)+/g, ', ').replace(/,\s*$/, '');
-  const seen = {};
-  s = s.split(', ').filter(function (part) {
-    const t = part.trim();
-    if (!t) return false;
-    const k = t.toLowerCase();
-    if (seen[k]) return false;
-    seen[k] = 1;
-    return true;
-  }).join(', ');
-  return s;
-}
-
-// One standard set of parameter slots, in a fixed order, for every SKU. Empty slots are
-// dropped rather than shown as a dash, so the parameter column never turns into a data dump.
-function specRows(p) {
-  const rows = [];
-  const add = function (label, value) {
-    const v = piSpecValue(value);
-    if (v) rows.push([label, v]);
-  };
-  add('Bluetooth', String(p.bt || '').replace(/^\s*(?:bt|bluetooth)\s*v?\s*/i, ''));
-  add('Power', p.power);
-  add('Input', p.input_v);
-  add('Output', p.ports);
-  add('Cable', p.cable);
-  add('Size', p.dim);
-  add('Certification', p.cert);
-  return rows;
-}
-
-const PI_CATEGORY_LABEL = {
-  'Car Charger': 'Car Chargers',
-  'Car Bluetooth MP3': 'Car Bluetooth MP3',
-  'Bluetooth Receiver': 'Bluetooth Receivers'
-};
-// Letterhead / contact / bank defaults follow the customer PI sheet the user supplied
-// (GXY采购PI-20261212-PI.xlsx) so every exported sheet matches it out of the box.
-const PI_COMPANY = '深圳市广信义电子有限公司';
-const PI_ADDRESS_LINES = [
-  'Address：Bld2,5FIr, Yufeng Industrial Area,Xitou New Village,Shangfen Community, Minzhi Str.,Longhua District,Shenzhen, Guangdong,China',
-  '业务部：深圳市龙华区民治街道上芬社区西头新村宇丰工业区3号厂房502    http://www.gxykit.com',
-  '生产部：广东省东莞市清溪镇百家路48号鸿伟产业园'
-];
-const PI_SELLER = {
-  company: PI_COMPANY,
-  from: 'Jerry Zhang',
-  mobile: '+86 18029173969',
-  email: 'jerry@gxykit.com'
-};
-const PI_BANK = {
-  accountName: PI_COMPANY,
-  accountNumber: '0502100186486',
-  bankName: '平安银行深圳梅龙支行'
-};
-// Payment QR config comes from data.js (QUOTE_QR), written by the admin panel.
-// Missing entries fall back to the built-in files, so the sheet never loses its codes.
-const QR_DEFAULT_FILE = { wechat: 'images/qr/wechat-pay.png', alipay: 'images/qr/alipay.png' };
-const QR_LABEL = { wechat: 'WeChat Pay', alipay: 'Alipay' };
-
-// Company seal comes from the same data.js the admin writes (QUOTE_SEAL). It is stamped over
-// the corner shared by the payment codes, small enough that both stay scannable.
+// The PI sheet and workbook live in pi-engine.js (shared with admin.html). The catalog page
+// only supplies its quotation state here: buyer fields, the locked exchange rate and the
+// QR/seal configuration published in data.js (QUOTE_QR / QUOTE_SEAL).
 function quoteSealCfg() {
   if (typeof QUOTE_SEAL !== 'undefined' && QUOTE_SEAL) return QUOTE_SEAL;
   if (typeof window !== 'undefined' && window.QUOTE_SEAL) return window.QUOTE_SEAL;
   return {};
-}
-
-// Built-in seal (images/qr/seal.png). Returned as an absolute URL so the print window, whose
-// document has no usable base URL, can still load it.
-const SEAL_DEFAULT_FILE = 'images/qr/seal.png';
-
-function quoteSealSrc() {
-  const c = quoteSealCfg() || {};
-  if (c.show === false) return '';
-  const custom = String(c.src || '').trim();
-  if (custom) return custom;
-  return location.origin + location.pathname.replace(/[^\/]*$/, '') + SEAL_DEFAULT_FILE;
 }
 
 function quoteQrCfg() {
@@ -4282,209 +4198,27 @@ function quoteQrCfg() {
   return {};
 }
 
-function quoteQrEnabled(kind) {
-  const c = quoteQrCfg()[kind];
-  return !(c && c.show === false);
-}
-
-function quoteQrSrc(kind) {
-  const c = quoteQrCfg()[kind] || {};
-  const given = String(c.src || '').trim();
-  if (given) return given;
-  const base = location.origin + location.pathname.replace(/[^\/]*$/, '');
-  return base + (QR_DEFAULT_FILE[kind] || '');
-}
-
-function quoteQrKeys() {
-  return ['wechat', 'alipay'].filter(function (k) { return quoteQrEnabled(k); });
-}
-
-const PI_TERMS = [
-  ['Quotation Validity / 报价有效期',
-   'This quotation is valid for 10 days from the date of issuance. \uFF08\u672C\u62A5\u4EF7\u81EA\u7B7E\u53D1\u4E4B\u65E5\u8D77\u6709\u6548\u671F\u4E3A 10 \u5929\u3002\uFF09'],
-  ['Trade Term & Shipping / 贸易条款与运输',
-   'Freight Prepaid to Client\u2019s address. All shipping costs will be borne by the Seller. \uFF08\u6211\u65B9\u627F\u62C5\u81F3\u5BA2\u6237\u5730\u5740\u7684\u8FD0\u8D39\uFF0C\u8FD0\u8D39\u5DF2\u4ED8\u3002\uFF09'],
-  ['Payment Terms / 付款条款',
-   '100% Advance Payment is required prior to shipment. \uFF08\u9700\u5728\u53D1\u8D27\u524D\u652F\u4ED8 100% \u9884\u4ED8\u6B3E\u3002\uFF09'],
-  ['Lead Time / 交货期',
-   'Shipment will be effected within 2 working days upon receipt of full payment. \uFF08\u6536\u5230\u5168\u6B3E\u540E 2 \u4E2A\u5DE5\u4F5C\u65E5\u5185\u5B89\u6392\u53D1\u8D27\u3002\uFF09']
-];
-
-// The PI sheet is a standalone document with its own print CSS, so the export matches the
-// customer's proforma-invoice template instead of inheriting the catalog's screen styles.
-function buildPIHTML() {
+function collectQuotePI() {
   const date = quoteCustomer.date || new Date().toISOString().slice(0, 10);
-  const cur = GLOBAL_CURRENCY;
-  const piNo = String(quoteCustomer.contract || '').trim() || ('PI-' + date.replace(/-/g, ''));
-  const budget = function (n) { return n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); };
-  const base = location.origin + location.pathname.replace(/[^\/]*$/, '');
-  const groups = [];
-  let total = 0;
-  quoteCart.forEach(function (item) {
-    const p = PRODUCTS.find(function (x) { return x.model === item.model; });
-    if (!p) return;
-    let g = groups.find(function (x) { return x.category === p.category; });
-    if (!g) { g = { category: p.category, rows: [] }; groups.push(g); }
-    g.rows.push({ p: p, item: item });
-  });
-  let body = '';
-  let seq = 0;
-  groups.forEach(function (g) {
-    body += '<tr class="band"><td colspan="9">' + piEsc(PI_CATEGORY_LABEL[g.category] || g.category) + '</td></tr>';
-    g.rows.forEach(function (r) {
-      const p = r.p, item = r.item;
-      seq += 1;
-      const unit = getQuoteUnitPrice(item);
-      const amount = unit * item.qty;
-      total += amount;
-      const rows = specRows(p);
-      const specHTML = rows.length
-        ? '<table class="spec">' + rows.map(function (x) {
-            return '<tr><th>' + piEsc(x[0]) + '</th><td>' + piEsc(x[1]) + '</td></tr>';
-          }).join('') + '</table>'
-        : piEsc(p.type_en || p.category);
-      body += '<tr>'
-        + '<td class="c">' + seq + '</td>'
-        + '<td class="c">' + piEsc(p.type_en || p.category) + '</td>'
-        + '<td class="c strong">' + piEsc(p.model) + '</td>'
-        + '<td class="c"><img src="' + piEsc(base + webpSrc(p.image)) + '" alt=""></td>'
-        + '<td class="spec-cell">' + specHTML + '</td>'
-        + '<td class="r">' + (unit > 0 ? budget(unit) : 'TBA') + '</td>'
-        + '<td class="c">' + piEsc(item.qty) + '</td>'
-        + '<td class="r strong">' + (amount > 0 ? budget(amount) : 'TBA') + '</td>'
-        + '<td class="c small">Excl. tax</td>'
-        + '</tr>';
-    });
-  });
-  const totals = '<table class="totals">'
-    + '<tr><td class="k">Product Total Cost (' + piEsc(cur) + ')</td><td class="v">' + budget(total) + '</td></tr>'
-    + '<tr><td class="k">Amount (' + piEsc(cur) + ')</td><td class="v">' + budget(total) + '</td></tr>'
-    + '</table>';
-  const rateNote = cur === 'USD'
-    ? '<div class="rate">Exchange rate: 1 USD = ' + GLOBAL_RATE.toFixed(4) + ' RMB (' + piEsc(rateSourceLabel()) + ', locked ' + piEsc(rateStamp()) + ')</div>'
-    : '';
-  const qrKeys = quoteQrKeys();
-  const sealSrc = quoteSealSrc();
-  const buyer = '<div class="box"><b>Buyer:</b> ' + piEsc(quoteCustomer.company || '\u2014')
-    + '<br><b>ATTN:</b> ' + piEsc(quoteCustomer.name || '\u2014')
-    + '<br><b>Tel:</b> ' + piEsc(quoteCustomer.phone || '\u2014')
-    + '<br><b>Email:</b> ' + piEsc(quoteCustomer.email || '\u2014')
-    + '<br><b>Address:</b> <span class="fill"></span></div>';
-  const seller = '<div class="box"><b>Seller:</b> ' + piEsc(PI_SELLER.company)
-    + '<br><b>PI No.:</b> ' + piEsc(piNo)
-    + '<br><b>From:</b> ' + piEsc(PI_SELLER.from) + ' &nbsp; <b>Mobile:</b> ' + piEsc(PI_SELLER.mobile)
-    + '<br><b>Email:</b> ' + piEsc(PI_SELLER.email) + ' &nbsp; <b>Date:</b> ' + piEsc(date) + '</div>';
-  const head = '<table class="main"><colgroup><col style="width:4.5%"><col style="width:13%"><col style="width:9%">'
-    + '<col style="width:6%"><col style="width:35%"><col style="width:9.5%"><col style="width:6%"><col style="width:9.5%"><col style="width:7%"></colgroup>'
-    + '<thead><tr><th>NO.</th><th>Product Name</th><th>Model</th><th>Picture</th><th>Product Parameter</th>'
-    + '<th>Unit Price<br>(' + piEsc(cur) + ')</th><th>Qty<br>(pcs)</th><th>Amount<br>(' + piEsc(cur) + ')</th><th>Remark</th></tr></thead>'
-    + '<tbody>' + body + '</tbody></table>';
-  // Phone print spoolers ignore a landscape @page size: they keep A4 portrait, so the sheet is
-  // paginated at 210mm height but drawn on 297mm paper, wasting the bottom third and pushing
-  // the remarks onto page 2. Portrait paper gets a portrait sheet plus tighter type instead.
-  const compactPrint = !!(window.screen && window.screen.width && window.screen.width <= 900);
-  const pageRule = compactPrint ? '@page{size:A4;margin:6mm}' : '@page{size:A4 landscape;margin:8mm}';
-  const COMPACT_CSS = compactPrint ? ''
-    + 'body{font-size:7.2pt}'
-    + '.co{font-size:14pt}'
-    + '.addr{font-size:6.2pt;line-height:1.35}'
-    + '.title{font-size:10pt;letter-spacing:2px;margin:5px 0 4px}'
-    + '.box{font-size:7pt;line-height:1.4;min-height:0;padding:4px 6px}'
-    + 'table.main th,table.main td{font-size:6.6pt;padding:2px 3px}'
-    + 'table.spec th,table.spec td{font-size:5.8pt;padding:1px 3px;line-height:1.25}'
-    + 'tr.band td{font-size:6.6pt}'
-    + 'img{width:30px;height:30px}'
-    + '.totals td{font-size:6.8pt;padding:2px 5px}'
-    + '.rate{font-size:6pt}'
-    + '.pay{font-size:6.8pt;line-height:1.45;padding:4px 6px;margin-top:5px}'
-    + '.pay h4{font-size:7.2pt;margin:0 0 2px}'
-    + '.qrs img{height:108px;width:auto;max-width:96px}'
-    + '.qrs .seal{width:44px;top:-3px}'
-    + '.terms{font-size:6.2pt;line-height:1.45;margin-top:5px}'
-    + '.terms b{font-size:6.4pt}'
-    + '.sign{font-size:6.6pt;margin-top:8px}'
-    + '.sign span{width:40%;padding-top:2px}'
-    : '';
-  const css = pageRule
-    + '*{box-sizing:border-box}'
-    + 'body{margin:0;color:#111;font:9pt/1.4 "Segoe UI",Arial,"Microsoft YaHei",sans-serif}'
-    + '.head{text-align:center;border-bottom:1.5pt solid #111;padding-bottom:4px}'
-    + '.co{font-size:17pt;font-weight:700;letter-spacing:.3px}'
-    + '.addr{font-size:7.4pt;color:#333;line-height:1.45;margin-top:3px}'
-    + '.title{text-align:center;font-size:13pt;font-weight:700;letter-spacing:3px;margin:7px 0 6px}'
-    + '.parties{width:100%;border-collapse:collapse;margin-bottom:6px}'
-    + '.parties td{vertical-align:top;width:50%;padding-right:8px}'
-    + '.box{border:.6pt solid #b3b3b3;padding:5px 7px;font-size:8.2pt;line-height:1.55;min-height:52px}'
-    + '.fill{display:inline-block;border-bottom:.5pt solid #999;width:150px}'
-    + 'table.main{width:100%;border-collapse:collapse;table-layout:fixed}'
-    + 'table.main th,table.main td{border:.6pt solid #999;padding:3px 4px;vertical-align:middle;font-size:8pt;word-wrap:break-word}'
-    + 'table.main th{background:#fff;font-weight:700;text-align:center}'
-    + 'table.main td.c{text-align:center}table.main td.r{text-align:right}table.main td.strong{font-weight:700}'
-    + 'table.main td.small{font-size:7pt;color:#555}'
-    + 'table.main td.spec-cell{padding:0}'
-    + 'tr.band td{background:#B5C6EA;font-weight:700;text-align:left;font-size:8pt}'
-    + 'table.spec{width:100%;border-collapse:collapse}'
-    + 'table.spec th{width:23%;text-align:left;font-weight:700;font-size:7.2pt;color:#444;background:#fafafa;border:0;border-right:.4pt solid #ddd;padding:2px 4px}'
-    + 'table.spec td{font-size:7.2pt;border:0;padding:2px 4px;line-height:1.35;text-align:left}'
-    + 'img{width:44px;height:44px;object-fit:contain;display:block;margin:0 auto}'
-    + '.totals{width:100%;border-collapse:collapse;margin-top:-1px}'
-    + '.totals td{border:.6pt solid #999;padding:3px 6px;font-size:8.2pt}'
-    + '.totals .k{text-align:right;font-weight:700;width:82%}.totals .v{text-align:right;font-weight:700;width:18%}'
-    + '.rate{font-size:7.2pt;color:#555;text-align:right;padding:3px 0}'
-    + '.pay{border:.6pt solid #999;padding:6px 8px;font-size:8pt;line-height:1.6;margin-top:8px}'
-    + '.pay h4{margin:0 0 3px;font-size:8.6pt;letter-spacing:.5px}'
-    + '.pay-flex{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}'
-    + '.pay-rows{flex:1;min-width:0}'
-    + '.qrs{display:flex;gap:8px;position:relative}'
-    // The seal straddles the top edge of both posters: it sits on the brand/title band and the
-    // blank header strip, stopping above the code patterns so both codes stay scannable.
-    + '.qrs .seal{position:absolute;left:50%;top:-4px;transform:translateX(-50%);width:54px;height:auto;opacity:.92;pointer-events:none;z-index:2}'
-    + '.qrs figure{margin:0;text-align:center}'
-    + '.qrs img{display:block;height:132px;width:auto;max-width:118px;margin:0 auto 2px}'
-    + '.qrs figcaption{font-size:6pt;line-height:1.2;color:#333}'
-    + '.terms{font-size:7.4pt;line-height:1.6;margin-top:8px}'
-    + '.terms b{font-size:7.8pt}'
-    + '.terms ol{margin:2px 0 0 16px;padding:0}'
-    + '.sign{display:flex;justify-content:space-between;font-size:8pt;margin-top:14px}'
-    + '.sign span{border-top:.5pt solid #999;padding-top:3px;width:170px;text-align:center}'
-    + '@media print{.sheet{page-break-inside:auto}tr{page-break-inside:avoid}'
-    + COMPACT_CSS;
-  const doc = '<!DOCTYPE html><html><head><meta charset="utf-8"><title>' + piEsc(piNo) + '</title>'
-    + '<style>' + css + '</style></head><body><div class="sheet">'
-    + '<div class="head"><div class="co">' + PI_COMPANY + '</div><div class="addr">' + PI_ADDRESS_LINES.join('<br>') + '</div></div>'
-    + '<div class="title">PROFORMA INVOICE</div>'
-    + '<table class="parties"><tr><td>' + buyer + '</td><td>' + seller + '</td></tr></table>'
-    + head
-    + totals
-    + rateNote
-    + '<div class="pay"><h4>PAYMENT INFORMATION</h4>'
-    + '<div class="pay-flex"><div class="pay-rows">'
-    + '<div><b>Account Name:</b> ' + piEsc(PI_BANK.accountName) + '</div>'
-    + '<div><b>Account Number:</b> ' + piEsc(PI_BANK.accountNumber) + '</div>'
-    + '<div><b>Bank Name:</b> ' + piEsc(PI_BANK.bankName) + '</div>'
-    + '</div>'
-    // The posters carry their own brand labels, so no figcaption is repeated under them.
-    + (qrKeys.length ? '<div class="qrs">' + qrKeys.map(function (k) {
-        return '<figure><img src="' + piEsc(quoteQrSrc(k)) + '" alt=""></figure>';
-      }).join('')
-      + (sealSrc ? '<img class="seal" src="' + piEsc(sealSrc) + '" alt="">' : '')
-      + '</div>' : '')
-    + '</div></div>'
-    + '<div class="terms"><b>REMARKS</b><ol>'
-    + PI_TERMS.map(function (t) { return '<li><b>' + piEsc(t[0]) + ':</b> ' + piEsc(t[1]) + '</li>'; }).join('')
-    + '<li><b>Tax / 税费:</b> Prices are exclusive of tax. \uFF08\u4EF7\u683C\u672A\u7A0E\u3002\uFF09</li>'
-    + '</ol></div>'
-    + '<div class="sign"><span>Seller signature</span><span>Buyer signature</span></div>'
-    + '</div>'
-    + '<script>window.onload=function(){var im=document.images,n=im.length,c=0,done=false;'
-    + 'var PW=' + (compactPrint ? 748 : 1077) + ',PH=' + (compactPrint ? 1077 : 748) + ';'
-    + 'function fit(){var s=document.querySelector(".sheet");if(!s)return;'
-    + 's.style.width=PW+"px";var need=s.scrollHeight;if(need>PH){s.style.zoom=(PH-30)/need}}'
-    + 'function go(){if(done)return;done=true;fit();setTimeout(function(){window.print()},300)}'
-    + 'function t(){if(++c>=n)go()}'
-    + 'if(!n){go()}else{for(var k=0;k<n;k++){if(im[k].complete){t()}else{im[k].onload=t;im[k].onerror=t}}}}'
-    + '<\/script></body></html>';
-  return doc;
+  return {
+    buyer: {
+      company: quoteCustomer.company,
+      name: quoteCustomer.name,
+      email: quoteCustomer.email,
+      phone: quoteCustomer.phone,
+      date: date,
+      contract: String(quoteCustomer.contract || '').trim() || ('PI-' + date.replace(/-/g, ''))
+    },
+    lines: quoteCart.map(function (item) {
+      const p = PRODUCTS.find(function (x) { return x.model === item.model; });
+      return p ? { p: p, qty: item.qty, unit: getQuoteUnitPrice(item) } : null;
+    }).filter(Boolean),
+    cur: GLOBAL_CURRENCY,
+    rate: GLOBAL_RATE,
+    rateLabel: rateSourceLabel(),
+    rateStamp: rateStamp(),
+    config: { qr: quoteQrCfg(), seal: quoteSealCfg() }
+  };
 }
 
 function generateQuoteHTML() {
@@ -4499,10 +4233,10 @@ function generateQuoteHTML() {
     const subtotal = unitPrice * item.qty;
     total += subtotal;
 const specHTML = (function () {
-      const rows = specRows(p);
-      if (!rows.length) return piEsc(p.type_en || p.category || '');
+      const rows = PI.specRows(p);
+      if (!rows.length) return PI.esc(p.type_en || p.category || '');
       return '<div class="qd-spec">' + rows.map(function (r) {
-        return '<div><span class="qd-k">' + piEsc(r[0]) + '</span><span class="qd-v">' + piEsc(r[1]) + '</span></div>';
+        return '<div><span class="qd-k">' + PI.esc(r[0]) + '</span><span class="qd-v">' + PI.esc(r[1]) + '</span></div>';
       }).join('') + '</div>';
     })();
     const imgCell = '<img src="' + webpSrc(p.image, true) + '" alt="' + item.model + '" style="width:48px;height:48px;object-fit:contain;border-radius:6px;background:var(--bg-secondary)">';
@@ -4569,292 +4303,18 @@ function copyQuoteText() {
   });
 }
 
-// ExcelJS is only pulled in when the user actually exports, so the catalog page stays light.
-let excelJsPromise = null;
-function loadExcelJS() {
-  if (window.ExcelJS) return Promise.resolve(window.ExcelJS);
-  if (excelJsPromise) return excelJsPromise;
-  excelJsPromise = new Promise(function (resolve, reject) {
-    const s = document.createElement('script');
-    s.src = 'vendor/exceljs.min.js';
-    s.onload = function () { window.ExcelJS ? resolve(window.ExcelJS) : reject(new Error('ExcelJS unavailable')); };
-    s.onerror = function () { excelJsPromise = null; reject(new Error('ExcelJS failed to load')); };
-    document.head.appendChild(s);
-  });
-  return excelJsPromise;
-}
-
-// Excel cannot hold webp, so each product photo is redrawn on a white canvas and handed to
-// the workbook as PNG.
-function piPictureBase64(url, w, h) {
-  return new Promise(function (resolve) {
-    const img = new Image();
-    img.onload = function () {
-      try {
-        const c = document.createElement('canvas');
-        c.width = w; c.height = h;
-        const ctx = c.getContext('2d');
-        ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, w, h);
-        const r = Math.min(w / img.naturalWidth, h / img.naturalHeight);
-        const dw = img.naturalWidth * r, dh = img.naturalHeight * r;
-        ctx.drawImage(img, (w - dw) / 2, (h - dh) / 2, dw, dh);
-        resolve(c.toDataURL('image/png').split(',')[1] || '');
-      } catch (e) { resolve(''); }
-    };
-    img.onerror = function () { resolve(''); };
-    img.src = url;
-  });
-}
-
-// The seal keeps its transparency: routing it through piPictureBase64 would paint a white
-// box over the payment code underneath.
-function piSealBase64(url, w, h) {
-  return new Promise(function (resolve) {
-    const img = new Image();
-    img.onload = function () {
-      try {
-        const c = document.createElement('canvas');
-        c.width = w; c.height = h;
-        const ctx = c.getContext('2d');
-        const r = Math.min(w / img.naturalWidth, h / img.naturalHeight);
-        const dw = img.naturalWidth * r, dh = img.naturalHeight * r;
-        ctx.drawImage(img, (w - dw) / 2, (h - dh) / 2, dw, dh);
-        resolve(c.toDataURL('image/png').split(',')[1] || '');
-      } catch (e) { resolve(''); }
-    };
-    img.onerror = function () { resolve(''); };
-    img.src = url;
-  });
-}
-
-// Same sheet as the customer's PI workbook: letterhead, Invoice/Date line, Buyer + Seller
-// blocks, ten-column detail table with category bands, two total rows, bank block, remarks.
+// Excel workbook export is produced by the shared pi-engine.js (same sheet as admin.html).
 function exportQuoteXLSX() {
   if (quoteCart.length === 0) { showToast('Please add at least one product', 'warn'); return; }
   updateQuoteCustomer();
   freezeQuoteRate(false);
   updateRateMeta();
-  const date = quoteCustomer.date || new Date().toISOString().slice(0, 10);
-  const cur = GLOBAL_CURRENCY;
-  const piNo = String(quoteCustomer.contract || '').trim() || ('PI-' + date.replace(/-/g, ''));
-  const base = location.origin + location.pathname.replace(/[^\/]*$/, '');
-  const groups = [];
-  quoteCart.forEach(function (item) {
-    const p = PRODUCTS.find(function (x) { return x.model === item.model; });
-    if (!p) return;
-    let g = groups.find(function (x) { return x.category === p.category; });
-    if (!g) { g = { category: p.category, rows: [] }; groups.push(g); }
-    g.rows.push({ p: p, item: item });
-  });
-  const flat = [];
-  groups.forEach(function (g) { g.rows.forEach(function (r) { flat.push(r); }); });
-  const sealSrc = quoteSealSrc();
+  const out = collectQuotePI();
   showToast('Building the PI workbook...', 'info');
-  loadExcelJS().then(function (ExcelJS) {
-const qrKeys = quoteQrKeys();
-  const sealSrc = quoteSealSrc();
-    const qrBox = { wechat: [156, 192], alipay: [156, 192] };
-    return Promise.all(flat.map(function (r) {
-      return piPictureBase64(base + webpSrc(r.p.image), 166, 120);
-    }).concat(qrKeys.map(function (k) {
-      return piPictureBase64(quoteQrSrc(k), qrBox[k][0], qrBox[k][1]);
-    })).concat(sealSrc ? [piSealBase64(sealSrc, 96, 96)] : [])).then(function (all) {
-      const pics = all.slice(0, flat.length);
-      const qrPics = all.slice(flat.length, flat.length + qrKeys.length);
-      const sealB64 = sealSrc ? all[all.length - 1] : '';
-      const wb = new ExcelJS.Workbook();
-      wb.creator = PI_COMPANY;
-      const ws = wb.addWorksheet('PI');
-      ws.views = [{ showGridLines: false }];
-      const COLS = [5.9, 15.3, 14.9, 23, 38, 12.1, 11.7, 14, 13.8];
-      ws.columns = COLS.map(function (w) { return { width: w }; });
-      const FONT = '\u5FAE\u8F6F\u96C5\u9ED1';
-      const THIN = { style: 'thin', color: { argb: 'FF000000' } };
-      const MED = { style: 'medium', color: { argb: 'FF000000' } };
-      const BOX = { top: THIN, left: THIN, bottom: THIN, right: THIN };
-      const put = function (range, value, o) {
-        o = o || {};
-        const a = String(range).split(':');
-        const master = a[0];
-        const end = a[1] || a[0];
-        if (end !== master) ws.mergeCells(master + ':' + end);
-        const m = ws.getCell(master);
-        m.value = value;
-        const r0 = m.row, c0 = m.col;
-        const e = ws.getCell(end);
-        for (let r = r0; r <= e.row; r++) {
-          for (let c = c0; c <= e.col; c++) {
-            const cell = ws.getCell(r, c);
-            cell.font = { name: FONT, size: o.size || 11, bold: !!o.bold };
-            cell.alignment = { horizontal: o.h || 'left', vertical: o.v || 'middle', wrapText: o.wrap !== false };
-            cell.border = o.b || BOX;
-            if (o.fill) cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: o.fill } };
-            if (o.numFmt && r === r0 && c === c0) cell.numFmt = o.numFmt;
-          }
-        }
-        return m;
-      };
-      const height = function (row, pt) { ws.getRow(row).height = pt; };
-
-      put('A1:I1', PI_COMPANY, { size: 28, bold: true, h: 'center', b: { top: MED, left: MED, right: MED } });
-      height(1, 48);
-      put('A2:I2', PI_ADDRESS_LINES.join('\n'), { size: 11, bold: true, h: 'left', b: { left: MED, right: MED } });
-      height(2, 51);
-      put('A3:I3', 'Invoice', { size: 20, bold: true, h: 'center', b: { left: MED, right: MED } });
-      height(3, 35);
-      put('A4', 'Date', { bold: true, h: 'center', b: { left: MED } });
-      put('B4', date, { bold: true, h: 'center', b: {} });
-      height(4, 23.6);
-      put('A5:D5', 'Buyer:   ' + (quoteCustomer.company || '\u2014')
-        + '\nATTN:   ' + (quoteCustomer.name || '\u2014')
-        + '\nTel.:   ' + (quoteCustomer.phone || '\u2014')
-        + '\nEmail:   ' + (quoteCustomer.email || '\u2014')
-        + '\nAddress:   ', { size: 11, h: 'left', v: 'top' });
-      put('E5:I5', 'Seller: ' + PI_SELLER.company
-        + '\nPI No.: ' + piNo
-        + '\nFrom: ' + PI_SELLER.from
-        + '\nMobile: ' + PI_SELLER.mobile + '    Email: ' + PI_SELLER.email, { size: 11, h: 'left', v: 'top' });
-      height(5, 126);
-
-      const HEAD = [
-        ['A6', 'NO.'], ['B6', 'Product name'], ['C6', 'Product model'], ['D6', 'Picture'],
-        ['E6', 'Product Parameter'], ['F6', 'Unit Price (' + cur + ')'],
-        ['G6', 'Quantities\n(pcs)'], ['H6', 'Amount (' + cur + ')'], ['I6', 'Remark']
-      ];
-      HEAD.forEach(function (h) { put(h[0], h[1], { bold: true, h: 'center', v: 'center', size: 11, b: { top: MED, left: THIN, right: THIN, bottom: THIN } }); });
-      ws.getCell('A6').border = { top: MED, left: MED, right: THIN, bottom: THIN };
-      ws.getCell('I6').border = { top: MED, left: THIN, right: MED, bottom: THIN };
-      height(6, 39);
-
-      const money = function (n) { return n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); };
-      let row = 7;
-      let seq = 0;
-      let total = 0;
-      flat.forEach(function (entry, idx) {
-        if (idx === 0 || flat[idx - 1].p.category !== entry.p.category) {
-          put('A' + row + ':I' + row, PI_CATEGORY_LABEL[entry.p.category] || entry.p.category,
-            { bold: true, h: 'center', fill: 'FFB5C6EA' });
-          height(row, 31);
-          row += 1;
-        }
-        const p = entry.p, item = entry.item;
-        seq += 1;
-        const unit = getQuoteUnitPrice(item);
-        const amount = unit * item.qty;
-        total += amount;
-        const specs = specRows(p);
-        const specText = specs.length
-          ? specs.map(function (x) { return x[0] + ': ' + x[1]; }).join('\n')
-          : (p.type_en || p.category || '');
-        put('A' + row, seq, { h: 'center' });
-        put('B' + row, p.type_en || p.category || '', { size: 10, h: 'center' });
-        put('C' + row, p.model, { h: 'center', bold: true });
-        put('D' + row, '', { h: 'center' });
-        put('E' + row, specText, { size: 8, h: 'left', v: 'top' });
-        put('F' + row, unit > 0 ? unit : 'TBA', { h: 'right', numFmt: '#,##0.00' });
-        put('G' + row, item.qty, { h: 'center' });
-        put('H' + row, amount > 0 ? amount : 'TBA', { h: 'right', bold: true, numFmt: '#,##0.00' });
-        put('I' + row, 'Excl. tax', { size: 9, h: 'center' });
-        height(row, 90);
-        const b64 = pics[idx];
-        if (b64) {
-          const imgId = wb.addImage({ base64: b64, extension: 'png' });
-          // Anchored top-left -> bottom-right of the Picture cell so the photo always sits
-          // inside its own row, whatever renderer opens the file.
-          ws.addImage(imgId, {
-            tl: { col: 3, row: row - 1 },
-            ext: { width: 160, height: 116 },
-            editAs: 'oneCell'
-          });
-        }
-        row += 1;
-      });
-
-      put('A' + row + ':G' + row, 'Product Total Cost', { bold: true, h: 'right', b: { top: THIN, bottom: THIN, left: MED, right: THIN } });
-      put('H' + row, total, { bold: true, h: 'center', numFmt: '#,##0.00' });
-      put('I' + row, '', { b: { top: THIN, bottom: THIN, left: THIN, right: MED } });
-      height(row, 24);
-      row += 1;
-      put('A' + row + ':G' + row, 'Amount (' + cur + ')', { bold: true, h: 'right', b: { top: THIN, bottom: THIN, left: MED, right: THIN } });
-      put('H' + row, total, { bold: true, h: 'center', numFmt: '#,##0.00' });
-      put('I' + row, '', { b: { top: THIN, bottom: THIN, left: THIN, right: MED } });
-      height(row, 21);
-      row += 1;
-      if (cur === 'USD') {
-        put('A' + row + ':I' + row, 'Exchange rate: 1 USD = ' + GLOBAL_RATE.toFixed(4) + ' RMB ('
-          + rateSourceLabel() + ', locked ' + rateStamp() + ')', { size: 9, h: 'right', b: {} });
-        height(row, 18);
-        row += 1;
-      }
-
-      put('A' + row + ':I' + row, 'Payment Information', { size: 14, bold: true, h: 'left', b: { top: MED, left: MED, right: MED } });
-      height(row, 24);
-      row += 1;
-      const payRows = [
-        ['Account Name', PI_BANK.accountName],
-        ['Account Number', PI_BANK.accountNumber],
-        ['Bank Name', PI_BANK.bankName]
-      ];
-      payRows.forEach(function (pr) {
-        put('A' + row + ':B' + row, pr[0], { size: 11, h: 'left' });
-        put('C' + row + ':I' + row, pr[1], { size: 11, h: 'left' });
-        height(row, 16.5);
-        row += 1;
-      });
-
-      // Payment collection codes (data.js QUOTE_QR): whatever the admin enabled, side by side.
-      if (qrKeys.length) {
-        const names = qrKeys.map(function (k) { return QR_LABEL[k]; }).join(' / ');
-        const namesCn = qrKeys.map(function (k) { return k === 'wechat' ? '微信支付' : '支付宝'; }).join(' / ');
-        put('A' + row + ':B' + row, 'Scan to pay', { bold: true, h: 'right', v: 'top' });
-        put('C' + row, '', { h: 'center' });
-        put('D' + row, '', { h: 'center' });
-        put('F' + row + ':I' + row, names + '\nPlease quote the PI No. in the payment remark.\n收款码：' + namesCn + '，付款时请备注 PI 号。', { size: 9, h: 'left', v: 'top' });
-        height(row, 172);
-        qrKeys.forEach(function (k, i) {
-          if (!qrPics[i]) return;
-          const qrId = wb.addImage({ base64: qrPics[i], extension: 'png' });
-          // Fixed pixel size instead of a stretched cell range: viewers differ in how they map
-          // row height to pixels, and stretching made the codes print over the rows below.
-          ws.addImage(qrId, {
-            tl: { col: [2.0, 3.42][i] || (2 + i), row: row - 1 },
-            ext: { width: 156, height: 192 },
-            editAs: 'oneCell'
-          });
-        });
-        // Seal straddles the top edge of both codes: it sits on the brand/title band of the posters
-        // and stops above the code patterns, so a single stamp covers both headers without
-        // touching either code.
-        if (sealB64 && qrKeys.length) {
-          const sealId = wb.addImage({ base64: sealB64, extension: 'png' });
-          ws.addImage(sealId, {
-            tl: { col: qrKeys.length > 1 ? 3.2 : 2.62, row: row - 1 + 0.02 },
-            ext: { width: 56, height: 56 },
-            editAs: 'oneCell'
-          });
-        }
-        row += 1;
-        // Spacer row so the code images never print over the remarks in stricter viewers.
-        height(row, 56);
-        row += 1;
-      }
-
-      const remarks = ['Remarks / \u5907\u6CE8'];
-      PI_TERMS.forEach(function (t, i) { remarks.push((i + 1) + '. ' + t[0] + '\uFF1A\n' + t[1]); });
-      remarks.push('5. Tax / \u7A0E\u8D39\uFF1APrices are exclusive of tax. \uFF08\u4EF7\u683C\u672A\u7A0E\u3002\uFF09');
-      if (cur === 'USD') {
-        remarks.push('Exchange rate\uFF1A1 USD = ' + GLOBAL_RATE.toFixed(4) + ' RMB (' + rateSourceLabel() + ', ' + rateStamp() + ')');
-      }
-      put('A' + row + ':I' + row, remarks.join('\n'), { size: 10, h: 'left', v: 'top' });
-      height(row, 186);
-
-      ws.pageSetup = { paperSize: 9, orientation: 'landscape', fitToPage: true, fitToWidth: 1, fitToHeight: 0, margins: { left: 0.3, right: 0.3, top: 0.3, bottom: 0.3, header: 0.2, footer: 0.2 } };
-      return wb.xlsx.writeBuffer();
-    });
-  }).then(function (buf) {
-    const blob = new Blob([buf], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+  PI.exportPIWorkbook(out).then(function (res) {
+    const blob = new Blob([res.buf], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
     const link = document.createElement('a');
-    const safe = String(piNo).replace(/[\\\/:*?"<>|]+/g, '-');
+    const safe = String(res.piNo || 'PI').replace(/[\\/:*?"<>|]+/g, '-');
     link.href = URL.createObjectURL(blob);
     link.download = safe + '.xlsx';
     document.body.appendChild(link);
