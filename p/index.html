@@ -2932,6 +2932,10 @@ function createSeriesCard(members) {
     e.stopPropagation();
     if (card.classList.contains('is-expanded')) collapseSeries(card);
     else expandSeries(card, members);
+    // Mouse clicks keep focus on this button, which would pin the card's quote button
+    // visible through :focus-within even after the pointer leaves. Blur for pointer input
+    // only, so keyboard users keep their focus position.
+    if (e.detail > 0) badgeEl.blur();
   };
   const bodyEl = card.querySelector('.card-body');
   bodyEl.onclick = function (e) { e.stopPropagation(); openModal(head); };
