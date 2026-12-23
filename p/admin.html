@@ -706,6 +706,7 @@ body { font-family: var(--font); background: var(--bg); color: var(--text); min-
 }
 .image-dropzone:hover { border-color: var(--accent); background: rgba(0,113,227,0.04); }
 .image-dropzone.dragover { border-color: var(--accent); background: rgba(0,113,227,0.08); }
+.image-dropzone.uploading { opacity: 0.65; pointer-events: none; }
 .image-dropzone .drop-hint { color: var(--text-sec); font-size: 0.85rem; line-height: 1.6; }
 .image-dropzone .drop-icon { font-size: 2rem; display: block; margin-bottom: 6px; }
 .image-preview-grid {
@@ -1002,6 +1003,9 @@ function cartKey(c) {
 }
 
 let _batchImages = [];
+let _localImagePreviews = {};
+let _imageUploadBusy = false;
+let _uploadSession = 0;
 // Series variants are real product entries sharing the base model name (G32 / G32-PD ...),
 // the same grouping the catalog page uses, and are edited inside the main product's modal.
 // Each entry: { origIdx: index in products or null for a new draft, data: product object }.
@@ -1433,7 +1437,7 @@ function appendProductRow(tbody, realIdx, opts) {
   let imgSrc = p.image || '';
   if (!imgSrc) imgSrc = getFallbackImage(p.model);
   const thumbHtml = imgSrc ?
-    '<img src="' + webpSrc(imgSrc, true) + '" class="table-thumb" onclick="openVariantLightbox(\'' + imgSrc + '\')" alt="">' :
+    '<img src="' + imgPreviewSrc(imgSrc, true) + '" class="table-thumb" onclick="openVariantLightbox(\'' + imgSrc + '\')" alt="">' :
     '<div class="table-thumb-placeholder">--</div>';
 
   let modelHtml;
@@ -1480,6 +1484,20 @@ function webpSrc(url, kind) {
   if (!m) return url;
   var suffix = (kind === true || kind === 'thumb') ? '-thumb' : (kind === 'mid' ? '-mid' : '');
   return 'images/webp/' + m[1] + suffix + '.webp';
+}
+
+// Uploaded images live in the GitHub repo as WebP files, but GitHub Pages takes a little
+// time to deploy them. Keep the freshly generated WebP data URLs in memory so previews
+// (form, variant cards, table, quote picker) show the new photo immediately.
+function imgPreviewSrc(url, kind) {
+  if (!url) return '';
+  var cached = _localImagePreviews[url];
+  if (cached) {
+    if (kind === true || kind === 'thumb') return cached.thumb || cached.main || url;
+    if (kind === 'mid') return cached.mid || cached.main || cached.thumb || url;
+    return cached.main || cached.thumb || url;
+  }
+  return webpSrc(url, kind);
 }
 
 function getFallbackImage(model) {
@@ -1557,6 +1575,8 @@ function focusVariantCard(origIdx) {
 }
 
 function buildForm(data) {
+  _uploadSession++;
+  _imageUploadBusy = false;
   const grid = document.getElementById('formGrid');
   grid.innerHTML = '';
   FIELDS.forEach(f => {
@@ -1576,7 +1596,7 @@ function buildForm(data) {
     } else if (f.type === 'images') {
       // Batch upload area for up to 3 images
       input = '<div class="image-dropzone" id="imgDropzone_' + f.key + '" onclick="document.getElementById(\'batchUpload_' + f.key + '\').click()" ondragover="handleDragOver(event,this)" ondragleave="handleDragLeave(event,this)" ondrop="handleDrop(event,this)">' +
-        '<div class="drop-hint"><span class="drop-icon">📷</span><br>Drop images here or click to browse<br><small>Up to 3 images</small></div>' +
+        '<div class="drop-hint"><span class="drop-icon">📷</span><br>Drop images here or click to browse<br><small>Up to 3 images · uploaded as WebP to GitHub</small></div>' +
         '<input type="file" id="batchUpload_' + f.key + '" accept="image/*" multiple style="display:none" onchange="handleBatchUpload(this)">' +
         '</div>' +
         '<div class="image-preview-grid" id="imgPreviewGrid_' + f.key + '"></div>' +
@@ -1740,11 +1760,11 @@ function buildVariantCard(idx, entry) {
   var variantImage = String(opt.image || '').trim();
   var imageSection = '<div class="variant-image-section">' +
     (variantImage
-      ? '<img id="variantThumb_' + idx + '" src="' + escapeHtml(webpSrc(variantImage, true)) + '" class="variant-thumb" onclick="openVariantLightbox(\'' + escapeHtml(variantImage) + '\')" onerror="this.style.display=\'none\'" title="Click to enlarge">'
+      ? '<img id="variantThumb_' + idx + '" src="' + escapeHtml(imgPreviewSrc(variantImage, true)) + '" class="variant-thumb" onclick="openVariantLightbox(\'' + escapeHtml(variantImage) + '\')" onerror="this.style.display=\'none\'" title="Click to enlarge">'
       : '<div class="variant-thumb-placeholder">No Image</div>') +
     '<div class="variant-image-inputs">' +
       '<input type="text" id="v_image_' + idx + '" data-vkey="image" value="' + escapeHtml(opt.image || '') + '" placeholder="Image path or URL (e.g. images/G32-Standard.jpg)" class="variant-input" />' +
-      '<label class="variant-file-btn" onclick="document.getElementById(\'variantUpload_' + idx + '\').click()">&#128247; Upload</label>' +
+      '<label class="variant-file-btn" title="JPG/PNG converted to WebP and uploaded to GitHub" onclick="document.getElementById(\'variantUpload_' + idx + '\').click()">&#128247; Upload</label>' +
       '<input type="file" id="variantUpload_' + idx + '" accept="image/*" style="display:none" onchange="handleVariantImageUpload(this, ' + idx + ')">' +
     '</div>' +
   '</div>';
@@ -1830,19 +1850,49 @@ function removeVariant(idx) {
   renderVariantsList();
 }
 
-function handleVariantImageUpload(input, idx) {
+async function handleVariantImageUpload(input, idx) {
   var file = input.files && input.files[0];
+  input.value = '';
   if (!file) return;
+  if (!requireAuth('upload image')) return;
   if (!file.type || file.type.indexOf('image/') !== 0) {
     showToast('Please select an image file', 'warn');
     return;
   }
-  // Same convention as the main product form: only suggest the path; copy the file to images/.
-  var suggestedPath = 'images/' + file.name;
+  if (_imageUploadBusy) {
+    showToast('An image upload is already in progress', 'warn');
+    return;
+  }
+  var token = getGhTokenForUpload();
+  if (!token) {
+    showToast('Upload cancelled - no GitHub token', 'warn');
+    return;
+  }
   syncVariantEntriesFromDOM();
-  if (_variantEntries[idx]) _variantEntries[idx].data.image = suggestedPath;
-  renderVariantsList();
-  showToast('Image path set: ' + suggestedPath + ' (copy file to images/ folder)', 'success');
+  var entry = _variantEntries[idx];
+  if (!entry) return;
+  var session = _uploadSession;
+  var base = makeUploadBase(entry.data.model || '', file.name, 0);
+  _imageUploadBusy = true;
+  showToast('Uploading variant image to GitHub as WebP...', '');
+  try {
+    var res = await uploadImageAsWebp(file, base, token);
+    if (session !== _uploadSession) return;
+    _localImagePreviews[res.path] = res.previews;
+    syncVariantEntriesFromDOM();
+    entry = _variantEntries[idx];
+    if (!entry) return;
+    entry.data.image = res.path;
+    renderVariantsList();
+    showToast('Uploaded variant image -> ' + res.path + ' (WebP on GitHub). Save and Publish to site.', 'success');
+  } catch (e) {
+    if (session === _uploadSession) {
+      showToast('Upload failed: ' + (e && e.message ? e.message : e), 'danger');
+      console.error('Variant image upload failed:', e);
+    }
+  } finally {
+    if (session === _uploadSession) _imageUploadBusy = false;
+  }
 }
 
 function openVariantLightbox(imgSrc) {
@@ -1854,7 +1904,7 @@ function openVariantLightbox(imgSrc) {
   const lightbox = document.createElement('div');
   lightbox.id = 'variantLightbox';
   lightbox.className = 'lightbox-bg';
-  lightbox.innerHTML = '<img src="' + webpSrc(imgSrc, false) + '" class="lightbox-img" onclick="event.stopPropagation()">' +
+  lightbox.innerHTML = '<img src="' + imgPreviewSrc(imgSrc, false) + '" class="lightbox-img" onclick="event.stopPropagation()">' +
     '<button class="lightbox-close" onclick="closeVariantLightbox()">&times;</button>';
   lightbox.onclick = closeVariantLightbox;
   document.body.appendChild(lightbox);
@@ -1896,34 +1946,38 @@ function handleDrop(e, el) {
 }
 
 function handleBatchUpload(input) {
-  const files = Array.from(input.files);
+  const files = Array.from(input.files || []);
+  input.value = '';
   if (!files.length) return;
+  if (!requireAuth('upload image')) return;
   processBatchFiles(files);
 }
 
-function compressImage(file, maxWidth, quality) {
+function sanitizeUploadBase(name) {
+  return String(name || '').trim()
+    .replace(/\.(jpe?g|png|webp|gif|bmp|heic)$/i, '')
+    .replace(/\s+/g, '-')
+    .replace(/[^A-Za-z0-9._+-]+/g, '-')
+    .replace(/-+/g, '-')
+    .replace(/^[-.]+|[-.]+$/g, '');
+}
+
+// Main product slots map to <model>.webp, <model>-alt1.webp and <model>-alt2.webp so the
+// storefront's webpSrc() can resolve images/<base>.jpg everywhere, including the catalog.
+function makeUploadBase(model, fileName, slot) {
+  var base = sanitizeUploadBase(model) || sanitizeUploadBase(fileName) || ('image-' + Date.now());
+  if (slot === 1) base += '-alt1';
+  else if (slot === 2) base += '-alt2';
+  return base;
+}
+
+function loadImageForUpload(file) {
   return new Promise(function(resolve, reject) {
-    const img = new Image();
-    const reader = new FileReader();
+    var reader = new FileReader();
     reader.onload = function(e) {
-      img.onload = function() {
-        const canvas = document.createElement('canvas');
-        let w = img.width;
-        let h = img.height;
-        if (w > maxWidth) {
-          h = Math.round(h * maxWidth / w);
-          w = maxWidth;
-        }
-        canvas.width = w;
-        canvas.height = h;
-        const ctx = canvas.getContext('2d');
-        ctx.fillStyle = '#ffffff';
-        ctx.fillRect(0, 0, w, h);
-        ctx.drawImage(img, 0, 0, w, h);
-        const dataUrl = canvas.toDataURL('image/jpeg', quality);
-        resolve(dataUrl);
-      };
-      img.onerror = function() { reject(new Error('Image load failed')); };
+      var img = new Image();
+      img.onload = function() { resolve(img); };
+      img.onerror = function() { reject(new Error('Cannot read this image. Please use JPG, PNG or WebP.')); };
       img.src = e.target.result;
     };
     reader.onerror = function() { reject(new Error('File read failed')); };
@@ -1931,7 +1985,137 @@ function compressImage(file, maxWidth, quality) {
   });
 }
 
-function processBatchFiles(files) {
+function renderUploadWebp(img, w, h, quality) {
+  var canvas = document.createElement('canvas');
+  canvas.width = w;
+  canvas.height = h;
+  var ctx = canvas.getContext('2d');
+  ctx.fillStyle = '#ffffff';
+  ctx.fillRect(0, 0, w, h);
+  var sw = img.naturalWidth || img.width;
+  var sh = img.naturalHeight || img.height;
+  if (!sw || !sh) throw new Error('Invalid image dimensions');
+  var scale = Math.min(w / sw, h / sh);
+  var dw = Math.max(1, Math.round(sw * scale));
+  var dh = Math.max(1, Math.round(sh * scale));
+  ctx.imageSmoothingEnabled = true;
+  ctx.imageSmoothingQuality = 'high';
+  ctx.drawImage(img, Math.round((w - dw) / 2), Math.round((h - dh) / 2), dw, dh);
+  var url = canvas.toDataURL('image/webp', quality);
+  if (url.indexOf('data:image/webp') !== 0) {
+    throw new Error('This browser cannot encode WebP. Please use Chrome or Edge.');
+  }
+  return { dataUrl: url, base64: url.slice(url.indexOf(',') + 1) };
+}
+
+function getGhTokenForUpload() {
+  var token = '';
+  try { token = normalizeGhToken(localStorage.getItem(GH_TOKEN_KEY) || ''); } catch (e) {}
+  if (token && !looksLikeGhToken(token)) {
+    try { localStorage.removeItem(GH_TOKEN_KEY); } catch (e) {}
+    token = '';
+  }
+  if (!token) {
+    var entered = prompt('Uploading images commits WebP files to GitHub (' + GH_REPO.owner + '/' + GH_REPO.repo + ').\n\n' +
+      'Paste the GitHub token VALUE (starts with ghp_ or github_pat_) with Contents: Read and write for this repository.\n' +
+      'The token is also used by Publish to site.');
+    token = normalizeGhToken(entered || '');
+    if (!token) return '';
+    if (!looksLikeGhToken(token)) {
+      try { localStorage.removeItem(GH_TOKEN_KEY); } catch (e) {}
+      showToast('Not a valid GitHub token value', 'warn');
+      return '';
+    }
+    try { localStorage.setItem(GH_TOKEN_KEY, token); } catch (e) {}
+  }
+  return token;
+}
+
+function ghApiHeaders(token) {
+  return {
+    'Authorization': 'Bearer ' + token,
+    'Accept': 'application/vnd.github+json',
+    'X-GitHub-Api-Version': '2022-11-28'
+  };
+}
+
+function ghContentsApiUrl(path) {
+  return 'https://api.github.com/repos/' + GH_REPO.owner + '/' + GH_REPO.repo + '/contents/' +
+    String(path).split('/').map(encodeURIComponent).join('/');
+}
+
+async function ghPutBinaryFile(path, base64, token, message) {
+  var url = ghContentsApiUrl(path);
+  var headers = ghApiHeaders(token);
+  var sha = '';
+  var cur = await ghFetch(url + '?ref=' + GH_REPO.branch, { headers: headers });
+  if (cur.ok) {
+    var meta = await cur.json();
+    sha = meta && meta.sha ? meta.sha : '';
+  } else if (cur.status !== 404) {
+    var d = await ghErrorDetail(cur);
+    var tail = d ? ' - ' + d : '';
+    if (cur.status === 401) throw new Error('GitHub token rejected (401)' + tail + ' - paste a valid token');
+    if (cur.status === 403) throw new Error('GitHub read denied (403)' + tail + ' - token needs Contents: Read and write');
+    throw new Error('GitHub read failed (HTTP ' + cur.status + ')' + tail);
+  }
+  var payload = { message: message || ('upload image: ' + path), content: base64, branch: GH_REPO.branch };
+  if (sha) payload.sha = sha;
+  var put = await ghFetch(url, {
+    method: 'PUT',
+    headers: Object.assign({}, headers, { 'Content-Type': 'application/json' }),
+    body: JSON.stringify(payload)
+  }, 2);
+  if (!put.ok) {
+    var pd = await ghErrorDetail(put);
+    var ptail = pd ? ' - ' + pd : '';
+    if (put.status === 401) throw new Error('GitHub token rejected (401)' + ptail + ' - paste a valid token');
+    if (put.status === 403) throw new Error('GitHub write denied (403)' + ptail + ' - Contents must be Read and write');
+    if (put.status === 404) throw new Error('GitHub path not found (404)' + ptail + ' - check repository access');
+    if (put.status === 409) throw new Error('GitHub conflict (409)' + ptail + ' - retry');
+    throw new Error('GitHub upload failed (HTTP ' + put.status + ')' + ptail);
+  }
+  return put.json();
+}
+
+// Generate the three WebP sizes the catalog uses (1200x900, 720x540, 480x360) and commit
+// them under p/images/webp/ through the GitHub Contents API.
+async function uploadImageAsWebp(file, base, token) {
+  var img = await loadImageForUpload(file);
+  var defs = [
+    { suffix: '', w: 1200, h: 900, q: 0.86, kind: 'main' },
+    { suffix: '-mid', w: 720, h: 540, q: 0.85, kind: 'mid' },
+    { suffix: '-thumb', w: 480, h: 360, q: 0.83, kind: 'thumb' }
+  ];
+  var previews = {};
+  for (var i = 0; i < defs.length; i++) {
+    var d = defs[i];
+    var rendered = renderUploadWebp(img, d.w, d.h, d.q);
+    previews[d.kind] = rendered.dataUrl;
+    var repoPath = 'p/images/webp/' + base + d.suffix + '.webp';
+    await ghPutBinaryFile(repoPath, rendered.base64, token, 'upload image: ' + base + d.suffix + '.webp');
+  }
+  return { path: 'images/' + base + '.jpg', previews: previews };
+}
+
+function setImageUploadBusy(busy, msg) {
+  var dz = document.getElementById('imgDropzone_image');
+  if (!dz) return;
+  dz.classList.toggle('uploading', !!busy);
+  var hint = dz.querySelector('.drop-hint');
+  if (!hint) return;
+  if (busy) {
+    hint.innerHTML = '<span class="drop-icon">⏳</span><br>' + escapeHtml(msg || 'Uploading WebP to GitHub...') + '<br><small>Please wait</small>';
+  } else {
+    hint.innerHTML = '<span class="drop-icon">📷</span><br>Drop images here or click to browse<br><small>Up to 3 images · uploaded as WebP to GitHub</small>';
+  }
+}
+
+async function processBatchFiles(files) {
+  if (_imageUploadBusy) {
+    showToast('An image upload is already in progress', 'warn');
+    return;
+  }
   const maxImages = 3;
   const remainingSlots = Math.max(0, maxImages - _batchImages.length);
   if (remainingSlots === 0) {
@@ -1939,19 +2123,52 @@ function processBatchFiles(files) {
     return;
   }
   const toAdd = files.slice(0, remainingSlots);
-  let processed = 0;
-  toAdd.forEach(function(file) {
-    const suggestedPath = 'images/' + file.name;
-    _batchImages.push(suggestedPath);
-    processed++;
-    if (processed === toAdd.length) {
-      updateImagePreviews();
-      syncBatchToHidden();
-      showToast(processed + ' image path(s) set (copy files to images/ folder)', 'success');
-    }
-  });
   if (files.length > remainingSlots) {
-    showToast('Only ' + remainingSlots + ' of ' + files.length + ' images were added (max 3)', 'warn');
+    showToast('Only ' + remainingSlots + ' of ' + files.length + ' images can be added (max 3)', 'warn');
+  }
+  const token = getGhTokenForUpload();
+  if (!token) {
+    showToast('Upload cancelled - no GitHub token', 'warn');
+    return;
+  }
+  const session = _uploadSession;
+  _imageUploadBusy = true;
+  let uploaded = 0;
+  try {
+    for (let i = 0; i < toAdd.length; i++) {
+      const file = toAdd[i];
+      if (!file.type || file.type.indexOf('image/') !== 0) {
+        showToast('"' + file.name + '" is not an image file', 'warn');
+        continue;
+      }
+      const slot = _batchImages.length;
+      const modelEl = document.getElementById('f_model');
+      const base = makeUploadBase(modelEl ? modelEl.value : '', file.name, slot);
+      setImageUploadBusy(true, 'Uploading ' + file.name + ' to GitHub...');
+      showToast('Uploading ' + file.name + ' as WebP to GitHub...', '');
+      try {
+        const res = await uploadImageAsWebp(file, base, token);
+        if (session !== _uploadSession) return;
+        _localImagePreviews[res.path] = res.previews;
+        _batchImages.push(res.path);
+        updateImagePreviews();
+        syncBatchToHidden();
+        uploaded++;
+        showToast('Uploaded ' + file.name + ' -> ' + res.path + ' (WebP on GitHub)', 'success');
+      } catch (e) {
+        if (session !== _uploadSession) return;
+        showToast('Upload failed: ' + (e && e.message ? e.message : e), 'danger');
+        console.error('Image upload failed:', e);
+      }
+    }
+    if (session === _uploadSession && uploaded > 0) {
+      showToast(uploaded + ' image(s) uploaded as WebP. Remember to Save and Publish to site.', 'success');
+    }
+  } finally {
+    if (session === _uploadSession) {
+      setImageUploadBusy(false);
+      _imageUploadBusy = false;
+    }
   }
 }
 
@@ -1972,7 +2189,7 @@ function updateImagePreviews() {
     // Product photos are stored as WebP derivatives under images/webp/ (the raw images/x.jpg
     // paths in data.js no longer exist), so previews must resolve through webpSrc just like
     // the catalog and the table thumbnails do. Fall back to the raw path if no WebP exists.
-    const previewSrc = webpSrc(img, true);
+    const previewSrc = imgPreviewSrc(img, true);
     const orig = /^images\//i.test(img) ? escapeHtml(img) : '';
     const fallback = orig && previewSrc !== img
       ? ' onerror="if(!this.dataset.fb && this.dataset.orig){this.dataset.fb=1;this.src=this.dataset.orig}else{this.style.display=\'none\'}" data-orig="' + orig + '"'
@@ -1986,8 +2203,10 @@ function updateImagePreviews() {
 }
 
 function removeBatchImage(idx) {
-  _batchImages.splice(idx, 1);
+  const removed = _batchImages.splice(idx, 1)[0];
+  if (removed && _batchImages.indexOf(removed) < 0) delete _localImagePreviews[removed];
   updateImagePreviews();
+  syncBatchToHidden();
 }
 
 function saveProduct() {
@@ -2151,6 +2370,8 @@ function splitVariant(idx) {
 function closeModal() {
   document.getElementById('modalBg').classList.remove('show');
   document.getElementById('modalBox').classList.remove('show');
+  _uploadSession++;
+  _imageUploadBusy = false;
   editingId = null;
   _batchImages = [];
   _variantEntries = [];
@@ -3485,7 +3706,7 @@ function renderQuoteProducts() {
     const price = p.p_sample || p.p_500 || '-';
     card.innerHTML =
       '<div class="check">' + (parentInCart ? '&#10003;' : '') + '</div>' +
-      '<img src="' + webpSrc(p.image || '', true) + '" alt="' + p.model + '" onerror="this.style.display=\'none\'">' +
+      '<img src="' + imgPreviewSrc(p.image || '', true) + '" alt="' + p.model + '" onerror="this.style.display=\'none\'">' +
       '<div class="sc-model">' + p.model + '</div>' +
       '<div class="sc-type">' + (p.type_en || p.category) + '</div>' +
       '<div class="sc-price">' + (price !== '-' ? 'Sample: ' + price + ' RMB' : 'Price on request') + '</div>';
@@ -3529,7 +3750,7 @@ function renderVariantSubgrid(parentCard, parentIdx) {
     const vPrice = v.p_sample || v.p_500 || p.p_sample || p.p_500 || '-';
     vCard.innerHTML =
       '<div class="vcheck">' + (inCart ? '&#10003;' : '') + '</div>' +
-      '<img src="' + webpSrc(v.image || p.image || '', true) + '" alt="' + v.model + '" onerror="this.style.display=\'none\'">' +
+      '<img src="' + imgPreviewSrc(v.image || p.image || '', true) + '" alt="' + v.model + '" onerror="this.style.display=\'none\'">' +
       '<div class="v-model">' + v.model + '</div>' +
       '<div class="v-diff">' + (diff.length ? diff.join(' | ') : 'Standard') + '<br>' +
       (vPrice !== '-' ? vPrice + ' RMB' : 'Price on request') + '</div>';
@@ -3588,7 +3809,7 @@ function renderCart() {
     if (item.dim) params.push('Dim: ' + item.dim);
     const price = parseFloat(item[c.priceTier] || item.p_sample || item.p_500 || 0) || 0;
     html += '<div class="cart-item">' +
-      '<img class="cart-item-img" src="' + webpSrc(item.image || '', true) + '" onerror="this.style.display=\'none\'">' +
+      '<img class="cart-item-img" src="' + imgPreviewSrc(item.image || '', true) + '" onerror="this.style.display=\'none\'">' +
       '<div class="cart-item-info">' +
       '<div class="cart-item-model">' + item.model + (isVariant ? ' <span style="color:var(--accent);font-size:0.75rem">(Variant)</span>' : '') + '</div>' +
       '<div class="cart-item-type">' + (item.type_en || item.category) + '</div>' +
