@@ -2894,6 +2894,8 @@ function toggleDisplayCurrency() {
 // own price tier, photo and interface differences, and the quotation sheet still writes each
 // variant as its own row under its own model name.
 function modelSeriesKey(p) {
+  // A split variant marked standalone is its own product and never joins a prefix deck.
+  if (p && p.standalone) return 'STANDALONE:' + String(p.model || '').toUpperCase();
   // Explicit variant_of links a custom-named variant (e.g. model "GT99" merged under G45)
   // into its main product's deck; prefix-style variants keep the old base-name rule.
   if (p && p.variant_of) return String(p.variant_of).split('-')[0].toUpperCase();

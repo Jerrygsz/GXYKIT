@@ -228,6 +228,8 @@ body { font-family: var(--font); background: var(--bg); color: var(--text); min-
 }
 .action-btn.edit { background: rgba(0,113,227,0.1); color: var(--accent); }
 .action-btn.edit:hover { background: var(--accent); color: #fff; }
+.action-btn.split { background: rgba(255,149,0,0.14); color: #b25000; }
+.action-btn.split:hover { background: #ff9500; color: #fff; }
 .action-btn.save { background: var(--success); color: #fff; }
 .action-btn.cancel { background: var(--text-ter); color: #fff; }
 .action-btn.delete { background: rgba(255,59,48,0.1); color: var(--danger); }
@@ -1468,6 +1470,7 @@ function appendProductRow(tbody, realIdx, opts) {
     '<td class="td-price">' + priceCell(realIdx, 'p_5000', p.p_5000) + '</td>' +
     '<td><div class="actions">' +
     '<button class="action-btn edit" onclick="editProduct(' + realIdx + ')">Edit</button>' +
+    (opts.isVariantRow ? '<button class="action-btn split" onclick="splitVariant(' + realIdx + ')" title="Split this variant into an independent product">Split</button>' : '') +
     '<button class="action-btn delete" onclick="deleteProduct(' + realIdx + ')">Del</button>' +
     '</div></td>';
   tbody.appendChild(tr);
@@ -1615,6 +1618,8 @@ function modelBaseKey(model) {
 // Grouping key of a product: prefix-style variants use the model before the first dash;
 // custom-named variants carry variant_of (the main product's model) and join its group.
 function productSeriesKey(p) {
+  // A split variant is its own product: the unique key keeps it out of the prefix group.
+  if (p && p.standalone) return 'STANDALONE:' + String(p.model || '').toUpperCase();
   if (p && p.variant_of) return modelBaseKey(p.variant_of);
   return modelBaseKey(p && p.model);
 }
@@ -1646,6 +1651,7 @@ function seriesMainIndex(baseKey) {
 
 function isVariantProduct(p, baseModel) {
   if (!p) return false;
+  if (p.standalone) return false;
   var bm = String(baseModel || '');
   if (!bm) return false;
   var m = String(p.model || '');
@@ -2111,6 +2117,35 @@ function deleteProduct(idx) {
   renderFilterChips();
   populateBatchCategories();
   showToast('Product deleted', 'danger');
+}
+
+// Split a variant out of its main product's series. The model name, specs, images and prices
+// stay untouched; standalone:true keeps it out of every grouping until it is merged again.
+function splitVariant(idx) {
+  if (!requireAuth('split variant')) return;
+  var p = products[idx];
+  if (!p) return;
+  var key = productSeriesKey(p);
+  var mainIdx = seriesMainIndex(key);
+  if (mainIdx === idx) {
+    showToast('"' + p.model + '" is already an independent product', 'warn');
+    return;
+  }
+  var main = products[mainIdx];
+  var mainModel = main ? main.model : key;
+  var msg = 'Split variant "' + p.model + '" from "' + mainModel + '" into an independent product?\n\n' +
+    'It keeps its own model name, specs, images and prices, and will no longer be grouped under ' + mainModel + '.';
+  if (!confirm(msg)) return;
+  p.standalone = true;
+  delete p.variant_of;
+  delete p.variant_diff;
+  saveData();
+  markDirty(1);
+  renderTable();
+  renderQuoteProducts();
+  renderFilterChips();
+  populateBatchCategories();
+  showToast('"' + p.model + '" is now an independent product', 'success');
 }
 
 function closeModal() {
@@ -3048,7 +3083,7 @@ function openMergeVariantsModal() {
   if (!_mergeSelectedIdx.length) { showToast('No valid product selected', 'warn'); return; }
   const candidates = [];
   products.forEach(function(p, idx) {
-    if (p && p.model && seriesMainIndex(productSeriesKey(p)) === idx) candidates.push(idx);
+    if (p && p.model && !p.standalone && seriesMainIndex(productSeriesKey(p)) === idx) candidates.push(idx);
   });
   if (!candidates.length) { showToast('No main products available', 'warn'); return; }
   let def = -1;
@@ -3240,6 +3275,7 @@ function applyMergeVariants() {
       });
     }
     p.model = newModel;
+    delete p.standalone;
     if (meta[idx].newVariantOf) p.variant_of = meta[idx].newVariantOf;
     else delete p.variant_of;
     if (meta[idx].setDiff) p.variant_diff = meta[idx].diff;
