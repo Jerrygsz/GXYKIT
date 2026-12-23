@@ -814,8 +814,6 @@ body { font-family: var(--font); background: var(--bg); color: var(--text); min-
             <th style="width:70px">Image</th>
         <th>Model</th>
             <th>Category</th>
-            <th>Type</th>
-            <th>Series</th>
             <th>Bluetooth</th>
             <th>Power</th>
             <th>Ports</th>
@@ -1458,8 +1456,6 @@ function appendProductRow(tbody, realIdx, opts) {
     '<td>' + thumbHtml + '</td>' +
     '<td class="td-model">' + modelHtml + '</td>' +
     '<td class="td-category">' + (p.category || '') + '</td>' +
-    '<td>' + (p.type_en || p.type_cn || '') + '</td>' +
-    '<td class="td-series">' + seriesLabel(p) + '</td>' +
     '<td>' + (p.bt || '') + '</td>' +
     '<td>' + (p.power || '') + '</td>' +
     '<td>' + (p.ports || '') + '</td>' +
