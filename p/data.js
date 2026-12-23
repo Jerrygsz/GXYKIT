@@ -1,4 +1,4 @@
-const DATA_VERSION = '2026-12-17-1640';
+const DATA_VERSION = '2026-12-23-1449';
 const QUOTE_SEAL = {"src":"","show":true};
 const QUOTE_QR = {"wechat":{"src":"","show":true},"alipay":{"src":"","show":true}};
 const PRODUCTS = [
@@ -176,7 +176,7 @@ const PRODUCTS = [
     "box_dim": "70.5 x 46 x 98mm",
     "carton_dim": "38 x 28 x 48.5cm",
     "qty_carton": "100pcs/carton",
-    "year": "",
+    "year": "2024",
     "product_size": "40 x 48 x 74mm",
     "box_gw": "55.8 g",
     "product_nw": "30.4 g",
@@ -205,7 +205,7 @@ const PRODUCTS = [
     "box_dim": "70.5 x 46 x 98mm",
     "carton_dim": "38 x 28 x 48.5cm",
     "qty_carton": "100pcs/carton",
-    "year": "",
+    "year": "2024",
     "product_size": "40 x 48 x 74mm",
     "box_gw": "55.8 g",
     "product_nw": "30.4 g",
@@ -235,7 +235,7 @@ const PRODUCTS = [
     "box_dim": "70.5 x 46 x 98mm",
     "carton_dim": "38 x 28 x 48.5cm",
     "qty_carton": "100pcs/carton",
-    "year": "",
+    "year": "2024",
     "product_size": "40 x 48 x 74mm",
     "box_gw": "55.8 g",
     "product_nw": "30.4 g",
@@ -309,7 +309,7 @@ const PRODUCTS = [
     "box_dim": "105 x 57.5 x 136mm",
     "carton_dim": "30.3 x 30.3 x 55cm",
     "qty_carton": "50pcs/carton",
-    "year": "",
+    "year": "2025",
     "product_size": "105 x 57.5 x 136mm",
     "image2": "images/G45-C-alt1.jpg",
     "image3": "images/G45-C-alt2.jpg",
@@ -362,7 +362,7 @@ const PRODUCTS = [
     "p_500": "21.0",
     "p_2000": "20.0",
     "p_5000": "19.0",
-    "year": "",
+    "year": "2023",
     "product_size": "44.65 x 51 x 80.9mm",
     "box_gw": "55.4 g",
     "product_nw": "33.0 g",
@@ -391,7 +391,7 @@ const PRODUCTS = [
     "p_500": "22",
     "p_2000": "21",
     "p_5000": "20",
-    "year": "",
+    "year": "2023",
     "product_size": "44.65 x 51 x 80.9mm",
     "box_gw": "55.4 g",
     "product_nw": "33.0 g",
@@ -627,10 +627,11 @@ const PRODUCTS = [
     "product_nw": "193.0 g",
     "box_gw": "250.0 g",
     "carton_gw": "13.5 kg",
-    "year": "",
+    "year": "2025",
     "product_size": "122 x 74 x 38mm",
     "image2": "images/GC01-alt1.jpg",
-    "image3": "images/GC01-alt2.jpg"
+    "image3": "images/GC01-alt2.jpg",
+    "variant_diff": "2x USB-A + 1x USB-C with PD 36W + QC3.0 18W (Max 54W); base GC01 is 3x USB-A + 2x USB-C, 120W"
   },
   {
     "model": "GC03",
@@ -808,8 +809,8 @@ const PRODUCTS = [
     "power": "Total 61W",
     "ports": "1x USB-A, 2x USB-C",
     "features": "Colorful Lights, Fast Charge, QC3.0, Voltage Monitor, Universal for Cars",
-    "dim": "",
-    "weight": "81.4 g",
+    "dim": "34.3 x 41.6 x 71.2 mm",
+    "weight": "28.8 g",
     "input_v": "DC 12V",
     "material": "Fireproof PC + ABS",
     "cert": "CE, FCC, RoHS",
@@ -828,11 +829,12 @@ const PRODUCTS = [
     "product_nw": "28.8 g",
     "box_gw": "",
     "carton_gw": "",
-    "product_dim": "",
-    "year": "",
+    "product_dim": "34.3 x 41.6 x 71.2mm",
+    "year": "2024",
     "product_size": "34.3 x 41.6 x 71.2mm",
     "image2": "images/GC05-C-alt1.jpg",
-    "image3": ""
+    "image3": "",
+    "variant_diff": "Compact 1x USB-A + 2x USB-C, Total 61W (PD 36W + PD 25W); base GC05 is 3x USB-A + 3x USB-C, 115W with 1.5m extension cable"
   },
   {
     "model": "GC13-45W",
@@ -980,13 +982,13 @@ const PRODUCTS = [
     "carton_gw": "",
     "product_dim": "",
     "box_dim": "",
-    "carton_dim": "",
-    "qty_carton": "",
+    "carton_dim": "47 x 38.5 x 36cm",
+    "qty_carton": "100pcs/carton",
     "p_sample": "50.0",
     "p_500": "45.0",
     "p_2000": "42.0",
     "p_5000": "41.0",
-    "year": "",
+    "year": "2026",
     "product_size": "",
     "image2": "images/GC21-alt1.jpg",
     "image3": ""
@@ -1013,13 +1015,13 @@ const PRODUCTS = [
     "carton_gw": "",
     "product_dim": "",
     "box_dim": "",
-    "carton_dim": "",
-    "qty_carton": "",
+    "carton_dim": "47 x 38.5 x 36cm",
+    "qty_carton": "100pcs/carton",
     "p_sample": "60.0",
     "p_500": "53.0",
     "p_2000": "52.0",
     "p_5000": "52.0",
-    "year": "",
+    "year": "2026",
     "chip": "",
     "screen": "",
     "signal": "10m",
@@ -1034,7 +1036,8 @@ const PRODUCTS = [
     "image2": "images/GC21-Z-alt1.jpg",
     "image3": "",
     "acc": "",
-    "product_size": ""
+    "product_size": "",
+    "variant_diff": "Adds Bluetooth 5.4 hands-free calling and FM transmission (base GC21 is charger only); same 83W total output with 65W PD retractable cable"
   },
   {
     "model": "GC24",
@@ -1086,23 +1089,24 @@ const PRODUCTS = [
     "cert": "CE, FCC, RoHS",
     "safety": "OCP, OVP, OTP, Short Circuit Protection",
     "selling": "🔌 Built-in 65W PD retractable cable\n⚡   83W total output (65W+18W)\n🛡 Safe with fireproof PC+ABS and voltage display",
-    "desc": "Input Voltage: DC 12V-24V\nTotal Output Power: Max 83W\nRetractable Cable Length: 78cm±1cm\nPD Retractable Cable Output: 5V/3.0A,9V=3.0A,\n12V/3.0A,15V/3.0A,\n20V/3.25A (24V vehicles support 15V/20V65W Max,e.g. trucks, buses)\nUSB-A+USB-C Output: 5V/3.6A(Shared 18W)\nVoltage Display Range: 11V-15V\nWorking Temperature: -20°C~60°C\nStorage Temperature: -30°C~85°C\n\nMaterial: ABS+PC Fireproof Material",
+    "desc": "Input Voltage: DC 12V-24V\nTotal Output Power: Max 83W (65W+18W)\nRetractable Cable Length: 78cm±1cm\nPD Retractable Cable Output: 5V/3.0A,9V=3.0A,\n12V/3.0A,15V/3.0A,\n20V/3.25A (Max 65W)\nUSB-A+USB-C Output: 5V/3.6A(Shared 18W)\nVoltage Display Range: 11V-15V\nWorking Temperature: -20°C~60°C\nStorage Temperature: -30°C~85°C\n\nMaterial: ABS+PC Fireproof Material",
     "p_sample": "39.0",
     "p_500": "37.0",
     "p_2000": "36.0",
     "p_5000": "35.0",
     "acc": "User Manual x1",
     "carton_gw": "6.48 kg",
-    "product_dim": "",
+    "product_dim": "52 x 34 x 128.8mm",
     "box_dim": "71 x 151 x 38mm",
     "carton_dim": "40 x 32 x 38cm",
     "qty_carton": "50pcs/carton",
-    "year": "",
+    "year": "2025",
     "product_size": "52 x 34 x 128.8mm",
     "box_gw": "109.6 g",
     "image2": "images/GC24-alt1.jpg",
     "image3": "images/GC24-alt2.jpg",
-    "product_nw": "75.6 g"
+    "product_nw": "75.6 g",
+    "variant_diff": "Boost version with 65W PD output (base GC24 reaches 65W at 15V/20V only on 24V vehicles); 1x USB-A + 1x USB-C, Total 65W+18W"
   },
   {
     "model": "GC25",
@@ -1191,10 +1195,12 @@ const PRODUCTS = [
     "product_nw": "125.0 g",
     "box_gw": "165.0 g",
     "carton_gw": "17.82 kg",
-    "year": "",
+    "year": "2024",
     "product_size": "120 x 50 x 40mm",
     "image2": "images/ZNB02-C-alt1.jpg",
-    "image3": ""
+    "image3": "",
+    "variant_diff": "LED display version (base ZNB02 has no LED display); same 2x USB-A + 2 cigarette sockets, Max 120W",
+    "color": "Black"
   },
   {
     "model": "ZNB03S",
@@ -1662,10 +1668,11 @@ const PRODUCTS = [
     "box_dim": "70.5 x 46 x 98mm",
     "carton_dim": "50 x 21.5 x 38cm",
     "qty_carton": "100pcs/carton",
-    "year": "",
+    "year": "2023",
     "product_size": "46 x 42.3 x 73.6mm",
     "image2": "images/GZ03-PD-alt1.jpg",
-    "image3": "images/GZ03-PD-alt2.jpg"
+    "image3": "images/GZ03-PD-alt2.jpg",
+    "variant_diff": "PD 30W USB-C + 12W USB-A fast charging, 2 outputs (base GZ03 has 2x USB-A + 1x USB-C shared 5V/3A, no PD); BT 5.4"
   },
   {
     "model": "GZ07",
@@ -1795,7 +1802,8 @@ const PRODUCTS = [
     "year": "2025",
     "product_size": "68.8 x 50.5 x 98mm",
     "image2": "",
-    "image3": ""
+    "image3": "",
+    "variant_diff": "Charger-only version with 1x USB-A + 3x USB-C and 65W PD retractable cable, Total 65W+18W (base GZ11 is a Bluetooth 5.3 FM transmitter with 2x USB-A + retractable USB-C)"
   },
   {
     "model": "AP06",
@@ -1952,11 +1960,13 @@ const PRODUCTS = [
     "box_dim": "90 x 21 x 128mm",
     "carton_dim": "46.5 x 26.8 x 28cm",
     "qty_carton": "100pcs/carton",
-    "year": "",
+    "year": "2024",
     "product_size": "124.9 x 29 x 14mm",
     "image2": "images/GR05-Wired-JL-alt1.jpg",
     "image3": "images/GR05-Wired-JL-alt2.jpg",
-    "desc": "Product Name: GR05-Wired-JL 2-in-1 Bluetooth Audio Receiver / Transmitter (Wired Version, JL 5.4)\nBluetooth Version: BT 5.4\nProduct Size: 124.9 x 29 x 14mm\nInterfaces: 3.5mm AUX, Built-in Type-C charging port\nFunctions: Connect two mobile phones or two BT earphones, 3.5mm wired headphones into wireless"
+    "desc": "Product Name: GR05-Wired-JL 2-in-1 Bluetooth Audio Receiver / Transmitter (Wired Version, JL 5.4)\nBluetooth Version: BT 5.4\nProduct Size: 124.9 x 29 x 14mm\nInterfaces: 3.5mm AUX, Built-in Type-C charging port\nFunctions: Connect two mobile phones or two BT earphones, 3.5mm wired headphones into wireless",
+    "variant_diff": "Wired 3.5mm AUX plug version with 300mAh battery and 124.9mm body (base GR05 is 67mm with LED display and 250mAh); BT 5.4 JL",
+    "color": "White"
   },
   {
     "model": "G21",
@@ -2036,10 +2046,12 @@ const PRODUCTS = [
     "product_nw": "133.8g",
     "box_gw": "215.9g",
     "carton_gw": "",
-    "year": "",
+    "year": "2023",
     "product_size": "85 x 75 x 60mm",
     "image2": "images/G63-Remote-alt1.jpg",
-    "image3": "images/G63-Remote-alt2.jpg"
+    "image3": "images/G63-Remote-alt2.jpg",
+    "variant_diff": "Remote-controller version with Bluetooth 5.0 (base G63 lists BT 5.3); same dual cigarette sockets + USB-A + PD 25W USB-C and FM/TF features",
+    "color": "Black"
   },
   {
     "model": "GC06",
@@ -2104,10 +2116,11 @@ const PRODUCTS = [
     "carton_gw": "13.43 kg",
     "carton_dim": "34 x 29.3 x 49.5cm",
     "qty_carton": "50pcs/carton",
-    "year": "",
+    "year": "2025",
     "product_size": "129 x 67.9 x 40.3mm",
     "image2": "images/GC06-Standard-alt1.jpg",
-    "image3": ""
+    "image3": "",
+    "variant_diff": "35W PD + QC3.0 version, Total 120W Max (base GC06 series also offers a PD65W variant); 3x USB-A + 2x USB-C"
   },
   {
     "model": "GC06-PD65W",
@@ -2139,10 +2152,11 @@ const PRODUCTS = [
     "carton_gw": "13.43 kg",
     "carton_dim": "34 x 29.3 x 49.5cm",
     "qty_carton": "50pcs/carton",
-    "year": "",
+    "year": "2025",
     "product_size": "129 x 67.9 x 40.3mm",
     "image2": "images/GC06-PD65W-alt1.jpg",
-    "image3": "images/GC06-PD65W-alt2.jpg"
+    "image3": "images/GC06-PD65W-alt2.jpg",
+    "variant_diff": "65W PD + QC3.0 version, Total 120W Max (base GC06 is 35W PD); same 3x USB-A + 2x USB-C layout"
   },
   {
     "model": "GC11",
@@ -2227,11 +2241,13 @@ const PRODUCTS = [
     "qty_carton": "50pcs/carton",
     "product_nw": "216.2g",
     "box_gw": "257g",
-    "carton_gw": "",
-    "year": "",
+    "carton_gw": "14 kg",
+    "year": "2025",
     "product_size": "130.68 x 91.2 x 38mm",
     "image2": "images/GC11-Pro-alt1.jpg",
-    "image3": "images/GC11-Pro-alt2.jpg"
+    "image3": "images/GC11-Pro-alt2.jpg",
+    "variant_diff": "Adds a 30W USB-C expansion port (Max 65W+18W+30W, 120W; base GC11 is Max 65W+18W); 2x USB-A + 3x USB-C",
+    "safety": "Intelligent Protection (short-circuit, overload, high/low voltage, over-temperature)"
   },
   {
     "model": "ZNB01",
@@ -2281,11 +2297,11 @@ const PRODUCTS = [
     "product_nw": "143.8 g",
     "box_gw": "178.0 g",
     "carton_gw": "15.2 kg",
-    "product_dim": "",
+    "product_dim": "61 x 33.5 x 153mm",
     "box_dim": "74 x 38 x 171mm",
     "carton_dim": "40.5 x 35.8 x 31.8cm",
     "qty_carton": "80pcs/carton",
-    "year": "",
+    "year": "2025",
     "product_size": "61 x 33.5 x 153mm",
     "image2": "images/GC08-PD+L-alt2.jpg",
     "image3": ""
@@ -2313,16 +2329,16 @@ const PRODUCTS = [
     "product_nw": "143.8 g",
     "box_gw": "178.0 g",
     "carton_gw": "15.2 kg",
-    "product_dim": "",
+    "product_dim": "61 x 33.5 x 153mm",
     "box_dim": "74 x 38 x 171mm",
     "carton_dim": "40.5 x 35.8 x 31.8cm",
     "qty_carton": "80pcs/carton",
-    "year": "",
+    "year": "2025",
     "product_size": "61 x 33.5 x 153mm",
     "image2": "images/GC08-PD+C-alt2.jpg",
     "image3": "",
     "variant_of": "GC08 PD+L",
-    "variant_diff": ""
+    "variant_diff": "USB-C retractable cable outputs 18W instead of Lightning 12W (base GC08 PD+L has PD 65W + Lightning); same 90W max and 4 ports"
   },
   {
     "category": "Car Charger",
@@ -2347,16 +2363,16 @@ const PRODUCTS = [
     "product_nw": "143.8 g",
     "box_gw": "178.0 g",
     "carton_gw": "15.2 kg",
-    "product_dim": "",
+    "product_dim": "61 x 33.5 x 153mm",
     "box_dim": "74 x 38 x 171mm",
     "carton_dim": "40.5 x 35.8 x 31.8cm",
     "qty_carton": "80pcs/carton",
-    "year": "",
+    "year": "2025",
     "product_size": "61 x 33.5 x 153mm",
     "image2": "images/GC08-2PD-alt2.jpg",
     "image3": "",
     "variant_of": "GC08 PD+L",
-    "variant_diff": ""
+    "variant_diff": "Dual 65W PD retractable cables (Total 65W+65W) instead of PD 65W + Lightning 12W (base GC08 PD+L); same 90W max and 4 ports"
   },
   {
     "category": "Car Bluetooth MP3",
@@ -2379,16 +2395,16 @@ const PRODUCTS = [
     "selling": "⚡ PD 65W Fast Charge + Lightning Cable\n🎵 Bluetooth 5.4 FM Transmitter\n🌈 7-Color LED Light with One-Touch Switch",
     "product_nw": "143.8 g",
     "box_gw": "178 g",
-    "carton_gw": "",
-    "product_dim": "",
-    "box_dim": "",
-    "carton_dim": "",
-    "qty_carton": "",
+    "carton_gw": "15.2 kg",
+    "product_dim": "61 x 33.5 x 153mm",
+    "box_dim": "74 x 38 x 171mm",
+    "carton_dim": "40.5 x 35.8 x 31.8cm",
+    "qty_carton": "80pcs/carton",
     "p_sample": "55.0",
     "p_500": "54.0",
     "p_2000": "53.0",
     "p_5000": "52.0",
-    "year": "",
+    "year": "2025",
     "product_size": "61 x 33.5 x 153 mm",
     "image2": "",
     "image3": ""
@@ -2414,19 +2430,20 @@ const PRODUCTS = [
     "selling": "⚡ PD 65W Fast Charge + USB-C Cable\n🎵 Bluetooth 5.4 FM Transmitter\n🌈 7-Color LED Light with One-Touch Switch",
     "product_nw": "143.8 g",
     "box_gw": "178 g",
-    "carton_gw": "",
-    "product_dim": "",
-    "box_dim": "",
-    "carton_dim": "",
-    "qty_carton": "",
+    "carton_gw": "15.2 kg",
+    "product_dim": "61 x 33.5 x 153mm",
+    "box_dim": "74 x 38 x 171mm",
+    "carton_dim": "40.5 x 35.8 x 31.8cm",
+    "qty_carton": "80pcs/carton",
     "p_sample": "55.0",
     "p_500": "54.0",
     "p_2000": "53.0",
     "p_5000": "52.0",
-    "year": "",
+    "year": "2025",
     "product_size": "61 x 33.5 x 153 mm",
     "image2": "",
-    "image3": ""
+    "image3": "",
+    "variant_diff": "USB-C retractable cable outputs 18W instead of Lightning 12W (base GC08-FM(PD+L) has PD 65W + Lightning); same BT 5.4 FM transmitter"
   },
   {
     "category": "Car Bluetooth MP3",
@@ -2449,19 +2466,20 @@ const PRODUCTS = [
     "selling": "⚡ Dual PD 65W Fast Charge\n🎵 Bluetooth 5.4 FM Transmitter\n🌈 7-Color LED Light with One-Touch Switch",
     "product_nw": "143.8 g",
     "box_gw": "178 g",
-    "carton_gw": "",
-    "product_dim": "",
-    "box_dim": "",
-    "carton_dim": "",
-    "qty_carton": "",
+    "carton_gw": "15.2 kg",
+    "product_dim": "61 x 33.5 x 153mm",
+    "box_dim": "74 x 38 x 171mm",
+    "carton_dim": "40.5 x 35.8 x 31.8cm",
+    "qty_carton": "80pcs/carton",
     "p_sample": "55.0",
     "p_500": "54.0",
     "p_2000": "53.0",
     "p_5000": "52.0",
-    "year": "",
+    "year": "2025",
     "product_size": "61 x 33.5 x 153 mm",
     "image2": "",
-    "image3": ""
+    "image3": "",
+    "variant_diff": "Dual 65W PD retractable cables (Total 65W+65W) instead of PD 65W + Lightning 12W (base GC08-FM(PD+L)); same BT 5.4 FM transmitter"
   },
   {
     "model": "GC32",

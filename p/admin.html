@@ -2055,6 +2055,10 @@ function saveProduct() {
   // etc.) survive. New drafts: inherit the main product's type fields and are appended.
   var newVariants = [];
   _variantEntries.forEach(function(entry) {
+    // Variants inherit the main product's Year when left blank, so every card stays complete.
+    if (!String(entry.data.year || '').trim() && String(data.year || '').trim()) {
+      entry.data.year = data.year;
+    }
     var clean = {};
     Object.keys(entry.data).forEach(function(k) {
       if (k === 'id' || k === 'options') return;
@@ -3272,6 +3276,7 @@ function applyMergeVariants() {
     }
     p.model = newModel;
     delete p.standalone;
+    if (!String(p.year || '').trim() && String(main.year || '').trim()) p.year = main.year;
     if (meta[idx].newVariantOf) p.variant_of = meta[idx].newVariantOf;
     else delete p.variant_of;
     if (meta[idx].setDiff) p.variant_diff = meta[idx].diff;
