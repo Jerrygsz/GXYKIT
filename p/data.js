@@ -1,6 +1,6 @@
-const DATA_VERSION = '2026-12-23-1700';
+const DATA_VERSION = '2026-12-23-1702';
 const QUOTE_SEAL = {"src":"","show":true};
-const QUOTE_QR = {"wechat":{"src":"","show":true},"alipay":{"src":"","show":false}};
+const QUOTE_QR = {"wechat":{"src":"","show":true},"alipay":{"src":"","show":true}};
 const PRODUCTS = [
   {
     "model": "G13",
