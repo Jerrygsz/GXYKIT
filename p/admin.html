@@ -506,8 +506,9 @@ body { font-family: var(--font); background: var(--bg); color: var(--text); min-
 
 /* ===== Variant Editor ===== */
 .variants-section { margin-top: 16px; border-top: 2px solid var(--bg); padding-top: 16px; }
-.variants-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+.variants-header { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
 .variants-header label { font-size: 0.85rem; font-weight: 600; color: var(--text-sec); text-transform: uppercase; }
+.variants-actions { display: flex; align-items: center; gap: 8px; }
 .variant-card { background: var(--bg); border-radius: 10px; margin-bottom: 10px; overflow: hidden; border: 1px solid rgba(0,0,0,0.06); transition: box-shadow 0.3s; }
 .variant-card.is-focus { box-shadow: 0 0 0 2px var(--accent), 0 6px 18px rgba(0,113,227,0.18); }
 .variant-header { display: flex; align-items: center; justify-content: space-between; padding: 10px 14px; cursor: pointer; background: var(--bg-card); transition: background 0.2s; }
@@ -912,7 +913,10 @@ body { font-family: var(--font); background: var(--bg); color: var(--text); min-
     <div class="variants-section">
       <div class="variants-header">
         <label>Variants</label>
-        <button class="btn btn-primary btn-sm" onclick="addVariant()">+ Add Variant</button>
+        <div class="variants-actions">
+          <button class="btn btn-ghost btn-sm" onclick="addVariant(false)" title="Add a variant with empty parameters to fill manually">+ Blank Variant</button>
+          <button class="btn btn-primary btn-sm" onclick="addVariant(true)" title="Add a variant that copies the main product's current photos and parameters">+ Copy Main</button>
+        </div>
       </div>
       <div class="variants-hint" id="variantsHint"></div>
       <div id="variantsContainer"></div>
@@ -1714,13 +1718,14 @@ function updateVariantsHint() {
   var n = _variantEntries.length;
   if (label) label.textContent = 'Variants' + (n ? ' (' + n + ')' : '');
   if (!hint) return;
+  var addHint = 'Use "+ Blank Variant" to fill all parameters from scratch, or "+ Copy Main" to reuse the main product\'s current photos and parameters, then tweak the details. ';
   if (_variantsBaseModel) {
     var baseKey = modelBaseKey(_variantsBaseModel);
-    hint.textContent = 'Models sharing the base name "' + baseKey + '" (named ' + baseKey +
+    hint.textContent = addHint + 'Models sharing the base name "' + baseKey + '" (named ' + baseKey +
       '-...) are variants; you can also type any custom model name and it stays linked to the main product "' + _variantsBaseModel +
       '". Their parameters and core difference are saved together with the main product and shown as the variant cards on the catalog page.';
   } else {
-    hint.textContent = 'Variants usually share the main model name with a dash suffix (e.g. G32-PD); custom model names are also allowed and stay linked to the main product.';
+    hint.textContent = addHint + 'Variants usually share the main model name with a dash suffix (e.g. G32-PD); custom model names are also allowed and stay linked to the main product.';
   }
 }
 
@@ -1743,7 +1748,8 @@ function variantInputHTML(f, val, idx) {
   if (f.type === 'select') {
     var opts = (f.options || []).slice();
     if (raw && opts.indexOf(raw) < 0) opts.push(raw);
-    return '<select id="' + id + '" data-vkey="' + f.key + '" class="variant-input">' +
+    var blankOpt = raw ? '' : '<option value="" selected>-- Select --</option>';
+    return '<select id="' + id + '" data-vkey="' + f.key + '" class="variant-input">' + blankOpt +
       opts.map(function(o) {
         return '<option value="' + escapeHtml(o) + '"' + (o === raw ? ' selected' : '') + '>' + escapeHtml(o) + '</option>';
       }).join('') + '</select>';
@@ -1815,17 +1821,27 @@ function toggleVariantBody(header) {
   if (body) body.classList.toggle('open');
 }
 
-function addVariant() {
+function addVariant(copyFromMain) {
   syncVariantEntriesFromDOM();
   var current = mainFormData();
   var baseModel = _variantsBaseModel || current.model || '';
   var baseKey = modelBaseKey(baseModel);
-  // Start the new variant from the main product's current values so only the difference has
-  // to be typed; images follow the pending uploads rather than the hidden inputs.
-  var draft = Object.assign({}, current);
-  draft.image = _batchImages[0] || '';
-  draft.image2 = _batchImages[1] || '';
-  draft.image3 = _batchImages[2] || '';
+  var draft;
+  if (copyFromMain === true) {
+    // Reuse the main product's current form values and pending photos; only the difference
+    // needs to be adjusted.
+    draft = Object.assign({}, current);
+    draft.image = _batchImages[0] || '';
+    draft.image2 = _batchImages[1] || '';
+    draft.image3 = _batchImages[2] || '';
+  } else {
+    // Blank variant: every parameter starts empty so it can be filled from scratch.
+    draft = {};
+    FIELDS.forEach(function(f) { draft[f.key] = ''; });
+    draft.image = '';
+    draft.image2 = '';
+    draft.image3 = '';
+  }
   draft.model = baseKey ? (baseKey + '-') : '';
   draft.variant_diff = '';
   _variantEntries.push({ origIdx: null, data: draft });
@@ -2287,11 +2303,12 @@ function saveProduct() {
       products[entry.origIdx] = Object.assign({}, products[entry.origIdx], clean);
     } else {
       var base = products[mainIdx] || data;
-      var vp = {};
+      var vp = Object.assign({}, clean);
       ['category', 'type_cn', 'type_en'].forEach(function(k) {
-        if (base[k] !== undefined) vp[k] = base[k];
+        if ((vp[k] === undefined || vp[k] === null || String(vp[k]).trim() === '') && base[k] !== undefined) {
+          vp[k] = base[k];
+        }
       });
-      Object.assign(vp, clean);
       vp.id = Date.now() + newVariants.length + 1;
       newVariants.push(vp);
     }
